@@ -70,7 +70,7 @@ Wszystkie pola mogą być puste. Puste znaczy „jeszcze nie ustalone”.
 
 Listy są w kolumnach `jsonb` z domyślną pustą listą: zawsze czytamy je w całości i nic się do nich nie odwołuje.
 
-Dane lokalne z seedera: firma jest zmyślona (`example.com`), warunki najmu pochodzą z prototypu, a wartości nieustalone zostają puste. Na serwerze seeder nic nie robi.
+Dane lokalne z seedera: firma jest zmyślona (`example.com`), warunki najmu pochodzą z prototypu (do potwierdzenia przez właściciela i prawnika), a wartości bez żadnej propozycji zostają puste. Na serwerze seeder nic nie robi.
 
 ## 📝 UI/UX
 

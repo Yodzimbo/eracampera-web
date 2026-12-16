@@ -10,8 +10,8 @@ Lista miejsc, na których polega ktoś poza zmienianym kodem: klienci, obsługa,
 |---|---|---|---|
 | Adresy stron | `/`, `/cennik`; docelowe w `docs/design/mapa-witryny.md` | zmiana lub usunięcie adresu | przekierowanie 301 ze starego adresu i test |
 | Adres panelu | `/admin` | zmiana adresu | uprzedzić obsługę, przekierowanie |
-| Schemat bazy | `users` (z `is_staff`), `seasons`, tabele Laravela | usunięcie lub zmiana nazwy albo typu kolumny, nowe wymagane pole bez wartości dla istniejących wierszy | nowa migracja z `down()` i przeniesieniem danych; usunięcie kolumny w osobnym wydaniu po tym, jak kod przestał jej używać |
-| Znaczenie danych | kwoty w groszach (`price_per_day_grosze`), cena sezonu wspólna dla wszystkich kamperów, `is_staff` daje dostęp do panelu | zmiana jednostki lub znaczenia bez zmiany nazwy | nowe pole i przeniesienie danych; zmiana zasady najmu to decyzja właściciela |
+| Schemat bazy | `users` (z `is_staff`), `seasons`, `company_settings` i `rental_terms` (po jednym rekordzie, `id = 1`), tabele Laravela | usunięcie lub zmiana nazwy albo typu kolumny, nowe wymagane pole bez wartości dla istniejących wierszy | nowa migracja z `down()` i przeniesieniem danych; usunięcie kolumny w osobnym wydaniu po tym, jak kod przestał jej używać |
+| Znaczenie danych | kwoty w groszach (`price_per_day_grosze`), cena sezonu wspólna dla wszystkich kamperów, puste pole w ustawieniach = „nie ustalone”, opłata serwisowa 0 = „bez opłaty”, `is_staff` daje dostęp do panelu | zmiana jednostki lub znaczenia bez zmiany nazwy | nowe pole i przeniesienie danych; zmiana zasady najmu to decyzja właściciela |
 | Zmienne środowiska | nazwy w `.env.example` | nowa wymagana zmienna, zmiana nazwy lub znaczenia | wpis w `.env.example` i README, opis w PR; jeśli się da, bezpieczna wartość domyślna |
 | Baza i środowisko | PostgreSQL 17, PHP 8.5 z rozszerzeniami z README, Node.js 22 | podniesienie wymagań | README, `compose.yaml` i CI w tym samym PR |
 | Nazwy w CI | `Build`, `Lint`, `Testy`, `Testy w przeglądarce` | zmiana nazwy lub usunięcie zadania | właściciel zmienia w tym samym czasie wymagane sprawdzenia gałęzi `main`; inaczej żaden PR się nie scali |

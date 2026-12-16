@@ -11,17 +11,22 @@ Status: in-progress
 
 ### Phase 1: Panel
 
-- [ ] 1.1 Tabele, modele, enum, polityki i dane lokalne
-- [ ] 1.2 Wspólne pole kwoty
-- [ ] 1.3 Zasoby „Dane firmy” i „Warunki najmu”
+- [x] 1.1 Tabele, modele, enum, polityki i dane lokalne
+- [x] 1.2 Wspólne pole kwoty
+- [x] 1.3 Zasoby „Dane firmy” i „Warunki najmu”
 
 ### Phase 2: Strona
 
-- [ ] 2.1 Telefon w nagłówku i menu, kolumna „Kontakt” i dane rejestrowe w stopce
-- [ ] 2.2 Testy w przeglądarce i oględziny
-- [ ] 2.3 Mapa witryny, standardy i zgodność wsteczna
+- [x] 2.1 Telefon w nagłówku i menu, kolumna „Kontakt” i dane rejestrowe w stopce
+- [x] 2.2 Testy w przeglądarce i oględziny
+- [x] 2.3 Mapa witryny, standardy i zgodność wsteczna
 
 ## Wpisy
 
 2026-12-16. Specyfikacja i plan. Specyfikacja idzie w tym samym PR co kod, bo plan #31 przewiduje jeden PR na zadanie.
 Obraz mapy odkładamy do #24, bo zdjęcia w panelu powstają w #16. Tabela przyjętych założeń jest w specyfikacji.
+
+2026-12-16. Panel („Dane firmy”, „Warunki najmu”) oraz telefon, kontakt i dane rejestrowe na stronie. Rekordy powstają puste w migracji, a baza przyjmuje tylko `id = 1`, więc kod nie obsługuje braku rekordu.
+Zasób z jednym rekordem to `EditRecord` pod adresem listy, z `mount()` bez parametru. Ukryte pole Filamenta nie wraca z formularza, dlatego opłatę za zwierzę czyści `EditRentalTerms`.
+Seeder rozpoznaje nietknięty rekord po pustym `updated_at` i nie nadpisuje danych z panelu.
+Zostaje przegląd kodu i odbiór wyglądu przez właściciela. Warunków najmu nie pokazuje jeszcze żadna strona: dojdą w #19, #20, #24 i #25.
