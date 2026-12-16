@@ -63,6 +63,8 @@ it('tworzy klucz, gdy w .env go brakuje', function (string $line) {
 })->with([
     'pusty' => 'APP_KEY=',
     'pusty cudzysłów' => 'APP_KEY=""',
+    'sam komentarz' => 'APP_KEY= # uzupełnij',
+    'komentarz bez odstępu' => 'APP_KEY=#uzupelnij',
 ]);
 
 it('przerywa setup, gdy nie udało się utworzyć klucza', function () {

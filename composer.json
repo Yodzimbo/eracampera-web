@@ -42,7 +42,7 @@
         "setup": [
             "composer install",
             "@php -r \"file_exists('.env') || copy('.env.example', '.env');\"",
-            "@php -r \"exit(preg_match('/^APP_KEY=.*\\w/m', file_get_contents('.env')) ? 0 : 1);\" || php artisan key:generate",
+            "@php -r \"exit(preg_match('/^APP_KEY=[^\\s#]?\\w/m', file_get_contents('.env')) ? 0 : 1);\" || php artisan key:generate",
             "@php artisan migrate --force",
             "npm install --ignore-scripts",
             "npm run build"
