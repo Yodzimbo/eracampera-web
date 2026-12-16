@@ -1,0 +1,268 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Actions\SubmitInquiry;
+use App\Data\InquiryData;
+use App\Enums\InquirySource;
+use App\Livewire\InquiryForm;
+use App\Models\Camper;
+use App\Models\CompanySettings;
+use App\Models\Inquiry;
+use App\Models\Season;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
+use Livewire\Features\SupportTesting\Testable;
+use Livewire\Livewire;
+
+use function Pest\Livewire\livewire;
+
+beforeEach(function () {
+    $this->travelTo('2027-02-03 12:00:00');
+    publishedCamper(['model_name' => 'Baron 573', 'slug' => 'baron-573', 'class_key' => 'baron-573', 'seats' => 4, 'position' => 1]);
+    publishedCamper(['model_name' => 'Baron 65', 'slug' => 'baron-65', 'class_key' => 'baron-65', 'seats' => 5, 'position' => 2]);
+});
+
+/** @param array<string, mixed> $changes */
+function filledForm(array $changes = []): Testable
+{
+    $fields = [
+        'pickup_date' => '2027-07-10', 'return_date' => '2027-07-17', 'name' => ' Anna Przykładowa ',
+        'email' => 'anna@example.com', 'phone' => '600 100 200', 'consent' => true, ...$changes,
+    ];
+
+    return livewire(InquiryForm::class)->set(collect($fields)->mapWithKeys(fn (mixed $value, string $field): array => ["fields.{$field}" => $value])->all());
+}
+
+it('srv-2: zapisuje zapytanie ze wszystkimi polami i prowadzi do potwierdzenia', function () {
+    filledForm(['camper' => 'baron-573', 'flexible_days' => '3', 'people' => '4', 'message' => "Pierwszy raz.\nJedziemy w góry."])
+        ->call('submit')
+        ->assertHasNoErrors()
+        ->assertReturned(true)
+        ->assertRedirect(route('inquiries.sent'));
+
+    $inquiry = Inquiry::query()->sole();
+
+    expect($inquiry->source)->toBe(InquirySource::InquiryPage)
+        ->and($inquiry->camper_name)->toBe('Elnagh Baron 573')
+        ->and($inquiry->camper_class)->toBe('baron-573')
+        ->and($inquiry->term())->toBe('10.07.2027 – 17.07.2027 · 7 dób · termin elastyczny ±3 dni')
+        ->and($inquiry->people)->toBe(4)
+        ->and($inquiry->name)->toBe('Anna Przykładowa')
+        ->and($inquiry->email)->toBe('anna@example.com')
+        ->and($inquiry->phone)->toBe('600 100 200')
+        ->and($inquiry->message)->toBe("Pierwszy raz.\nJedziemy w góry.")
+        ->and($inquiry->consented_at->toDateTimeString())->toBe('2027-02-03 12:00:00')
+        ->and(session(InquiryForm::SENT_INQUIRY))->toBe($inquiry->id);
+});
+
+it('s03-3: wystarczy e-mail albo telefon, a reszta pól jest nieobowiązkowa', function (array $contact) {
+    filledForm(['email' => '', 'phone' => '', ...$contact])->call('submit')->assertHasNoErrors();
+
+    $inquiry = Inquiry::query()->sole();
+    expect($inquiry->only(['email', 'phone']))->toBe(['email' => null, 'phone' => null, ...$contact])
+        ->and($inquiry->camper_name)->toBeNull()
+        ->and($inquiry->camperLabel())->toBe('Bez znaczenia')
+        ->and($inquiry->message)->toBeNull();
+})->with([
+    'e-mail' => [['email' => 'anna@example.com']],
+    'telefon' => [['phone' => '600100200']],
+]);
+
+it('s03-3, s03-5: pusty formularz pokazuje wszystkie błędy z linkami do pól i nic nie zapisuje', function () {
+    $form = livewire(InquiryForm::class)->call('submit')
+        ->assertReturned(false)
+        ->assertSeeHtmlInOrder([
+            'Popraw zaznaczone pola (5).', 'Podaj datę odbioru.', 'Podaj datę zwrotu.', 'Podaj imię i nazwisko.',
+            'Podaj e-mail albo telefon.', 'Zaznacz zgodę, żebyśmy mogli odpowiedzieć.',
+        ])
+        ->assertSeeHtml('href="#pole-email"');
+
+    $form->set('fields.name', 'Anna Przykładowa')->assertSee('Popraw zaznaczone pola (4).')->assertDontSee('Podaj imię i nazwisko.');
+    $form->set('fields.phone', '600100200')->assertSee('Popraw zaznaczone pola (3).');
+
+    $this->assertDatabaseEmpty('inquiries');
+});
+
+it('srv-1, srv-9: serwer odrzuca złe wartości, także wysłane z pominięciem przeglądarki', function (array $fields, string $key, string $message) {
+    filledForm($fields)->call('submit')->assertHasErrors([$key])->assertSee($message);
+
+    $this->assertDatabaseEmpty('inquiries');
+})->with([
+    's03-7: odbiór wczoraj' => [['pickup_date' => '2027-02-02'], 'pickup_date', 'Data odbioru nie może być w przeszłości.'],
+    'data, której nie ma' => [['pickup_date' => '2027-02-30'], 'pickup_date', 'Podaj datę odbioru.'],
+    's03-8: zwrot w dniu odbioru' => [['return_date' => '2027-07-10'], 'return_date', 'Data zwrotu musi być późniejsza niż data odbioru.'],
+    's03-8: zwrot przed odbiorem' => [['return_date' => '2027-07-01'], 'return_date', 'Data zwrotu musi być późniejsza niż data odbioru.'],
+    'imię z jednej litery' => [['name' => ' A. '], 'name', 'Podaj imię i nazwisko.'],
+    'za długie imię' => [['name' => str_repeat('a', 201)], 'name', 'najwyżej 200 znaków'],
+    'e-mail bez domeny' => [['email' => 'anna@example'], 'email', 'Sprawdź adres e-mail.'],
+    'za długi telefon' => [['phone' => str_repeat('1', 41)], 'phone', 'najwyżej 40 znaków'],
+    'za długa wiadomość' => [['message' => str_repeat('a', 5001)], 'message', 'najwyżej 5000 znaków'],
+    'nieznany kamper' => [['camper' => 'baron-999'], 'camper', 'Tego kampera nie ma już na stronie.'],
+    'dni spoza listy' => [['flexible_days' => '30'], 'flexible_days', 'Wybierz z listy'],
+    'za dużo osób' => [['people' => '6'], 'people', 'Wybierz liczbę osób z listy.'],
+    'bez zgody' => [['consent' => false], 'consent', 'Zaznacz zgodę'],
+]);
+
+it('s03-6: rozpoznaje numery telefonów', function (string $phone, bool $valid) {
+    $form = filledForm(['phone' => $phone])->call('submit');
+
+    $valid ? $form->assertHasNoErrors() : $form->assertHasErrors(['phone'])->assertSee('Sprawdź numer telefonu. Powinien mieć 9 cyfr.');
+})->with([
+    ['600100200', true],
+    ['+48 600-100-200', true],
+    ['0048 600 100 200', true],
+    ['48600100200', true],
+    ['+49 (30) 1234567', true],
+    ['0049301234567', true],
+    ['60010020', false],
+    ['+48 600 100 20', false],
+    ['+48 600 100 2000', false],
+    ['zadzwoń', false],
+]);
+
+it('s03-7: „dziś” liczy się w czasie polskim', function () {
+    $this->travelTo('2027-07-09 22:30:00');
+
+    filledForm(['pickup_date' => '2027-07-09'])->call('submit')->assertHasErrors(['pickup_date']);
+    filledForm(['pickup_date' => '2027-07-10'])->call('submit')->assertHasNoErrors();
+});
+
+it('s03-4: przed wysłaniem pokazuje tylko błędy pól, z których klient już wyszedł', function () {
+    $form = livewire(InquiryForm::class)->assertDontSee('Popraw zaznaczone pola');
+
+    $form->call('leave', 'name')->assertSee('Podaj imię i nazwisko.')->assertDontSee('Podaj datę odbioru.')->assertDontSee('Popraw zaznaczone pola');
+    $form->call('leave', 'email')->assertDontSee('Podaj e-mail albo telefon.');
+    $form->call('leave', 'phone')->assertSee('Podaj e-mail albo telefon.');
+    $form->set('fields.email', 'anna@example.com')->assertDontSee('Podaj e-mail albo telefon.');
+    $form->set('fields.name', 'Anna Przykładowa')->assertDontSee('Podaj imię i nazwisko.');
+
+    // Zwrot jest już wpisany, więc zmiana odbioru od razu pokazuje konflikt.
+    $form->set('fields.return_date', '2027-07-01')->set('fields.pickup_date', '2027-07-10')->assertDontSee('musi być późniejsza')
+        ->call('leave', 'pickup_date')->assertSee('Data zwrotu musi być późniejsza niż data odbioru.');
+});
+
+it('s03-10: krótszy termin niż minimum sezonu tylko podpowiada', function () {
+    Season::factory()->create(['name' => 'Sezon wysoki', 'min_days' => 7, 'periods' => [['from' => '07-01', 'to' => '08-31']]]);
+
+    filledForm(['return_date' => '2027-07-12'])
+        ->assertSee('Sezon wysoki: minimalny najem to 7 dób, a Twój termin ma 2 doby. Zapytanie i tak możesz wysłać.')
+        ->set('fields.return_date', '2027-07-17')->assertDontSee('minimalny najem')
+        ->set(['fields.pickup_date' => '2027-06-10', 'fields.return_date' => '2027-06-11'])->assertDontSee('minimalny najem')
+        ->set(['fields.pickup_date' => '2027-07-10', 'fields.return_date' => '2027-07-12'])
+        ->call('submit')->assertHasNoErrors();
+});
+
+it('s03-9: za mało miejsc podpowiada większy kamper i nie blokuje wysłania', function () {
+    $form = filledForm(['camper' => 'baron-573', 'people' => '5'])
+        ->assertSee('Baron 573 ma 4 miejsca, Baron 65 ma 5 miejsc.')
+        ->assertSeeHtml('href="'.route('campers.show', 'baron-65').'"');
+
+    $form->set('fields.camper', 'baron-65')->assertDontSee('ma 5 miejsc')
+        ->set('fields.camper', 'baron-573')->call('submit')->assertHasNoErrors();
+});
+
+it('s03-9: bez większego kampera podpowiada samą liczbę miejsc', function () {
+    publishedCamper(['model_name' => 'Mały', 'slug' => 'maly', 'seats' => 2]);
+    $form = filledForm(['camper' => 'maly', 'people' => '3'])->assertSee('Mały ma 2 miejsca, Baron 573 ma 4 miejsca.');
+
+    Camper::query()->where('slug', '!=', 'maly')->update(['seats' => 2]);
+
+    $form->set('fields.people', '2')->assertDontSee('Mały ma 2')->set('fields.people', '3')->assertSee('Mały ma 2 miejsca.');
+});
+
+it('s04-2, s04-3, s04-4: wypełnia pola z adresu, a nieznane wartości pomija bez błędu', function (array $query, array $expected, bool $startsAtName) {
+    $form = Livewire::withQueryParams($query)->test(InquiryForm::class)->assertHasNoErrors()->assertSet('startsAtName', $startsAtName);
+
+    foreach (['camper' => '', 'pickup_date' => '', 'return_date' => '', 'people' => '2', ...$expected] as $field => $value) {
+        $form->assertSet("fields.{$field}", $value);
+    }
+})->with([
+    'nic' => [[], [], false],
+    'szybki formularz' => [['od' => '2027-07-10', 'do' => '2027-07-17', 'osoby' => '4'], ['pickup_date' => '2027-07-10', 'return_date' => '2027-07-17', 'people' => '4'], true],
+    'sam kamper' => [['kamper' => 'baron-573'], ['camper' => 'baron-573'], false],
+    'śmieci' => [['kamper' => 'baron-999', 'od' => 'jutro', 'do' => '2027-02-30', 'osoby' => '99'], [], false],
+    'listy zamiast tekstu' => [['kamper' => ['a'], 'od' => ['b'], 'osoby' => ['1']], [], false],
+]);
+
+it('s04-4: „Pomóżcie mi wybrać” zmienia podpowiedź przy wiadomości', function () {
+    livewire(InquiryForm::class)->assertSee('Dokąd jedziecie?')->assertDontSee('Podpowiemy, który');
+    Livewire::withQueryParams(['pomoc' => '1'])->test(InquiryForm::class)->assertSee('Podpowiemy, który')->assertDontSee('Dokąd jedziecie?');
+});
+
+it('s03-11: ten sam formularz wysłany dwa razy tworzy jedno zapytanie', function () {
+    filledForm()->call('submit')->call('submit')->assertRedirect(route('inquiries.sent'));
+
+    $this->assertDatabaseCount('inquiries', 1);
+});
+
+it('klient nie zmieni numeru zgłoszenia', function () {
+    livewire(InquiryForm::class)->set('externalRef', 'inny');
+})->throws(CannotUpdateLockedPropertyException::class);
+
+it('s03-13: błąd zapisu kończy się odpowiedzią 503, a w logu nie ma danych klienta', function () {
+    $written = [];
+    Log::listen(function ($event) use (&$written): void {
+        $written[] = $event->message.json_encode($event->context, JSON_UNESCAPED_UNICODE);
+    });
+    DB::statement('ALTER TABLE inquiries ADD CONSTRAINT awaria CHECK (people = 0)');
+
+    filledForm()->call('submit')->assertStatus(503);
+
+    expect($written)->toHaveCount(1)
+        ->and($written[0])->toContain('Nie udało się zapisać zapytania.', 'QueryException')
+        ->not->toContain('Anna')->not->toContain('anna@')->not->toContain('600');
+});
+
+it('srv-6: zapisuje kampanię i stronę pierwszego wejścia', function () {
+    $this->get('/kampery?utm_source=google&utm_medium=cpc&utm_campaign=lato-2027&utm_term=pomijane');
+    $this->get('/cennik?utm_source=facebook');
+
+    filledForm()->call('submit');
+
+    $inquiry = Inquiry::query()->sole();
+    expect($inquiry->utm)->toEqual(['source' => 'google', 'medium' => 'cpc', 'campaign' => 'lato-2027'])
+        ->and($inquiry->landing_page)->toBe('/kampery');
+});
+
+it('srv-6: zepsute albo za długie wartości kampanii nie zatrzymują zapytania', function () {
+    $this->get('/?utm_source=%00goo%FFgle&utm_medium[]=cpc&utm_campaign='.str_repeat('a', 300));
+
+    filledForm()->call('submit')->assertHasNoErrors();
+
+    $utm = Inquiry::query()->sole()->utm;
+    expect($utm['source'])->toBe('goo?gle')
+        ->and($utm)->not->toHaveKey('medium')
+        ->and($utm['campaign'])->toHaveLength(200);
+});
+
+it('automat, który wypełnił ukryte pole, dostaje komunikat z telefonem, a nie potwierdzenie', function () {
+    CompanySettings::current()->update(['phone' => '600 700 800']);
+
+    filledForm()->set('website', 'https://example.com')->call('submit')
+        ->assertReturned(false)
+        ->assertSee('Nie udało się wysłać zapytania.')->assertSeeHtml('tel:+48600700800');
+
+    $this->assertDatabaseEmpty('inquiries');
+});
+
+it('szóste zapytanie z jednego adresu w 10 minut czeka, a potem przechodzi', function () {
+    foreach (range(1, 5) as $_) {
+        filledForm()->call('submit');
+    }
+    $form = filledForm()->call('submit')->assertSee('Spróbuj ponownie za kilka minut.')->assertSet('fields.email', 'anna@example.com');
+    $this->assertDatabaseCount('inquiries', 5);
+
+    $this->travel(11)->minutes();
+    $form->call('submit')->assertRedirect(route('inquiries.sent'));
+    $this->assertDatabaseCount('inquiries', 6);
+});
+
+it('akcja zwraca istniejące zapytanie o tym samym numerze zgłoszenia', function () {
+    $existing = Inquiry::factory()->create(['external_ref' => '7c9e6679-7425-40de-944b-e07fc1f90ae7']);
+    $data = new InquiryData($existing->external_ref, InquirySource::InquiryPage, null, '2027-08-01', '2027-08-08', 0, 2, 'Ktoś Inny', 'inny@example.com', null, null);
+
+    expect(app(SubmitInquiry::class)->handle($data)->name)->toBe('Anna Przykładowa');
+    $this->assertDatabaseCount('inquiries', 1);
+});

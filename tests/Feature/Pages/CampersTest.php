@@ -57,7 +57,6 @@ it('przy zdjęciach poglądowych mówi o tym', function () {
 
 it('s06-2: przy jednym modelu typu link ma jego nazwę i prowadzi na kartę', function () {
     publishedCamper(['model_name' => 'Baron 573', 'slug' => 'baron-573']);
-    addInquiryPage();
 
     $html = (string) $this->get('/kampery')->getContent();
 
@@ -66,7 +65,7 @@ it('s06-2: przy jednym modelu typu link ma jego nazwę i prowadzi na kartę', fu
         ->toContain(['Elnagh Baron 573', url('/kampery/baron-573')])
         ->toContain(['Zobacz kampera', url('/kampery/baron-573')])
         ->toContain(['Sprawdź termin', url('/zapytanie?kamper=baron-573')])
-        ->toContain(['Pomóżcie mi wybrać', url('/zapytanie')]);
+        ->toContain(['Pomóżcie mi wybrać', url('/zapytanie?pomoc=1')]);
 });
 
 it('s06-2: przy kilku modelach typu link prowadzi do ich kafli', function () {

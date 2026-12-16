@@ -1,0 +1,142 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Livewire\Forms;
+
+use App\Data\InquiryData;
+use App\Enums\InquirySource;
+use App\Models\Camper;
+use Carbon\CarbonImmutable;
+use Closure;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
+use Livewire\Form;
+
+/**
+ * Pola i reguły zapytania, wspólne dla wszystkich formularzy na stronie. Wartości są takie, jak wpisał je klient.
+ */
+class InquiryFields extends Form
+{
+    /** Dni, o które klient może przesunąć termin. */
+    public const array FLEXIBLE_DAYS = [0, 1, 3, 7];
+
+    /** Adres kampera albo pusty tekst, gdy klientowi jest wszystko jedno. */
+    public string $camper = '';
+
+    public string $pickup_date = '';
+
+    public string $return_date = '';
+
+    public string $flexible_days = '0';
+
+    public string $people = '2';
+
+    public string $name = '';
+
+    public string $email = '';
+
+    public string $phone = '';
+
+    public string $message = '';
+
+    public bool $consent = false;
+
+    /** Termin liczymy w czasie polskim, także gdy serwer ma już inny dzień. */
+    public static function today(): string
+    {
+        return CarbonImmutable::now('Europe/Warsaw')->toDateString();
+    }
+
+    /**
+     * Reguły dat. Użyje ich też szybki formularz na stronie głównej (#11).
+     *
+     * @return array<string, list<string>>
+     */
+    public static function dateRules(string $pickupDate): array
+    {
+        return [
+            'pickup_date' => ['bail', 'required', 'date_format:Y-m-d', 'after_or_equal:'.self::today()],
+            'return_date' => ['bail', 'required', 'date_format:Y-m-d', ...($pickupDate === '' ? [] : ['after:pickup_date'])],
+        ];
+    }
+
+    /**
+     * Wszystkie błędy, w kolejności pól. Brak e-maila i telefonu to jeden błąd „contact”.
+     *
+     * @param  Collection<int, Camper>  $campers
+     * @return array<string, string> pole => komunikat
+     */
+    public function problems(Collection $campers): array
+    {
+        $values = $this->trimmed();
+        $values['contact'] = $values['email'].$values['phone'];
+
+        $messages = Validator::make($values, [
+            'camper' => [Rule::in(['', ...$campers->pluck('slug')])],
+            ...self::dateRules($values['pickup_date']),
+            'flexible_days' => [Rule::in(self::FLEXIBLE_DAYS)],
+            'people' => [Rule::in(self::peopleOptions($campers))],
+            'name' => ['bail', 'required', 'regex:/\p{L}.*\p{L}/u', 'max:200'],
+            'contact' => ['required'],
+            'email' => ['bail', 'nullable', 'max:255', 'email', 'regex:/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/'],
+            'phone' => ['bail', 'nullable', 'max:40', $this->phoneRule(...)],
+            'message' => ['max:5000'],
+            'consent' => ['accepted'],
+        ], __('inquiry.errors'))->errors();
+
+        return array_map(fn (array $fieldMessages): string => $fieldMessages[0], $messages->toArray());
+    }
+
+    /**
+     * @param  Collection<int, Camper>  $campers
+     * @return list<int> od 1 do liczby miejsc w największym kamperze
+     */
+    public static function peopleOptions(Collection $campers): array
+    {
+        return range(1, max(2, (int) $campers->max('seats')));
+    }
+
+    /**
+     * @param  array<string, string>  $utm
+     */
+    public function toData(string $externalRef, InquirySource $source, ?Camper $camper, ?string $landingPage, array $utm): InquiryData
+    {
+        $values = $this->trimmed();
+
+        return new InquiryData(
+            externalRef: $externalRef,
+            source: $source,
+            camper: $camper,
+            pickupDate: $values['pickup_date'],
+            returnDate: $values['return_date'],
+            flexibleDays: (int) $values['flexible_days'],
+            people: (int) $values['people'],
+            name: $values['name'],
+            email: $values['email'] ?: null,
+            phone: $values['phone'] ?: null,
+            message: $values['message'] ?: null,
+            landingPage: $landingPage,
+            utm: $utm,
+        );
+    }
+
+    /** @return array<string, mixed> */
+    private function trimmed(): array
+    {
+        return array_map(fn (mixed $value): mixed => is_string($value) ? trim($value) : $value, $this->all());
+    }
+
+    /** 9 cyfr, także z +48, albo numer zagraniczny z „+” lub „00” (D81). */
+    private function phoneRule(string $attribute, string $value, Closure $fail): void
+    {
+        $digits = (string) preg_replace('/[\s().\/-]/', '', $value);
+        $polish = preg_match('/^(\+48|0048|48)?\d{9}$/', $digits) === 1;
+        $foreign = preg_match('/^(\+|00)(?!48)[1-9]\d{7,14}$/', $digits) === 1;
+
+        if (! $polish && ! $foreign) {
+            $fail(__('inquiry.errors.phone'));
+        }
+    }
+}

@@ -1,0 +1,209 @@
+{{-- Zachowanie pól (D81): błąd po wyjściu z pola, poprawka od razu, wszystko przy wysłaniu. Reguły są tylko na serwerze. --}}
+@php
+    $label = 'block text-small font-medium';
+    $invalid = fn (string ...$fields): string => $errors->hasAny($fields) ? 'true' : 'false';
+    // Podsumowanie prowadzi do pola; „contact” to para e-mail i telefon.
+    $fieldId = fn (string $field): string => 'pole-'.($field === 'contact' ? 'email' : $field);
+    $today = \App\Livewire\Forms\InquiryFields::today();
+@endphp
+<form class="grid gap-4" novalidate aria-labelledby="zapytanie-h1" x-data="inquiryForm" x-on:submit.prevent="send" x-bind:aria-busy="sending">
+    {{-- Puste miejsca na komunikaty nie dodają odstępu. --}}
+    <div x-ref="summary" tabindex="-1" role="alert" @class(['-mb-4' => ! $attempted || $errors->isEmpty()])>
+        @if ($attempted && $errors->any())
+            <div class="border-2 border-danger bg-surface-raised p-4 text-small">
+                <p class="flex items-start gap-2 font-semibold text-danger"><x-status-icon type="error" class="mt-0.5 shrink-0" /><span>{{ __('inquiry.summary', ['count' => $errors->count()]) }}</span></p>
+                <ul class="mt-2 grid gap-1 pl-7">
+                    @foreach ($errors->keys() as $field)
+                        <li><a href="#{{ $fieldId($field) }}" x-on:click.prevent="document.getElementById('{{ $fieldId($field) }}').focus()" class="underline decoration-danger underline-offset-4">{{ $errors->first($field) }}</a></li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+    </div>
+
+    <div class="min-w-0">
+        <label for="pole-camper" class="{{ $label }}">{{ __('inquiry.labels.camper') }}</label>
+        <select id="pole-camper" class="field mt-1" wire:model.live="fields.camper" aria-invalid="{{ $invalid('camper') }}" aria-describedby="blad-camper podpowiedz-miejsca">
+            <option value="">{{ __('inquiry.any_camper') }}</option>
+            @foreach ($this->campers as $camper)
+                <option value="{{ $camper->slug }}">{{ $camper->name }}</option>
+            @endforeach
+        </select>
+        <x-field-error field="camper" />
+    </div>
+
+    <p class="text-small text-ink-muted">{{ __('inquiry.required_hint') }}</p>
+
+    <fieldset class="grid min-w-0 grid-cols-2 gap-3 max-[24rem]:grid-cols-1">
+        <legend class="mb-2 font-semibold">{{ __('inquiry.term') }}</legend>
+        @foreach (['pickup_date' => $today, 'return_date' => max($today, $fields->pickup_date)] as $field => $min)
+            <div class="min-w-0">
+                <label for="pole-{{ $field }}" class="{{ $label }}">{{ __("inquiry.labels.{$field}") }}</label>
+                <input id="pole-{{ $field }}" type="date" min="{{ $min }}" class="field mt-1" wire:model="fields.{{ $field }}" x-on:change="dateChosen('{{ $field }}', $el)" x-on:blur="dateLeft('{{ $field }}', $el)" aria-required="true" aria-invalid="{{ $invalid($field) }}" aria-describedby="blad-{{ $field }} podpowiedz-minimum">
+                <x-field-error :field="$field" />
+            </div>
+        @endforeach
+        <div id="podpowiedz-minimum" @class(['col-span-full', '-mt-3' => ! $minimumHint]) aria-live="polite">
+            @if ($minimumHint)
+                <p class="hint"><x-status-icon type="info" /><span class="min-w-0">{{ $minimumHint }}</span></p>
+            @endif
+        </div>
+        <div class="min-w-0">
+            <label for="pole-flexible_days" class="{{ $label }}">{{ __('inquiry.labels.flexible_days') }}</label>
+            <select id="pole-flexible_days" class="field mt-1" wire:model="fields.flexible_days" aria-invalid="{{ $invalid('flexible_days') }}" aria-describedby="blad-flexible_days">
+                @foreach (\App\Livewire\Forms\InquiryFields::FLEXIBLE_DAYS as $days)
+                    <option value="{{ $days }}">{{ $days === 0 ? __('inquiry.not_flexible') : '±'.trans_choice('units.calendar_days', $days) }}</option>
+                @endforeach
+            </select>
+            <x-field-error field="flexible_days" />
+        </div>
+        <div class="min-w-0">
+            <label for="pole-people" class="{{ $label }}">{{ __('inquiry.labels.people') }}</label>
+            <select id="pole-people" class="field mt-1" wire:model.live="fields.people" aria-invalid="{{ $invalid('people') }}" aria-describedby="blad-people podpowiedz-miejsca">
+                @foreach ($peopleOptions as $people)
+                    <option value="{{ $people }}">{{ $people }}</option>
+                @endforeach
+            </select>
+            <x-field-error field="people" />
+        </div>
+        <div id="podpowiedz-miejsca" @class(['col-span-full', '-mt-3' => ! $seatsHint]) aria-live="polite">
+            @if ($seatsHint)
+                <p class="hint">
+                    <x-status-icon type="info" />
+                    <span class="min-w-0">{{ $seatsHint }}
+                        @if ($roomierCamper)
+                            <a href="{{ route('campers.show', $roomierCamper->slug) }}" class="font-semibold underline decoration-action decoration-2 underline-offset-4">{{ __('campers.see', ['name' => $roomierCamper->model_name]) }}</a>
+                        @endif
+                    </span>
+                </p>
+            @endif
+        </div>
+    </fieldset>
+
+    <div class="min-w-0">
+        <label for="pole-name" class="{{ $label }}">{{ __('inquiry.labels.name') }}</label>
+        <input id="pole-name" type="text" autocomplete="name" class="field mt-1" wire:model="fields.name" x-on:blur="left('name', $el)" x-on:input.debounce.300ms="corrected('name', $el)" aria-required="true" aria-invalid="{{ $invalid('name') }}" aria-describedby="blad-name" @if ($startsAtName) x-init="startHere($el)" @endif>
+        <x-field-error field="name" />
+    </div>
+
+    <div class="grid min-w-0 gap-3 sm:grid-cols-2">
+        <p id="podpowiedz-kontakt" class="text-small text-ink-muted sm:col-span-2">{{ __('inquiry.contact_hint') }}</p>
+        @foreach (['email' => 'email', 'phone' => 'tel'] as $field => $type)
+            <div class="min-w-0">
+                <label for="pole-{{ $field }}" class="{{ $label }}">{{ __("inquiry.labels.{$field}") }}</label>
+                <input id="pole-{{ $field }}" type="{{ $type }}" autocomplete="{{ $type }}" class="field mt-1" wire:model="fields.{{ $field }}" x-on:blur="left('{{ $field }}', $el)" x-on:input.debounce.300ms="corrected('{{ $field }}', $el)" aria-invalid="{{ $invalid($field, 'contact') }}" aria-describedby="podpowiedz-kontakt blad-{{ $field }} blad-contact">
+                <x-field-error :field="$field" />
+            </div>
+        @endforeach
+        <x-field-error field="contact" class="sm:col-span-2" />
+    </div>
+
+    <div class="min-w-0">
+        <label for="pole-message" class="{{ $label }}">{{ __('inquiry.labels.message') }}</label>
+        <textarea id="pole-message" rows="3" class="field mt-1 py-2" wire:model="fields.message" x-on:blur="left('message', $el)" x-on:input.debounce.300ms="corrected('message', $el)" aria-invalid="{{ $invalid('message') }}" aria-describedby="podpowiedz-wiadomosc blad-message"></textarea>
+        <x-field-error field="message" />
+        <p id="podpowiedz-wiadomosc" class="mt-1 text-small text-ink-muted">{{ $needsAdvice ? __('inquiry.message_hint_advice') : __('inquiry.message_hint') }}</p>
+    </div>
+
+    <div class="sr-only" aria-hidden="true">
+        <label for="pole-website">{{ __('inquiry.labels.website') }}</label>
+        <input id="pole-website" type="text" tabindex="-1" autocomplete="off" wire:model="website">
+    </div>
+
+    <div class="min-w-0">
+        <div class="flex gap-3">
+            <input id="pole-consent" type="checkbox" class="check mt-0.5 shrink-0" wire:model="fields.consent" x-on:change="$wire.leave('consent')" aria-required="true" aria-invalid="{{ $invalid('consent') }}" aria-describedby="blad-consent">
+            <label for="pole-consent" class="text-small">{{ __('inquiry.consent') }}</label>
+        </div>
+        <x-field-error field="consent" />
+        @if ($privacyNotice)
+            <x-rich-text :html="$privacyNotice" class="mt-3 text-small text-ink-muted" />
+        @endif
+    </div>
+
+    <div aria-live="assertive">
+        @if ($blocked)
+            <x-sending-failure reason="blocked" :phone="$phone" />
+        @endif
+        <template x-if="failure === 'server'"><x-sending-failure reason="server" :phone="$phone" /></template>
+        <template x-if="failure === 'network'"><x-sending-failure reason="network" :phone="$phone" /></template>
+    </div>
+
+    <div class="mt-1">
+        <button type="submit" class="btn w-full" x-bind:disabled="sending" x-text="sending ? @js(__('inquiry.submitting')) : @js(__('inquiry.submit'))">{{ __('inquiry.submit') }}</button>
+        <p class="mt-3 text-small text-ink-muted">{{ $responseTime ? __('inquiry.not_booking_with_time', ['time' => $responseTime]) : __('inquiry.not_booking') }}</p>
+    </div>
+</form>
+
+@script
+<script>
+    Alpine.data('inquiryForm', () => ({
+        sending: false,
+        failure: null,
+        startField: null,
+
+        init() {
+            // Awarię pokazuje sam formularz, z numerem telefonu, a nie okienko Livewire.
+            this.$wire.$interceptRequest(({ onError }) => onError(({ preventDefault }) => preventDefault()));
+
+            // Po „Wstecz” przeglądarka wpisuje dawne wartości, o których formularz nie wie. Ma być pusty (s05-6).
+            window.addEventListener('pageshow', ({ persisted }) => {
+                if (persisted || performance.getEntriesByType('navigation')[0]?.type === 'back_forward') {
+                    location.replace(location.href);
+                }
+            });
+        },
+
+        startHere(field) {
+            this.startField = field;
+            this.$nextTick(() => field.focus());
+        },
+
+        // Chwila zwłoki: błąd przesuwa układ, a dotknięty w tym momencie przycisk nie może uciec spod palca.
+        check(field) {
+            setTimeout(() => this.sending || this.$wire.leave(field).catch(() => {}), 200);
+        },
+
+        left(field, element) {
+            const untouched = element === this.startField && element.value === '';
+            this.startField = null;
+            untouched || this.check(field);
+        },
+
+        corrected(field, element) {
+            element.getAttribute('aria-invalid') === 'true' && this.check(field);
+        },
+
+        // Rok w trakcie wpisywania z klawiatury (0002, 0202) to jeszcze nie data.
+        dateChosen(field, element) {
+            element.value >= '2000' && this.check(field);
+        },
+
+        dateLeft(field, element) {
+            element.value < '2000' && this.check(field);
+        },
+
+        async send() {
+            if (this.sending) {
+                return;
+            }
+
+            this.sending = true;
+            this.failure = null;
+
+            try {
+                // Po zapisaniu przycisk zostaje zablokowany aż do strony potwierdzenia.
+                if (await this.$wire.submit()) {
+                    return;
+                }
+
+                this.$nextTick(() => this.$refs.summary.childElementCount && this.$refs.summary.focus());
+            } catch (error) {
+                this.failure = error?.status ? 'server' : 'network';
+            }
+
+            this.sending = false;
+        },
+    }));
+</script>
+@endscript

@@ -1,0 +1,14 @@
+# Strona zapytania i potwierdzenie
+
+- **Cele:** formularz `/zapytanie`, potwierdzenie `/zapytanie/wyslano`, zapis w bazie, podgląd w panelu (zgłoszenie #20; kryteria s04-1 do s04-6, s05-1 do s05-3, s05-5, s05-6, s05-8, srv-1, srv-2, srv-6, srv-9).
+- **Specyfikacja:** `.ai/specs/2026-12-17-strona-zapytania.md`
+
+Status: in-progress
+
+## Wpisy
+
+2026-12-17. Całość z testami. Pola i reguły są w `InquiryFields` (dla #21 i #11 wspólne), zapis w `SubmitInquiry`. Numer zgłoszenia powstaje przy otwarciu formularza, więc podwójne wysłanie daje jedno zapytanie.
+Błąd zapisu to odpowiedź 503 bez danych klienta w logu; komunikat z telefonem pokazuje przeglądarka, tak samo jak przy awarii całego serwera.
+Czeka na inne zadania: status i wysyłka do Vanyard (#22), maile, zdanie o mailu i usuwanie danych po 90 dniach (#23), link do polityki prywatności (#27), strona bez sieci (#29).
+Przed wdrożeniem: ustawić zaufany serwer pośredni, bo limit zapytań liczy się z adresu IP.
+Zostaje przegląd kodu i odbiór przez właściciela.

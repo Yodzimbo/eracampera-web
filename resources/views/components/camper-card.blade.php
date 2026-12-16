@@ -1,11 +1,9 @@
 {{--
     Kafel kampera. Zdjęcie i nazwa prowadzą tam, gdzie „Zobacz kampera” (D49).
-    „Sprawdź termin” pojawi się ze stroną zapytania (#20).
 --}}
 @props(['camper', 'priceFrom' => null])
 @php
     $url = route('campers.show', $camper->slug);
-    $inquiryUrl = \App\View\Navigation::urlTo('inquiries.create', ['kamper' => $camper->slug]);
 @endphp
 <article aria-labelledby="{{ $camper->slug }}-h3" {{ $attributes->class('min-w-0') }}>
     {{-- Ten sam cel ma nazwa pod zdjęciem, dlatego klawiatura i czytnik pomijają ten link. --}}
@@ -31,8 +29,6 @@
     @endif
     <div class="mt-2 flex flex-wrap gap-x-7">
         <a href="{{ $url }}" class="tlink">{{ __('campers.card.link') }} <x-arrow /></a>
-        @if ($inquiryUrl)
-            <a href="{{ $inquiryUrl }}" class="tlink font-medium decoration-line-strong decoration-1">{{ __('campers.card.inquiry') }}</a>
-        @endif
+        <a href="{{ route('inquiries.create', ['kamper' => $camper->slug]) }}" class="tlink font-medium decoration-line-strong decoration-1">{{ __('campers.card.inquiry') }}</a>
     </div>
 </article>

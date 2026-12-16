@@ -1,5 +1,4 @@
 {{-- „Dodaj do porównania” i pasek porównania dojdą w #28. --}}
-@php($inquiryUrl = \App\View\Navigation::urlTo('inquiries.create'))
 <x-layout :title="__('campers.title')" :description="__('campers.fleet.text')">
     <section @class(['pt-(--space-section)', 'pb-(--space-section)' => $campers->isEmpty()]) aria-labelledby="kampery-h1">
         <div class="wrap">
@@ -13,15 +12,13 @@
                     @endforeach
                 </div>
             @endif
-            @if ($inquiryUrl)
-                <div class="mt-10 grid gap-x-16 gap-y-3 border-t border-line-strong pt-7 md:grid-cols-2 lg:mt-14">
-                    <h2 class="text-body font-semibold">{{ __('campers.help.title') }}</h2>
-                    <div>
-                        <p>{{ __('campers.help.text') }}</p>
-                        <a href="{{ $inquiryUrl }}" class="tlink mt-2">{{ __('campers.help.link') }} <x-arrow /></a>
-                    </div>
+            <div class="mt-10 grid gap-x-16 gap-y-3 border-t border-line-strong pt-7 md:grid-cols-2 lg:mt-14">
+                <h2 class="text-body font-semibold">{{ __('campers.help.title') }}</h2>
+                <div>
+                    <p>{{ __('campers.help.text') }}</p>
+                    <a href="{{ route('inquiries.create', ['pomoc' => 1]) }}" class="tlink mt-2">{{ __('campers.help.link') }} <x-arrow /></a>
                 </div>
-            @endif
+            </div>
         </div>
     </section>
     @if ($campers->isNotEmpty())

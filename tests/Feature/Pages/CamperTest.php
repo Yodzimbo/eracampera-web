@@ -99,7 +99,7 @@ it('s07-1: puste pola i sekcje nie zostawiają śladu', function () {
 
     $response = $this->get('/kampery/baron-65')->assertOk()->assertSeeText('Parametry techniczne');
 
-    foreach (['Skrzynia biegów', 'Prawo jazdy', 'Rok produkcji', 'za dobę', 'Cena i termin', 'Kaucja', 'Wnętrze', 'W środku', 'Silnik', 'DMC', 'Zbiornik wody', 'Warunki najmu w skrócie', 'Zapytaj o ten kamper', 'poglądowe'] as $text) {
+    foreach (['Skrzynia biegów', 'Prawo jazdy', 'Rok produkcji', 'za dobę', 'Cena i termin', 'Kaucja', 'Wnętrze', 'W środku', 'Silnik', 'DMC', 'Zbiornik wody', 'Warunki najmu w skrócie', 'poglądowe'] as $text) {
         $response->assertDontSeeText($text);
     }
     $response->assertDontSee('id="galeria"', escape: false)->assertDontSee('id="wyposazenie-h2"', escape: false)->assertDontSee('data-floor-plan', escape: false);
@@ -167,9 +167,8 @@ it('link do innego modelu pokazuje tylko, gdy ten model jest opublikowany', func
     $this->get('/kampery/baron-573')->assertDontSeeText('Potrzebujesz 5 miejsc?')->assertDontSeeText('Baron 65');
 });
 
-it('„Zapytaj o ten kamper” jest pod ceną i na końcu karty, gdy działa strona zapytania', function () {
+it('„Zapytaj o ten kamper” jest pod ceną i na końcu karty', function () {
     fullCamper();
-    addInquiryPage();
 
     $links = linksIn((string) $this->get('/kampery/baron-573')->getContent(), '#tresc');
     $inquiry = ['Zapytaj o ten kamper', url('/zapytanie?kamper=baron-573')];

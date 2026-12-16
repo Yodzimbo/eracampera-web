@@ -62,16 +62,6 @@ class Navigation
     }
 
     /**
-     * Adres strony albo null, dopóki nie ma jej trasy. Dla linków spoza menu, np. z kafla kampera do jego karty.
-     *
-     * @param  array<string, string>|string  $parameters
-     */
-    public static function urlTo(string $route, array|string $parameters = []): ?string
-    {
-        return Route::has($route) ? route($route, $parameters) : null;
-    }
-
-    /**
      * @param  array<string, string>  $routes  klucz etykiety => nazwa trasy, z sekcją strony po „#”
      * @return array<string, string>
      */

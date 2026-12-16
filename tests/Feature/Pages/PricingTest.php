@@ -81,7 +81,7 @@ it('puste pola nie zostawiają śladu', function () {
 
     $response = $this->get('/cennik')->assertOk()->assertSeeText('Kilometry i paliwo')->assertSeeText('OC + AC + assistance');
 
-    foreach (['Terminy', 'wyceniamy indywidualnie', 'W cenie najmu', 'Dodatki', 'Kaucja i opłaty Kaucja', 'Opłata serwisowa', 'Limit kilometrów', 'Przykład', 'Zadatek i rezygnacja', 'Opłaty dodatkowe', 'wiek kierowcy', 'kaucja zwrotna', 'Zwierzęta', 'Sprawdź wolny termin'] as $text) {
+    foreach (['Terminy', 'wyceniamy indywidualnie', 'W cenie najmu', 'Dodatki', 'Kaucja i opłaty Kaucja', 'Opłata serwisowa', 'Limit kilometrów', 'Przykład', 'Zadatek i rezygnacja', 'Opłaty dodatkowe', 'wiek kierowcy', 'kaucja zwrotna', 'Zwierzęta'] as $text) {
         $response->assertDontSeeText($text);
     }
 });
@@ -141,10 +141,8 @@ it('s09-4: przykład liczy się z cen w panelu, bez opłaty serwisowej nie ma su
     expect(substr_count($html, '– tydzień (7 dób)'))->toBe(1);
 });
 
-it('s09-5: bez zatwierdzonych dokumentów nie ma do nich linków, a wezwanie czeka na stronę zapytania', function () {
-    expect(array_column(linksIn((string) $this->get('/cennik')->getContent(), 'main section'), 0))->toBe(['Strona główna']);
-
-    addInquiryPage();
+it('s09-5: bez zatwierdzonych dokumentów nie ma do nich linków, jest tylko wezwanie do zapytania', function () {
+    expect(array_column(linksIn((string) $this->get('/cennik')->getContent(), 'main section'), 0))->toBe(['Strona główna', 'Sprawdź wolny termin']);
 
     expect(linksIn((string) $this->get('/cennik')->getContent(), '#warunki'))->toBe([['Sprawdź wolny termin', url('/zapytanie')]]);
 });

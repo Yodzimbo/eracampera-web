@@ -15,7 +15,6 @@ function addFuturePages(): void
         'about' => '/o-nas',
         'contact' => '/kontakt',
         'handbook.index' => '/ksiega-pokladowa',
-        'inquiries.create' => '/zapytanie',
     ] as $name => $path) {
         Route::get($path, fn (): string => 'ok')->name($name);
     }
@@ -30,12 +29,14 @@ it('s17-1, s17-2, s17-4: każda strona ma tylko pozycje, które dokądś prowadz
         ['Era Campera', route('home')],
         ['Kampery', route('campers.index')],
         ['Cennik', route('pricing')],
+        ['Sprawdź wolny termin', route('inquiries.create')],
         ['Kampery', route('campers.index')],
         ['Cennik', route('pricing')],
     ])->and(linksIn($html, 'footer'))->toBe([
         ['Nasza flota', route('campers.index')],
         ['Cennik', route('pricing')],
         ['Wyposażenie', route('pricing').'#dodatki'],
+        ['Sprawdź wolny termin', route('inquiries.create')],
     ]);
 })->with('strony');
 
