@@ -2,6 +2,7 @@
 
 Jedna linia na wniosek, najnowsze na górze: data, co się stało, jak tego uniknąć. Szczegóły w `.ai/lessons/`.
 
+- 2026-12-16: `SDLC.md`, `CODE_REVIEW.md` i `BACKWARD_COMPATIBILITY.md` były w repozytorium, ale `AGENTS.md` o nich nie mówił, więc wyglądały na nieistniejące. Nowy dokument procesu od razu dopisz do tabeli „Gdzie co jest”.
 - 2026-12-16: wyjątek od zasad wyglądu zatwierdzony przez właściciela był tylko w PR i dzienniku (strona 404). Dopisz go w tym samym PR do `docs/design/`, inaczej następna osoba uzna go za błąd.
 - 2026-12-16: w testach przeglądarki `keys('body', …)` i `keys('a', …)` czeka do limitu czasu, bo samą nazwę znacznika Pest traktuje jak tekst. Podaj selektor z `#`, `.` albo `[`, np. `#tresc`.
 - 2026-12-16: Composer zamienia `@php` na ścieżkę do PHP tylko na początku wiersza skryptu. Po `||` pisz zwykłe `php`, inaczej polecenie się nie uruchomi.

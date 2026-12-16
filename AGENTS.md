@@ -17,6 +17,9 @@ Laravel 13 i PHP 8.5, Filament 5 (panel), Livewire 4, Blade, Tailwind 4, Postgre
 
 | Ścieżka | Co tam jest |
 |---|---|
+| `SDLC.md` | droga zmiany od zgłoszenia do scalenia, etykiety, odbiór; najważniejsza jest sekcja „Zasady EraCampery” |
+| `CODE_REVIEW.md` | jak oceniamy zmianę i co blokuje scalenie |
+| `BACKWARD_COMPATIBILITY.md` | czego nie wolno zmienić bez opisanej drogi: adresy, baza, polecenia, nazwy w CI |
 | `.ai/specs/` | aktywne specyfikacje, nazwa `YYYY-MM-DD-slug.md`; wyjątki o stałej nazwie: `product-brief.md`, `engineering-standards.md` |
 | `.ai/specs/implemented/` | specyfikacje wdrożone i odebrane |
 | `.ai/specs/archive/` | odrzucone; nie stosuj ich |
@@ -28,7 +31,7 @@ Laravel 13 i PHP 8.5, Filament 5 (panel), Livewire 4, Blade, Tailwind 4, Postgre
 
 ## Zanim zaczniesz
 
-1. Przeczytaj `.ai/lessons.md` i specyfikację zadania. Przy widokach także `docs/design/zasady-strony.md` i kryteria danego ekranu w `docs/design/kryteria-ekranow.md`.
+1. Przeczytaj `.ai/lessons.md`, specyfikację zadania i „Zasady EraCampery” w `SDLC.md`. Gdy zmieniasz adres, bazę, polecenie albo CI, także `BACKWARD_COMPATIBILITY.md`. Przy widokach także `docs/design/zasady-strony.md` i kryteria danego ekranu w `docs/design/kryteria-ekranow.md`.
 2. Zadanie, które zmienia więcej niż jeden obszar, schemat bazy albo integrację, zaczyna się od planu i specyfikacji w `.ai/specs/`. Poprawka jednego miejsca nie wymaga specyfikacji.
 3. Gdy praca idzie w złą stronę, zatrzymaj się i popraw plan, zamiast dokładać obejścia.
 4. Gdy brakuje decyzji właściciela (cena, zasada najmu, tekst prawny), zapytaj. Nie wymyślaj treści ani liczb.

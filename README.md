@@ -64,3 +64,11 @@ Te same sprawdzenia uruchamia GitHub dla każdego pull requesta (`.github/workfl
 ## Prawa
 
 Kod, treści i zdjęcia należą do ich właścicieli. Repozytorium jest publiczne, ale nie ma licencji open source.
+
+## Jak pracujemy
+
+- [`SDLC.md`](SDLC.md): droga zmiany od zgłoszenia do scalenia
+- [`CODE_REVIEW.md`](CODE_REVIEW.md): zasady przeglądu kodu
+- [`BACKWARD_COMPATIBILITY.md`](BACKWARD_COMPATIBILITY.md): czego nie zmieniamy bez opisanej drogi
+- [`AGENTS.md`](AGENTS.md): instrukcje dla agentów
+- [Plan budowy strony](https://github.com/Yodzimbo/eracampera-web/issues/31)
