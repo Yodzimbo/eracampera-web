@@ -127,7 +127,7 @@ Wdrożone w #15. Puste pole znaczy „jeszcze nie ustalone”; opłata serwisowa
 
 ### 4.5 Kampery
 
-Wdrożone w #16 (panel: „Kampery”). Pola i ich sprawdzanie opisuje specyfikacja `2026-12-16-kampery-w-panelu.md`, a ich miejsce na karcie `standard-karty-kampera.md`.
+Wdrożone w #16 (panel: „Kampery”). Pola i ich sprawdzanie opisuje specyfikacja `.ai/specs/implemented/2026-12-16-kampery-w-panelu.md`, a ich miejsce na karcie `standard-karty-kampera.md`.
 
 „P” to pole wymagane do publikacji. Szkic można zapisać bez niego.
 

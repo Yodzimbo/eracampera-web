@@ -7,4 +7,6 @@
     </ol>
 </nav>
 <h1 id="{{ $id }}" class="mt-2 text-h2 font-normal tracking-display">{{ $title }}</h1>
-<p class="mt-4 text-body text-ink-muted">{{ $slot }}</p>
+@if ($slot->isNotEmpty())
+    <p class="mt-4 text-body text-ink-muted">{{ $slot }}</p>
+@endif

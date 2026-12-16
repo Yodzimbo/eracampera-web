@@ -1,9 +1,9 @@
 # Kampery w panelu ze zdjęciami
 
 - **Cele:** obsługa dodaje i zmienia kampery w panelu bez zmian w kodzie: dane karty, zdjęcia z opisami, rzut, status szkic albo opublikowany (zgłoszenie #16, kryteria s02-8 w zakresie danych, D84).
-- **Specyfikacja:** `.ai/specs/2026-12-16-kampery-w-panelu.md`
+- **Specyfikacja:** `.ai/specs/implemented/2026-12-16-kampery-w-panelu.md`
 
-Status: in-progress
+Status: done
 
 ## Progress
 

@@ -39,6 +39,14 @@ class Season extends Model
     }
 
     /**
+     * Kwota do „od X zł”. Bez sezonów nie ma ceny do pokazania.
+     */
+    public static function lowestPrice(): ?int
+    {
+        return self::query()->orderBy('price_per_day_grosze')->first()?->price_per_day_grosze;
+    }
+
+    /**
      * Kolejność ustawiona w panelu.
      *
      * @param  Builder<Season>  $query

@@ -35,10 +35,10 @@ it('s17-2: menu otwiera się z klawiatury, a Escape zamyka je i oddaje fokus prz
         ->and($page->script('document.documentElement.scrollWidth'))->toBeLessThanOrEqual(390);
 
     $page->keys('[data-menu-toggle]', 'Tab');
-    expect($page->script('document.activeElement.textContent.trim()'))->toBe('Cennik')
+    expect($page->script('document.activeElement.textContent.trim()'))->toBe('Kampery')
         ->and($page->script(FOCUS_OUTLINE))->toContain('2px solid');
 
-    $page->keys('#menu-mobile a', 'Escape');
+    $page->keys('#menu-mobile li:first-child a', 'Escape');
     expect($page->script(MENU_OPEN))->toBeFalse()
         ->and($page->script(MENU_EXPANDED))->toBe('false')
         ->and($page->script('document.activeElement.hasAttribute("data-menu-toggle")'))->toBeTrue();
@@ -49,7 +49,7 @@ it('s17-2: menu zamyka się po wyborze pozycji', function () {
 
     // Bez przejścia na inną stronę: menu ma się zamknąć samo, także przed powrotem przyciskiem „Wstecz”.
     $page->script('document.querySelector("#menu-mobile a").addEventListener("click", (event) => event.preventDefault())');
-    $page->click('#menu-mobile a');
+    $page->click('#menu-mobile li:first-child a');
     expect($page->script(MENU_OPEN))->toBeFalse();
 
     // Wyjście ze strony inną drogą, np. przez logo.
@@ -58,7 +58,7 @@ it('s17-2: menu zamyka się po wyborze pozycji', function () {
     $page->script('window.dispatchEvent(new Event("pagehide"))');
     expect($page->script(MENU_OPEN))->toBeFalse();
 
-    visit('/')->resize(390, 900)->click('[data-menu-toggle]')->click('#menu-mobile a')->assertPathIs('/cennik');
+    visit('/')->resize(390, 900)->click('[data-menu-toggle]')->click('#menu-mobile li:first-child a')->assertPathIs('/kampery');
 });
 
 it('s17-3: nagłówek zostaje u góry i nie zasłania sekcji otwartej z linku', function (int $width) {

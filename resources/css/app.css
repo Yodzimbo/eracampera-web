@@ -19,6 +19,8 @@
   p { text-wrap: pretty; }
   :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
   [tabindex="-1"]:focus { outline: none; }
+  /* Pod otwartym podglądem strona stoi w miejscu, żeby po zamknięciu wrócić tam, skąd się wyszło (s02-4) */
+  html:has(dialog[open]) { overflow: hidden; }
   @media (prefers-reduced-motion: reduce) {
     *, ::before, ::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
   }
@@ -42,6 +44,8 @@
   .btn-dark:hover svg { transform: translateX(3px); }
   .btn-lg { min-height: var(--btn-lg-min-h); padding: 1rem 2rem; }
 
+  /* Podpis na rogu zdjęcia, np. „zdjęcie poglądowe” */
+  .credit { position: absolute; padding: .125rem .5rem; background: var(--color-surface); color: var(--color-ink-muted); font-size: var(--text-small); line-height: var(--text-small--line-height); }
   /* Nadtytuł, który niesie treść (§ 2) */
   .kicker { font-size: var(--text-small); line-height: var(--text-small--line-height); font-weight: 500; color: var(--color-ink-muted); }
 }

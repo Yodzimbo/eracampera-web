@@ -143,7 +143,7 @@ Komponenty Livewire zapisujemy jako klasy, nie w jednym pliku z widokiem: Larast
 2. Enum i obiekt danych, jeśli są potrzebne.
 3. Akcja z testem.
 4. Polityka dostępu i zasób w panelu z testem uprawnień.
-5. Trasa, kontroler albo komponent Livewire, widok z istniejących komponentów. Strona z menu lub stopki: nazwa trasy taka jak w `App\View\Navigation`, wtedy link pojawi się sam.
+5. Trasa, kontroler albo komponent Livewire, widok z istniejących komponentów. Strona z menu lub stopki: nazwa trasy taka jak w `App\View\Navigation`, wtedy link pojawi się sam. Link spoza menu do strony, której jeszcze nie ma, bierze adres z `Navigation::urlTo()`.
 6. Test strony z numerami kryteriów, potem podgląd przy 390 i 1440 px.
 
 Wzorem będzie pierwszy kompletny przykład: `Season` (sezony i ceny), dodany przy wdrażaniu tych standardów.
