@@ -44,7 +44,7 @@ Laravel 13 i PHP 8.5, Filament 5 (panel), Livewire 4, Blade, Tailwind 4, Postgre
 - Zanim powiesz „gotowe”, uruchom sprawdzenia i podaj ich wynik: `composer lint`, `composer coverage`, `npm run build`, a po zmianie widoku także `composer test:browser` (po buildzie). Sam `composer test` wystarcza w trakcie pracy.
 - **Każda nowa funkcja ma 100% pokrycia testami.** Pilnuje tego `composer coverage`, także w CI. Pokrycie nie zastępuje sprawdzenia ważnych zachowań i błędów.
 - Ważne ścieżki użytkownika mają test w przeglądarce w `tests/Browser/`.
-- Nie scalamy PR-a, dopóki wszystkie sprawdzenia dla jego najnowszego commita nie są zielone: `gh pr checks <numer>`.
+- Nie scalamy PR-a, dopóki wszystkie sprawdzenia dla jego najnowszego commita nie są zielone: `gh pr checks <numer>`. Pilnuje tego ochrona gałęzi `main`; nowe zadanie w CI dopisz do jej wymaganych sprawdzeń (zmianę ustawień zatwierdza właściciel).
 - Baza musi działać: `docker compose up -d --wait`.
 - Zmianę w widoku obejrzyj w przeglądarce przy 390 i 1440 px. Bez przewijania w bok i bez błędów w konsoli.
 - Naprawiając błąd, najpierw napisz test, który go pokazuje.

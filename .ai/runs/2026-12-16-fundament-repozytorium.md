@@ -1,9 +1,9 @@
 # Fundament repozytorium
 
 - **Cele:** zasady dla agentów, standardy inżynierskie, szkielet z Filamentem i PostgreSQL, sprawdzenia na GitHubie.
-- **Specyfikacja:** `.ai/specs/engineering-standards.md` (powstanie w tym zadaniu)
+- **Specyfikacja:** `.ai/specs/engineering-standards.md` (zatwierdzona 2026-12-16)
 
-Status: in-progress
+Status: done
 
 ## Wpisy
 
@@ -20,3 +20,8 @@ Zostało: sprawdzenia na GitHubie (CI), ochrona gałęzi `main`, nagłówek, sto
 Pest podniesiony z 4 do 5: wtyczka przeglądarki w wersji 4 zostawiała po testach działające procesy.
 Decyzja do potwierdzenia przy scaleniu: testy w przeglądarce piszemy w Pest (pod spodem Playwright), a nie w agent-browser.
 Zostało: ochrona gałęzi `main` z wymaganymi sprawdzeniami.
+
+2026-12-16. PR 1 i PR 2 scalone. Gałąź `main` jest chroniona: zmiany tylko przez PR z zielonymi `Build`, `Lint`, `Testy` i `Testy w przeglądarce`, także dla administratora; bez nadpisywania historii i usuwania gałęzi.
+Decyzja właściciela: testy w przeglądarce w Pest z Playwrightem, baza z `compose.yaml`.
+Sprawdzone na świeżym klonie z osobną bazą: instalacja, dane przykładowe, lint, testy z pokryciem 100%, testy w przeglądarce, start aplikacji.
+Dalej: nowe zadania w CI trzeba dopisać do wymaganych sprawdzeń gałęzi `main`.
