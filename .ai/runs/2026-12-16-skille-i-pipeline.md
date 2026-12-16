@@ -15,3 +15,8 @@ Zostało: karta odpowiedzi i `om-setup-agent-pipeline`.
 2026-12-16. Konfiguracja `.ai/agentic.config.json`, opisy GitHuba i agent-browser, `SDLC.md`, `CODE_REVIEW.md`, `BACKWARD_COMPATIBILITY.md`, 33 nowe etykiety na GitHubie.
 Decyzje właściciela: agent tylko przygotowuje PR (`prepare-to-merge`), odbiór zmian widocznych na stronie włączony, testy w przeglądarce zostają w Pest, a agent-browser służy do oglądania strony. Automatyczny odbiór przez agenta („self-QA”) wyłączony zapisem w `SDLC.md`, bo `qa-approved` nadaje tylko właściciel.
 Zostało: dopasowanie jednego skilla i próba na małym zadaniu.
+
+2026-12-16. Dopasowanie skilla `om-prepare-issue`: polski szablon zgłoszenia, jedno zdanie prostym językiem na początku, numery kryteriów ekranów, zależności i pytania do właściciela oznaczone jako blokujące.
+Sprawdzone: żaden skill nie odczytuje nagłówków zgłoszenia po nazwie. `om-followup-issue-from-pr` szuka tytułu `Implement:` albo ścieżki specyfikacji w treści, dlatego ścieżka jest w szablonie.
+Porównanie: #6 bez dopasowania, #7 z dopasowaniem.
+Zostało: realizacja zgłoszeń #6 i #7.
