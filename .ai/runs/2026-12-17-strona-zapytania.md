@@ -20,3 +20,6 @@ Do ustalenia w #22: poprawka danych po tym, jak zapytanie poszło już do Vanyar
 2026-12-17. Po drugim sprawdzeniu PR #39 (1 blocker, 1 major, 8 minor): dane i zaszyfrowany numer zgłoszenia są razem w `sessionStorage`, więc odświeżenie w trakcie wysyłania nie daje drugiego zapytania, a po wysłaniu nic nie wraca. Ponowienie nie kasuje kampanii i nie zużywa limitu. Gdy skrypt się nie wczyta, po 8 sekundach widać komunikat z telefonem.
 Zostaje bez zmian: dwie karty wysłane naraz pokazują podsumowanie tego samego, ostatniego zapytania (oba są zapisane, to ta sama osoba).
 Do #22 i #23: ponowienie zapisanego zapytania nie może drugi raz uruchamiać wysyłki ani maili.
+
+2026-12-17. Po trzecim sprawdzeniu PR #39: numer zgłoszenia idzie razem z `submit(token)`, bez osobnego żądania, które mogło się nie udać. Zapytanie z obejrzanym potwierdzeniem (`confirmed_at`) jest zamknięte, a kopia formularza dostaje numer wyliczony z poprzedniego. Dane wracają tylko pod tym samym adresem.
+Zostaje: wysyłki dokładnie w tej samej chwili mogą nieco przekroczyć limit 5 (8 z 10 w próbie). Zwykłemu klientowi to nie szkodzi.

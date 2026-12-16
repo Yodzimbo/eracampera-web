@@ -6,6 +6,7 @@ use App\Livewire\InquiryForm;
 use App\Models\CompanySettings;
 use App\Models\Inquiry;
 use App\Models\RentalTerms;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\URL;
 use Livewire\Livewire;
 
@@ -64,10 +65,11 @@ it('s05-6: potwierdzenie bez wysłanego zapytania prowadzi do formularza', funct
 });
 
 it('bez sesji podpisany adres dziękuje, ale nie pokazuje danych klienta', function () {
-    Inquiry::factory()->create();
-    $url = URL::temporarySignedRoute('inquiries.sent', now()->addMinutes(10), absolute: false);
+    $inquiry = Inquiry::factory()->create();
+    $url = URL::temporarySignedRoute('inquiries.sent', now()->addMinutes(10), ['zgloszenie' => Crypt::encryptString($inquiry->external_ref)], absolute: false);
 
     $this->get($url)->assertOk()->assertSeeText('Dziękujemy, zapytanie dotarło.')->assertDontSeeText('Twoje zapytanie')->assertDontSeeText('Anna');
+    expect($inquiry->refresh()->confirmed_at)->not->toBeNull();
     $this->get($url.'x')->assertRedirect('/zapytanie');
     $this->travel(11)->minutes();
     $this->get($url)->assertRedirect('/zapytanie');

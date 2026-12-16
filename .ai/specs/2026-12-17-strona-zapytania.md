@@ -28,8 +28,8 @@ Na stronie nie da się dziś wysłać zapytania. Dodajemy `/zapytanie` z formula
 - **Zapis** robi akcja `SubmitInquiry` na danych `InquiryData`. Numer zgłoszenia (`external_ref`, UUID) powstaje przy otwarciu formularza, klient go nie zmieni, a baza przyjmuje go raz. Dlatego drugie wysłanie nie tworzy drugiego zapytania, tylko zapisuje w nim najnowsze dane: klient, do którego nie dotarła odpowiedź, mógł je poprawić. Ten numer pójdzie potem do Vanyard; co zrobić z poprawką po wysłaniu, rozstrzyga #22.
 - **Błąd zapisu** kończy się odpowiedzią 503. Przeglądarka pokazuje wtedy komunikat z telefonem, tak samo jak przy awarii całego serwera. W logu jest tylko rodzaj błędu: treść wyjątku bazy zawierałaby dane klienta.
 - **Potwierdzenie** czyta zapytanie po identyfikatorze z sesji, nie z adresu. Ma `noindex` i zakaz zapisu w pamięci przeglądarki. Adres po wysłaniu ma podpis ważny 10 minut: gdy przeglądarka nie trzyma sesji, klient widzi samo podziękowanie, bez danych.
-- **Niewysłane dane** i zaszyfrowany numer zgłoszenia zostają w pamięci karty przeglądarki (`sessionStorage`). „Wstecz” i odświeżenie je przywracają, więc ponowne wysłanie to dalej jedno zapytanie. Znikają po wysłaniu albo z końcem sesji karty. Nowe wejście na stronę zaczyna od pustego formularza.
-- **Po obejrzeniu potwierdzenia** ten sam numer jest zamknięty: formularz w powielonej karcie wysyła nowe zapytanie i nie nadpisuje starego.
+- **Niewysłane dane** i zaszyfrowany numer zgłoszenia zostają w pamięci karty przeglądarki (`sessionStorage`). „Wstecz” i odświeżenie tego samego adresu je przywracają, a numer idzie razem z wysyłką, więc ponowne wysłanie to dalej jedno zapytanie. Znikają po wysłaniu albo z końcem sesji karty. Nowe wejście na stronę zaczyna od pustego formularza.
+- **Po obejrzeniu potwierdzenia** (`confirmed_at`) zapytanie jest zamknięte: formularz w powielonej karcie wysyła nowe i nie nadpisuje starego. Następny numer jest wyliczany z poprzedniego, więc ponowiona wysyłka z kopii też daje jedno zapytanie.
 - **Wygasła sesja** (419): formularz wczytuje się od nowa z zachowanymi danymi i prosi o ponowne wysłanie.
 - **Przed wczytaniem skryptów** formularz jest zablokowany, żeby nie przyjmował danych, które by zginęły.
 - **UTM** zapamiętuje w sesji `RememberCampaign` na stronach publicznych: adres pierwszego wejścia i pierwsze znalezione `utm_source`, `utm_medium`, `utm_campaign`. Bez nowych ciasteczek.
@@ -51,7 +51,7 @@ W obu przypadkach widać komunikat z telefonem, a nie fałszywe potwierdzenie: p
 | `pickup_date`, `return_date` | same daty |
 | `flexible_days`, `people` | 0, 1, 3 albo 7; 1 do liczby miejsc w największym kamperze |
 | `name`, `email`, `phone`, `message` | do 200, 255, 40 i 5000 znaków; e-mail albo telefon |
-| `consented_at` | chwila zgody |
+| `consented_at`, `confirmed_at` | chwila zgody; chwila, w której klient zobaczył potwierdzenie |
 | `landing_page`, `utm` | pierwsze wejście i kampania |
 
 W panelu zapytania są tylko do odczytu: nikt ich nie doda, nie zmieni ani nie usunie. Status wysyłki dojdzie w #22, usuwanie danych po 90 dniach w #23.

@@ -303,26 +303,33 @@ it('nieudane próby nie zużywają limitu, a ponowienie zapisanego zapytania zaw
     $this->assertDatabaseCount('inquiries', 5);
 });
 
-it('po odświeżeniu ten sam numer zgłoszenia daje jedno zapytanie, a obcy numer jest pomijany', function () {
+it('po odświeżeniu numer z przeglądarki daje jedno zapytanie, a podrobiony jest pomijany', function () {
     $first = filledForm()->call('submit');
-    $refreshed = filledForm(['name' => 'Anna Nowa'])->call('resume', $first->get('resumeToken'))->assertSet('externalRef', $first->get('externalRef'));
-    $refreshed->call('submit')->assertReturned(true);
+    filledForm(['name' => 'Anna Nowa'])->call('submit', $first->get('token'))->assertReturned(true);
 
     expect(Inquiry::query()->sole()->name)->toBe('Anna Nowa');
 
-    $form = livewire(InquiryForm::class);
-    $form->call('resume', 'podrobiony')->assertSet('externalRef', $form->get('externalRef'));
-    expect($form->get('externalRef'))->not->toBe($first->get('externalRef'));
+    filledForm()->call('submit', 'podrobiony')->assertReturned(true);
+    $this->assertDatabaseCount('inquiries', 2);
 });
 
-it('po obejrzanym potwierdzeniu ten sam formularz wysyła nowe zapytanie, a nie nadpisuje starego', function () {
-    $form = filledForm()->call('submit');
-    $this->get('/zapytanie/wyslano')->assertOk()->assertSeeText('Twoje zapytanie');
+it('powielone karty nie nadpisują potwierdzonych zapytań, a ponowiona wysyłka z kopii nie tworzy drugiego', function (bool $hasSession) {
+    $confirm = function (Testable $form) use ($hasSession): void {
+        $hasSession || session()->forget(InquiryForm::SENT_INQUIRY);
+        $this->get($form->effects['redirect'])->assertOk()->assertSeeText('Dziękujemy');
+    };
 
-    $form->set('fields.name', 'Druga Osoba')->call('submit')->assertReturned(true);
+    $first = filledForm(['name' => 'Termin Jeden'])->call('submit');
+    $token = $first->get('token');
+    $confirm($first);
+    $confirm(filledForm(['name' => 'Termin Dwa'])->call('submit', $token));
 
-    expect(Inquiry::query()->orderBy('id')->pluck('name')->all())->toBe(['Anna Przykładowa', 'Druga Osoba']);
-});
+    // Odpowiedź na pierwszą próbę z trzeciej kopii ginie, klient wysyła jeszcze raz.
+    filledForm(['name' => 'Termin Trzy'])->call('submit', $token);
+    $confirm(filledForm(['name' => 'Termin Trzy'])->call('submit', $token));
+
+    expect(Inquiry::query()->orderBy('id')->pluck('name')->all())->toBe(['Termin Jeden', 'Termin Dwa', 'Termin Trzy']);
+})->with(['z sesją' => true, 'bez sesji' => false]);
 
 it('srv-6: ponowna wysyłka nie kasuje kampanii z pierwszej', function () {
     $this->get('/?utm_source=google');

@@ -119,6 +119,27 @@ it('s03-11: odświeżenie po utraconej odpowiedzi i ponowne wysłanie to jedno z
     expect(Inquiry::query()->sole()->name)->toBe('Anna Poprawiona');
 });
 
+it('s03-11: nieudane żądanie po odświeżeniu nie zmienia numeru zgłoszenia', function () {
+    $page = fillInquiry(visit('/zapytanie'), $this->pickup, $this->return)->wait(1);
+    $page->script('const realFetch = window.fetch; window.fetch = (...request) => realFetch(...request).then(() => Promise.reject(new TypeError("Failed to fetch"))); null;');
+    $page->click('button[type=submit]')->assertSee('Brak sieci. Zadzwoń:');
+
+    // Pisanie zaraz po odświeżeniu i drugie odświeżenie.
+    $page->refresh()->fill('#pole-message', 'Dopisek')->refresh()->assertValue('#pole-message', 'Dopisek');
+    $page->script('const realFetch = window.fetch; let failed = false; window.fetch = (...request) => failed ? realFetch(...request) : ((failed = true), Promise.reject(new TypeError("Failed to fetch"))); null;');
+    $page->fill('#pole-name', '')->keys('#pole-name', 'Tab')->wait(1)->fill('#pole-name', 'Anna Przykładowa')
+        ->click('button[type=submit]')->assertSee('Dziękujemy, zapytanie dotarło.');
+
+    expect(Inquiry::query()->sole()->message)->toBe('Dopisek');
+});
+
+it('odświeżenie pod innym adresem nie podmienia kampera na ten z dawnego formularza', function () {
+    $page = fillInquiry(visit('/zapytanie?kamper=baron-573'), $this->pickup, $this->return);
+
+    $page->navigate('/zapytanie?kamper=baron-65')->assertValue('#pole-camper', 'baron-65')
+        ->refresh()->assertSee('Co będzie dalej')->assertValue('#pole-camper', 'baron-65')->assertValue('#pole-name', '');
+});
+
 it('po wysłaniu dane nie wracają także w starszych wpisach historii', function () {
     $page = fillInquiry(visit('/zapytanie?kamper=baron-573'), $this->pickup, $this->return)->click('footer a:text("Nasza flota")')->assertPathIs('/kampery');
     $page->click('header a.btn')->assertPathIs('/zapytanie')->assertValue('#pole-name', '');
@@ -137,7 +158,7 @@ it('gdy skrypt formularza się nie wczyta, klient widzi dlaczego i numer telefon
     $page = visit('/cennik');
     $page->script('fetch("/zapytanie").then((response) => response.text()).then((html) => { document.querySelector("main").innerHTML = new DOMParser().parseFromString(html, "text/html").querySelector("main").innerHTML; }); null;');
 
-    expect($page->assertMissing('[data-form-fallback]')->script('document.querySelector("[inert]") !== null'))->toBeTrue();
+    $page->assertPresent('[inert]')->assertMissing('[data-form-fallback]');
     $page->wait(8)->assertVisible('[data-form-fallback] a[href^="tel:"]');
 });
 

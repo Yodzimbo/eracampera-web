@@ -38,9 +38,6 @@ class InquiryForm extends Component
     /** Identyfikator wysłanego zapytania w sesji. Czyta go strona potwierdzenia. */
     public const string SENT_INQUIRY = 'sent_inquiry_id';
 
-    /** Numer zgłoszenia, którego potwierdzenie klient już zobaczył. */
-    public const string CONFIRMED_REF = 'confirmed_inquiry_ref';
-
     private const int MAX_ATTEMPTS = 5;
 
     private const int ATTEMPTS_WINDOW = 600;
@@ -51,9 +48,9 @@ class InquiryForm extends Component
     #[Locked]
     public string $externalRef;
 
-    /** Zaszyfrowany numer zgłoszenia. Przeglądarka oddaje go po odświeżeniu, razem z wpisanymi danymi. */
+    /** Zaszyfrowany numer zgłoszenia. Przeglądarka trzyma go razem z wpisanymi danymi i oddaje przy wysłaniu. */
     #[Locked]
-    public string $resumeToken;
+    public string $token;
 
     /** @var list<string> pola, z których klient już wyszedł */
     #[Locked]
@@ -81,7 +78,8 @@ class InquiryForm extends Component
 
     public function mount(): void
     {
-        $this->useRef((string) Str::uuid());
+        $this->externalRef = (string) Str::uuid();
+        $this->token = Crypt::encryptString($this->externalRef);
         $this->needsAdvice = request()->query('pomoc') === '1';
 
         $this->prefill('camper', 'kamper', fn (string $slug): bool => $this->campers->contains('slug', $slug));
@@ -90,16 +88,6 @@ class InquiryForm extends Component
         $this->prefill('people', 'osoby', fn (string $people): bool => in_array($people, array_map(strval(...), InquiryFields::peopleOptions($this->campers)), true));
 
         $this->startsAtName = $this->fields->pickup_date !== '' && $this->fields->return_date !== '';
-    }
-
-    /** Po odświeżeniu albo „wstecz” to dalej to samo zapytanie, więc wysłane ponownie nie tworzy drugiego. */
-    public function resume(string $token): void
-    {
-        try {
-            $this->useRef(Crypt::decryptString($token));
-        } catch (DecryptException) {
-            // Nie nasz numer: zostaje nowy.
-        }
     }
 
     /** Klient wyszedł z pola albo je poprawił. */
@@ -120,9 +108,10 @@ class InquiryForm extends Component
     }
 
     /**
+     * @param  string  $token  numer zgłoszenia z przeglądarki: po odświeżeniu strony to dalej to samo zapytanie
      * @return bool czy zapytanie jest zapisane; przeglądarka blokuje wtedy przycisk aż do zmiany strony
      */
-    public function submit(SubmitInquiry $submitInquiry): bool
+    public function submit(SubmitInquiry $submitInquiry, string $token = ''): bool
     {
         $this->attempted = true;
         $this->blocked = false;
@@ -133,10 +122,7 @@ class InquiryForm extends Component
 
         $limiterKey = 'inquiry:'.sha1((string) request()->ip());
 
-        // Potwierdzone zapytanie jest zamknięte. Ten sam formularz w powielonej karcie wysyła już nowe.
-        if (session(self::CONFIRMED_REF) === $this->externalRef) {
-            $this->useRef((string) Str::uuid());
-        }
+        $this->externalRef = Inquiry::openRef($this->refFrom($token));
 
         if ($this->website !== '' || (RateLimiter::hit($limiterKey, self::ATTEMPTS_WINDOW) > self::MAX_ATTEMPTS && ! $this->isSaved())) {
             $this->blocked = true;
@@ -169,7 +155,7 @@ class InquiryForm extends Component
         session()->put(self::SENT_INQUIRY, $inquiry->id);
 
         // Podpis pozwala podziękować także wtedy, gdy przeglądarka nie trzyma sesji. Danych klienta w adresie nie ma.
-        $this->redirect(URL::temporarySignedRoute('inquiries.sent', now()->addMinutes(10), absolute: false));
+        $this->redirect(URL::temporarySignedRoute('inquiries.sent', now()->addMinutes(10), ['zgloszenie' => Crypt::encryptString($this->externalRef)], absolute: false));
 
         return true;
     }
@@ -225,10 +211,13 @@ class InquiryForm extends Component
         };
     }
 
-    private function useRef(string $externalRef): void
+    private function refFrom(string $token): string
     {
-        $this->externalRef = $externalRef;
-        $this->resumeToken = Crypt::encryptString($externalRef);
+        try {
+            return $token === '' ? $this->externalRef : Crypt::decryptString($token);
+        } catch (DecryptException) {
+            return $this->externalRef;
+        }
     }
 
     /** Odpowiedź na poprzednią próbę mogła nie dotrzeć do klienta. */

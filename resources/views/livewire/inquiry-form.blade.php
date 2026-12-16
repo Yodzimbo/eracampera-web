@@ -145,6 +145,7 @@
         sending: false,
         failure: null,
         startField: null,
+        token: null,
 
         init() {
             // Awarię pokazuje sam formularz, z numerem telefonu, a nie okienko Livewire.
@@ -177,18 +178,21 @@
         // Listy i zgoda zmieniają wartość dopiero przy „change”, dlatego formularz słucha obu zdarzeń.
         // Niewysłane dane i numer zgłoszenia zostają w tej karcie do wysłania (s05-6).
         remember(expired = false) {
-            this.draft({ fields: { ...this.$wire.fields }, token: this.$wire.resumeToken, expired });
+            this.draft({ fields: { ...this.$wire.fields }, token: this.token, address: location.pathname + location.search, expired });
         },
 
-        // Tylko po „Wstecz” i odświeżeniu. Nowe wejście zaczyna od pustego formularza albo wartości z adresu.
+        // Tylko po „Wstecz” i odświeżeniu tego samego adresu. Nowe wejście zaczyna od pustego formularza albo wartości z adresu.
         restore() {
             const returned = ['back_forward', 'reload'].includes(performance.getEntriesByType('navigation')[0]?.type);
-            const draft = returned ? this.draft() : null;
+            const saved = returned ? this.draft() : null;
+            const draft = saved?.address === location.pathname + location.search ? saved : null;
+            this.token = draft?.token ?? this.$wire.token;
 
             if (draft) {
                 Object.entries(draft.fields).forEach(([field, value]) => this.$wire.$set(`fields.${field}`, value, false));
                 this.failure = draft.expired ? 'expired' : null;
-                this.$wire.resume(draft.token).then(() => this.remember()).catch(() => {});
+                // Podpowiedzi o terminie i miejscach liczy serwer.
+                this.$wire.$refresh().catch(() => {});
             }
 
             this.showFields();
@@ -251,7 +255,7 @@
 
             try {
                 // Po zapisaniu przycisk zostaje zablokowany aż do strony potwierdzenia.
-                if (await this.$wire.submit()) {
+                if (await this.$wire.submit(this.token)) {
                     this.draft(null);
 
                     return;

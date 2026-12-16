@@ -11,6 +11,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Crypt;
 
 class InquiryController extends Controller
 {
@@ -31,7 +32,9 @@ class InquiryController extends Controller
             return redirect()->route('inquiries.create');
         }
 
-        session()->put(InquiryForm::CONFIRMED_REF, $inquiry?->external_ref);
+        // Zapytanie, które klient widzi jako wysłane, jest zamknięte dla kolejnych wysyłek.
+        $externalRef = $inquiry->external_ref ?? Crypt::decryptString((string) $request->query('zgloszenie'));
+        Inquiry::query()->where('external_ref', $externalRef)->whereNull('confirmed_at')->update(['confirmed_at' => now()]);
 
         return response()
             ->view('pages.inquiry-sent', ['inquiry' => $inquiry, 'company' => CompanySettings::current()])
