@@ -107,6 +107,7 @@ describe('obsługa', function () {
         'dzień, którego nie ma' => [['periods' => [['from' => '31.04', 'to' => '1.05']]], 'periods.0.from', 'Wpisz dzień i miesiąc'],
         'termin słowem' => [['periods' => [['from' => '1.05', 'to' => 'czerwiec']]], 'periods.0.to', 'Wpisz dzień i miesiąc'],
         'termin innego sezonu' => [['periods' => [['from' => '31.03', 'to' => '30.04']]], 'periods', 'Okres „31 marca – 30 kwietnia” nachodzi na „listopad–marzec” (Sezon zajęty).'],
+        'termin innego sezonu jako liczba' => [['periods' => [['from' => 1.11, 'to' => '2.11']]], 'periods', 'nachodzi na „listopad–marzec”'],
         'dwa razy ten sam dzień' => [['periods' => [['from' => '1.05', 'to' => '31.05'], ['from' => '31.05', 'to' => '1.06']]], 'periods', 'nachodzi na „maj” (ten sezon)'],
     ]);
 

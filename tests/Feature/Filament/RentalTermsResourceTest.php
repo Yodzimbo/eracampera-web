@@ -122,6 +122,10 @@ describe('obsługa', function () {
             ['cancellation_tiers' => [['days_before' => 30, 'refund_percent' => 100], ['days_before' => 30, 'refund_percent' => 50]]],
             'cancellation_tiers.1.days_before', 'się powtarza',
         ],
+        'zwrot rosnący przy późniejszej rezygnacji' => [
+            ['cancellation_tiers' => [['days_before' => 30, 'refund_percent' => 0], ['days_before' => 0, 'refund_percent' => 100]]],
+            'cancellation_tiers', 'Im bliżej odbioru',
+        ],
         'progi, które nie obejmują ostatnich dni' => [
             ['cancellation_tiers' => [['days_before' => 30, 'refund_percent' => 100]]],
             'cancellation_tiers', 'Dodaj próg „0 dni”',

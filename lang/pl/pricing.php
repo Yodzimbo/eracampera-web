@@ -40,6 +40,11 @@ return [
         'or' => ', albo ',
         'excess' => 'Udział własny w szkodzie z AC: do :amount.',
     ],
+    // Osobno tylko wtedy, gdy kaucja nie jest jeszcze ustalona.
+    'damage_excess' => [
+        'title' => 'Udział własny w szkodzie z AC',
+        'text' => 'Do :amount.',
+    ],
     'service_fee' => [
         'title' => 'Opłata serwisowa',
         'none' => 'Nie doliczamy jej.',

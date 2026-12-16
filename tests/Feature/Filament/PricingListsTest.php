@@ -75,6 +75,12 @@ describe('obsługa', function () {
         $this->get('/cennik')->assertSeeTextInOrder(['W cenie najmu', 'Bagażnik rowerowy']);
     });
 
+    it('dodatek wymaga opisu, a cena, jeśli jest, musi być większa od zera', function () {
+        livewire(ManageAddons::class)
+            ->callAction(CreateAction::class, ['name' => 'Rowery', 'description' => '', 'price_grosze' => '0'])
+            ->assertHasFormErrors(['description', 'price_grosze']);
+    });
+
     it('dodatek jest najpierw szkicem, a po publikacji widać go z ceną', function () {
         livewire(ManageAddons::class)
             ->callAction(CreateAction::class, ['name' => 'Rowery', 'description' => 'Dwa rowery.', 'price_grosze' => '49.50', 'unit' => 'za dobę'])

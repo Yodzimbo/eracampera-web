@@ -50,6 +50,8 @@ readonly class PricingPage
 
         if ($this->terms->deposit_grosze !== null) {
             $costs[(string) __('pricing.deposit.title', ['amount' => Price::format($this->terms->deposit_grosze)])] = $this->deposit();
+        } elseif ($this->terms->damage_excess_grosze !== null) {
+            $costs[(string) __('pricing.damage_excess.title')] = (string) __('pricing.damage_excess.text', ['amount' => Price::format($this->terms->damage_excess_grosze)]);
         }
 
         if ($this->terms->service_fee_grosze !== null) {
@@ -139,12 +141,16 @@ readonly class PricingPage
         return $tiers === [] ? null : __('pricing.cancellation.text', ['tiers' => implode('; ', $tiers)]);
     }
 
-    /** @return array<string, string> za co => kwota z jednostką */
+    /** @return array<string, list<string>> za co => kwoty z jednostką; jedna nazwa może mieć kilka stawek */
     public function extraCharges(): array
     {
-        return collect($this->terms->extra_charges)
-            ->mapWithKeys(fn (array $charge): array => [$charge['name'] => $this->priceWithUnit($charge['amount_grosze'], $charge['unit'])])
-            ->all();
+        $charges = [];
+
+        foreach ($this->terms->extra_charges as $charge) {
+            $charges[$charge['name']][] = $this->priceWithUnit($charge['amount_grosze'], $charge['unit']);
+        }
+
+        return $charges;
     }
 
     /** @return array<string, string> opis => wartość */

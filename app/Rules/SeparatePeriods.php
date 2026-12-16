@@ -18,7 +18,7 @@ readonly class SeparatePeriods implements ValidationRule
     public function __construct(private ?Season $season = null) {}
 
     /**
-     * @param  array<array{from: ?string, to: ?string}>  $value
+     * @param  array<array{from: string|float|null, to: string|float|null}>  $value
      */
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
@@ -35,8 +35,8 @@ readonly class SeparatePeriods implements ValidationRule
         }
 
         foreach ($value as $row) {
-            $from = YearPeriod::parseDay($row['from']);
-            $to = YearPeriod::parseDay($row['to']);
+            $from = YearPeriod::parseDay((string) $row['from']);
+            $to = YearPeriod::parseDay((string) $row['to']);
 
             // Błędny dzień zgłasza samo pole.
             if ($from === null || $to === null) {

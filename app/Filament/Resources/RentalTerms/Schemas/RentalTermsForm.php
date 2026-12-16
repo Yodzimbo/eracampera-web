@@ -74,6 +74,11 @@ class RentalTermsForm
                                 if ($value !== [] && ! in_array('0', array_map(strval(...), array_column($value, 'days_before')), true)) {
                                     $fail('Dodaj próg „0 dni”, żeby progi obejmowały każdy dzień do odbioru.');
                                 }
+
+                                $refunds = collect($value)->sortByDesc(fn (array $tier): int => (int) $tier['days_before'])->map(fn (array $tier): int => (int) $tier['refund_percent']);
+                                if ($refunds->values()->all() !== $refunds->sortDesc()->values()->all()) {
+                                    $fail('Im bliżej odbioru, tym zwrot może być tylko mniejszy albo taki sam.');
+                                }
                             })
                             ->defaultItems(0)
                             ->columns(2)

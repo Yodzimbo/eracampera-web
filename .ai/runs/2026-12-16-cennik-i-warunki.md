@@ -1,9 +1,9 @@
 # Pełny cennik i warunki
 
 - **Cele:** reszta ekranu s09, terminy sezonów jako daty, pozycje w cenie i dodatki w panelu (zgłoszenie #19; kryteria s09-1 do s09-5).
-- **Specyfikacja:** `.ai/specs/2026-12-16-cennik-i-warunki.md`
+- **Specyfikacja:** `.ai/specs/implemented/2026-12-16-cennik-i-warunki.md`
 
-Status: in-progress
+Status: done
 
 ## Wpisy
 
@@ -13,3 +13,6 @@ Czeka na inne zadania: „Sprawdź wolny termin” pojawi się sam z trasą `inq
 Osobny PR: usunięcie nieużywanej kolumny `seasons.dates_label`.
 Seeder nie nadpisuje zapisanych warunków najmu, więc na istniejącej bazie lokalnej nie ma dwóch nowych opłat (tankowanie, palenie).
 Zostaje przegląd kodu i odbiór przez właściciela.
+
+2026-12-16. Po przeglądzie PR #38: opłaty o tej samej nazwie pokazują się wszystkie, zwrot przy rezygnacji nie może rosnąć bliżej odbioru, udział własny widać też bez kaucji, dodatek wymaga opisu, a bez dodatków `#dodatki` prowadzi do „W cenie najmu”.
+Wygląd odebrany przez właściciela, zgoda na scalenie po przeglądzie.

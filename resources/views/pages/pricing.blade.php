@@ -19,7 +19,8 @@
         </section>
 
         @if ($page->includedItems->isNotEmpty())
-            <x-page-section id="w-cenie-h2" :title="__('pricing.titles.included')">
+            {{-- Bez dodatków link „Wyposażenie” ze stopki (#dodatki) prowadzi tutaj. --}}
+            <x-page-section id="w-cenie-h2" :anchor="$page->addons->isEmpty() ? 'dodatki' : null" :title="__('pricing.titles.included')">
                 <x-check-list :items="$page->includedItems->pluck('name')" class="mt-6 gap-x-10 sm:grid-cols-2" />
             </x-page-section>
         @endif

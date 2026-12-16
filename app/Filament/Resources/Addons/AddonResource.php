@@ -47,8 +47,8 @@ class AddonResource extends Resource
                     ->maxLength(120)
                     ->unique(ignoreRecord: true)
                     ->columnSpanFull(),
-                TextInput::make('description')->label('Opis')->maxLength(255)->columnSpanFull(),
-                MoneyInput::make('price_grosze')->label('Cena')->helperText('Brutto. Pustej ceny klient nie zobaczy.'),
+                TextInput::make('description')->label('Opis')->required()->maxLength(255)->columnSpanFull(),
+                MoneyInput::make('price_grosze')->label('Cena')->minValue(1)->helperText('Brutto. Pustej ceny klient nie zobaczy.'),
                 TextInput::make('unit')->label('Jednostka')->placeholder('za komplet')->maxLength(60),
                 Select::make('status')
                     ->label('Status')

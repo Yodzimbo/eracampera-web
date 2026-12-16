@@ -105,11 +105,27 @@ it('zdania o kaucji, opłacie serwisowej i zadatku zależą od wypełnionych pó
 })->with([
     'kaucja bez formy i terminów' => [['deposit_grosze' => 100_00], 'Wpłacasz ją najpóźniej w dniu odbioru.'],
     'tylko zwrot z rozliczeniem' => [['deposit_grosze' => 100_00, 'deposit_settlement_days' => 1], 'Zwrot do 1 dnia roboczego, gdy trzeba coś rozliczyć.'],
+    'udział własny bez kaucji' => [['damage_excess_grosze' => 4000_00], "Udział własny w szkodzie z AC Do 4000\u{00A0}zł."],
     'bez opłaty serwisowej' => [['service_fee_grosze' => 0], 'Nie doliczamy jej.'],
     'zadatek bez terminów' => [['advance_percent' => 30], 'Rezerwację potwierdza zadatek – 30% ceny najmu.'],
     'dopłata przy odbiorze' => [['advance_percent' => 30, 'advance_due_days' => 1, 'balance_due_days' => 0], 'w ciągu 1 dnia od potwierdzenia terminu. Pozostałe 70% płacisz najpóźniej w dniu odbioru.'],
     'zakaz zwierząt' => [['pet_policy' => PetPolicy::NotAllowed], 'Nie przyjmujemy'],
 ]);
+
+it('s09-2: pokazuje każdą stawkę opłaty o tej samej nazwie', function () {
+    RentalTerms::current()->update(['extra_charges' => [
+        ['name' => 'Spóźnienie', 'amount_grosze' => 150_00, 'unit' => 'za godzinę'],
+        ['name' => 'Spóźnienie', 'amount_grosze' => 900_00, 'unit' => 'za dobę'],
+    ]]);
+
+    $this->get('/cennik')->assertSeeTextInOrder(['Spóźnienie', "150\u{00A0}zł za godzinę", "900\u{00A0}zł za dobę"]);
+});
+
+it('s09-3: bez opublikowanych dodatków link „Wyposażenie” ze stopki prowadzi do „W cenie najmu”', function () {
+    IncludedItem::factory()->create(['name' => 'Markiza']);
+
+    $this->get('/cennik')->assertSeeInOrder(['id="dodatki"', 'W cenie najmu', 'Markiza'], escape: false);
+});
 
 it('nie mówi o dopłacie, gdy zadatek to cała cena', function () {
     RentalTerms::current()->update(['advance_percent' => 100, 'balance_due_days' => 14]);
