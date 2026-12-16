@@ -31,12 +31,12 @@ Jeden motyw: jasny (`color-scheme: light`). Ciemnego motywu nie ma.
 | Token | Wartość | Pochodzenie | Gdzie używać | Gdzie nie używać |
 |---|---|---|---|---|
 | `surface` | `krem-100` | §4, D67 | tło całej treści i nagłówka, pas „Cena i termin” (D61) | |
-| `surface-alt` | `krem-200` | D36, D69 | stopka; tło komunikatu informacyjnego | pasy w środku strony (§4) |
+| `surface-alt` | `krem-200` | D36, D69 | stopka; tło komunikatu informacyjnego; rysunek na stronie 404 (#7) | pasy w środku strony (§4) |
 | `surface-raised` | `krem-50` | §4 | karty do działania (zapytanie, cena, rzut), pola formularza | zwykłe sekcje treści |
 | `ink` | `orzech-900` | D67 | cały tekst, ikony, zaznaczony checkbox | |
 | `ink-muted` | `orzech-600` | §2 | drobny tekst pomocniczy: przypisy, metadane, nadtytuły, podpisy zdjęć | tytuły, wartości w `key-facts`, ceny |
 | `ink-brand` | `rdza-700` | D70 | nazwa „Era Campera” przy logo (nagłówek, stopka), tekst w rdzy | zwykłe linki (te są w `ink` z rdzawym podkreśleniem) |
-| `action` | `rdza-600` | D35 | **tylko** przycisk wysłania zapytania („Sprawdź wolny termin”, „Wyślij zapytanie”, „Zapytaj o ten kamper”); podkreślenie `tlink`; linia osi kroków; kropkowane podkreślenie placeholderów | inne przyciski, tła sekcji, tekst |
+| `action` | `rdza-600` | D35 | **tylko** przycisk wysłania zapytania („Sprawdź wolny termin”, „Wyślij zapytanie”, „Zapytaj o ten kamper”); podkreślenie `tlink`; linia osi kroków; kropkowane podkreślenie placeholderów; rysunek na stronie 404 (#7) | inne przyciski, tła sekcji, tekst |
 | `action-hover` | `rdza-700` | D35 | najechanie na przycisk zapytania | |
 | `on-action` | `bialy` | D35 | tekst na `action` | |
 | `action-secondary` | `orzech-900` | D35 | ciemny przycisk „Zobacz …” (`btn-dark`) | wysłanie zapytania |
@@ -118,7 +118,7 @@ Ryzyko: `danger` (`#A2321F`) i `action` (`#A85712`) mają bliski odcień. Błąd
 
 Zasady (pełne w `zasady-strony.md`):
 - Rdzawy pełny przycisk tylko dla zapytania; ciemny dla „Zobacz …”; reszta to `tlink` (D35, D64). `btn-outline` nie służy do ważnych akcji.
-- Jedno tło treści, `surface-alt` tylko w stopce i komunikacie informacyjnym; sekcje dzieli odstęp, nie linia ani tło (§4, D36, D61).
+- Jedno tło treści, `surface-alt` tylko w stopce, komunikacie informacyjnym i rysunku na stronie 404; sekcje dzieli odstęp, nie linia ani tło (§4, D36, D61).
 - 3 rozmiary w treści, hierarchię robi waga i kolor (D32–D34). Minimum 15 px.
 - Tytuły nie leżą na zdjęciach, poza hero (§5).
 - Komunikat stanu (D73, przyjęte po etapie 1 S4.1) = ikona + tytuł pogrubiony + tekst; informacja na `surface-alt` z `ink`, ostrzeżenie, błąd i sukces kolorem tylko w ikonie i lewej krawędzi 4 px, tekst w `ink` (D69, DS-01).
