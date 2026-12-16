@@ -12,3 +12,6 @@ Różnice wobec prototypu: bez słowa „szacunek” przy cenie i bez „Zdjęci
 Opis alkowy był w prototypie oznaczony „szkic do akceptacji” (D19), więc czeka na zgodę właściciela.
 Zdjęcie na kaflu jest kadrowane do środka; prototyp miał kadr ustawiony ręcznie dla każdego zdjęcia.
 Specyfikacja #16 przeniesiona do `implemented/`. Zostaje przegląd kodu i odbiór przez właściciela.
+
+2026-12-16. Po przeglądzie PR #36: pasek kafli nie przejmuje skrótów przeglądarki (Alt+←), a `?typ=` nie przewija strony po odświeżeniu i po „Wstecz”. W CI doszedł `storage:link`, bo bez niego zdjęcia się nie wczytywały.
+Zostaje odbiór przez właściciela.

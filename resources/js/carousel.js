@@ -54,6 +54,10 @@ for (const carousel of document.querySelectorAll('[data-carousel]')) {
     next.addEventListener('click', () => go(1));
     track.addEventListener('scroll', () => requestAnimationFrame(sync), { passive: true });
     track.addEventListener('keydown', (event) => {
+        // Ze strzałką przeglądarka ma własne skróty, np. Alt+← to „Wstecz”.
+        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
+            return;
+        }
         const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
         if (step && track.hasAttribute('tabindex')) {
             event.preventDefault();

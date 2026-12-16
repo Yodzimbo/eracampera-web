@@ -45,6 +45,9 @@ it('D48: na telefonie kafle przewijają się strzałkami i klawiszami, a licznik
     // Wyłączona strzałka oddaje fokus drugiej.
     expect($page->script('document.activeElement.hasAttribute("data-previous")'))->toBeTrue();
 
+    // Alt i strzałka to w przeglądarce „Wstecz”, więc pasek ich nie przejmuje.
+    expect($page->script('document.querySelector("[data-track]").dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", altKey: true, bubbles: true, cancelable: true }))'))->toBeTrue();
+
     $page->keys('[data-track]', 'ArrowLeft')->assertSee('1 z 2');
 });
 
@@ -70,6 +73,17 @@ it('s06-3: typ w adresie przewija do modelu, a nieznany do całej listy', functi
     'telefon, nieznany' => [390, 'nieznany', '#nasze-kampery'],
     'komputer, nieznany' => [1440, 'nieznany', '#nasze-kampery'],
 ]);
+
+it('s06-3: po odświeżeniu strona zostaje tam, gdzie klient ją przewinął', function () {
+    $page = visit('/kampery?typ=alkowa')->resize(390, 600);
+    $page->script('scrollTo(0, 200)');
+
+    $page->refresh()->assertSee('Nasze kampery');
+
+    expect($page->script('performance.getEntriesByType("navigation")[0].type'))->toBe('reload')
+        ->and($page->script('document.activeElement.matches("article")'))->toBeFalse()
+        ->and($page->script('Math.round(scrollY)'))->toEqual(200);
+});
 
 it('s06-5, s00-4: rzut otwiera się i powiększa z klawiatury, a Escape wraca w to samo miejsce', function (int $width, int $height) {
     $page = visit('/kampery')->resize($width, $height);
