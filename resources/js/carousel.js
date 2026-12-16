@@ -1,4 +1,4 @@
-// Pasek przewijany w bok na telefonie (D48): strzałki, licznik „1 z 2” i klawisze ← →.
+// Pasek przewijany w bok (D48): strzałki i klawisze ← →, a gdy jest [data-current], także licznik „1 z 2”.
 // Bez skryptu strzałki i licznik są ukryte, a pasek przewija się palcem.
 for (const carousel of document.querySelectorAll('[data-carousel]')) {
     const track = carousel.querySelector('[data-track]');
@@ -6,7 +6,7 @@ for (const carousel of document.querySelectorAll('[data-carousel]')) {
     const next = carousel.querySelector('[data-next]');
     const current = carousel.querySelector('[data-current]');
 
-    if (!track || !previous || !next || !current) {
+    if (!track || !previous || !next) {
         continue;
     }
 
@@ -39,10 +39,10 @@ for (const carousel of document.querySelectorAll('[data-carousel]')) {
         disable(next, atEnd(), previous);
         const label = String(index() + 1);
         // Czytnik ekranu ogłasza licznik, więc zmieniamy go tylko, gdy jest inny.
-        if (current.textContent !== label) {
+        if (current && current.textContent !== label) {
             current.textContent = label;
         }
-        // Na komputerze pasek jest siatką i nie ma czego przewijać klawiaturą.
+        // Kafle kamperów są na komputerze siatką i nie ma czego przewijać klawiaturą.
         if (scrolls) {
             track.tabIndex = 0;
         } else {

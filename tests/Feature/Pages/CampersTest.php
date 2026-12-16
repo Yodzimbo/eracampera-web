@@ -5,21 +5,6 @@ declare(strict_types=1);
 use App\Enums\BodyType;
 use App\Models\Camper;
 use App\Models\Season;
-use Illuminate\Support\Facades\Route;
-
-/** @param array<string, mixed> $attributes */
-function publishedCamper(array $attributes = []): Camper
-{
-    return Camper::factory()->published()->create(['brand' => 'Elnagh', 'body_type' => BodyType::SemiIntegrated, ...$attributes]);
-}
-
-/** Trasy karty (#18) i strony zapytania (#20), do których prowadzą linki z listy. */
-function addCamperLinkTargets(): void
-{
-    Route::get('/kampery/{slug}', fn (): string => 'ok')->name('campers.show');
-    Route::get('/zapytanie', fn (): string => 'ok')->name('inquiries.create');
-    Route::getRoutes()->refreshNameLookups();
-}
 
 it('s06-1: pod „Dopasuj kampera” pokazuje kafle modeli z liczbą aut, w kolejności z panelu', function () {
     Season::factory()->create(['price_per_day_grosze' => 695_00]);
@@ -72,7 +57,7 @@ it('przy zdjęciach poglądowych mówi o tym', function () {
 
 it('s06-2: przy jednym modelu typu link ma jego nazwę i prowadzi na kartę', function () {
     publishedCamper(['model_name' => 'Baron 573', 'slug' => 'baron-573']);
-    addCamperLinkTargets();
+    addInquiryPage();
 
     $html = (string) $this->get('/kampery')->getContent();
 
@@ -93,7 +78,7 @@ it('s06-2: przy kilku modelach typu link prowadzi do ich kafli', function () {
     expect(linksIn($html, '#tresc'))->toContain(['Zobacz półintegry (2)', url('/kampery?typ=polintegra')]);
 });
 
-it('żaden link na liście nie prowadzi do 404, zanim powstaną karta i zapytanie', function () {
+it('żaden link na liście nie prowadzi do 404, zanim powstanie strona zapytania', function () {
     publishedCamper();
     publishedCamper();
 

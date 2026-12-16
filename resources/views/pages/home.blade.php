@@ -23,7 +23,7 @@
                 <p class="mt-(--space-content)">{{ __('pricing.empty') }}</p>
             @else
                 <x-season-prices :seasons="$seasons" class="mt-(--space-content)" />
-                <a href="{{ route('pricing') }}" class="btn btn-dark btn-lg mt-6 max-sm:w-full lg:mt-8">{{ __('home.pricing.link') }} <x-arrow size="20" stroke="1.75" /></a>
+                <a href="{{ route('pricing') }}" class="btn btn-dark btn-lg mt-6 max-sm:w-full lg:mt-8">{{ __('pricing.link') }} <x-arrow size="20" stroke="1.75" /></a>
             @endif
         </div>
     </section>

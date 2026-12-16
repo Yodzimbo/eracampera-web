@@ -12,6 +12,5 @@ return [
     'pricing' => [
         'title' => 'Ile kosztuje wynajem?',
         'text' => 'Cena za dobę zależy od sezonu i jest taka sama dla każdego kampera. Wszystkie kwoty są brutto.',
-        'link' => 'Zobacz cennik',
     ],
 ];

@@ -146,7 +146,7 @@ Wdrożone w #16 (panel: „Kampery”). Pola i ich sprawdzanie opisuje specyfika
 | Wnętrze: 6 stref | tekst z pogrubieniem | nie | stała kolejność od przodu do tyłu |
 | Wyposażenie w środku i na zewnątrz | listy | nie | panel podpowiada pozycje z innych kamperów |
 | Silnik, DMC, ogrzewanie, zbiornik wody, okna, prąd, schowki, dopisek | teksty i liczby | nie | |
-| SEO: tytuł, opis (140–155 znaków) | tekst | nie | puste pola ułoży karta (#18) |
+| SEO: tytuł, opis (140–155 znaków) | tekst | nie | puste pola karta układa z danych kampera |
 
 Strona nie przechowuje dostępności ani rezerwacji (D1).
 
