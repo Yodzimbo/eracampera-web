@@ -6,13 +6,4 @@ namespace Tests;
 
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 
-abstract class TestCase extends BaseTestCase
-{
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        // Testy nie wymagają zbudowanych stylów.
-        $this->withoutVite();
-    }
-}
+abstract class TestCase extends BaseTestCase {}

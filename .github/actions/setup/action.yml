@@ -1,0 +1,28 @@
+name: Przygotowanie
+description: PHP z rozszerzeniami, zależności i plik .env
+
+inputs:
+  node:
+    description: Czy instalować Node.js i pakiety npm
+    default: 'true'
+
+runs:
+  using: composite
+  steps:
+    - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+      with:
+        php-version: '8.5'
+        extensions: mbstring, xml, curl, intl, zip, gd, pdo_pgsql, sockets
+        coverage: pcov
+    - run: composer install --no-interaction --no-progress --prefer-dist
+      shell: bash
+    - run: cp .env.example .env && php artisan key:generate
+      shell: bash
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      if: inputs.node == 'true'
+      with:
+        node-version: '22'
+        cache: npm
+    - run: npm ci --ignore-scripts
+      if: inputs.node == 'true'
+      shell: bash

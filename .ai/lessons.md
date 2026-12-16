@@ -2,6 +2,10 @@
 
 Jedna linia na wniosek, najnowsze na górze: data, co się stało, jak tego uniknąć. Szczegóły w `.ai/lessons/`.
 
+- 2026-12-16: Playwright 1.66 wyłącza się zaraz po starcie, gdy uruchamia go wtyczka Pest (pestphp/pest#2125). Wersja jest przypięta do 1.65.2; podnieś ją dopiero po poprawce wtyczki.
+- 2026-12-16: w testach przeglądarki `press('tekst')` trafia w pierwszy element z tym napisem, także w nagłówek. Przy powtórzonym napisie użyj selektora.
+- 2026-12-16: `php artisan test --testsuite=... --coverage --min=100` po cichu pomija pokrycie i kończy się sukcesem. Używamy `vendor/bin/pest`. Nowy próg lub blokadę zawsze sprawdź też na przykładzie, który ma nie przejść.
+- 2026-12-16: w teście przeglądarki formularz Livewire wypełniaj po wejściu pod adres (`navigate`), nie zaraz po kliknięciu linku. Inaczej wartość wpisze się, zanim formularz zacznie działać, i zapis pójdzie ze starą.
 - 2026-12-16: Docker Compose bierze nazwę projektu z katalogu. Nasz nazywa się `repo`, więc kontener podłączył się do danych innego projektu. Dlatego `compose.yaml` ma stałe `name:`; nie usuwaj go.
 - 2026-12-16: Filament bez polityki dostępu pozwala na operację. Panel ma tryb ścisły, więc każdy nowy model w panelu potrzebuje polityki ze wszystkimi metodami, jak `SeasonPolicy`.
 - 2026-12-16: `boost:install` dopisuje te same zasady do `CLAUDE.md` i `AGENTS.md`. `CLAUDE.md` ma zostać samym `@AGENTS.md`; aktualizuj przez `boost:update`.

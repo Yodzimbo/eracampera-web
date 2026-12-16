@@ -50,10 +50,16 @@ Jeśli port 5432 jest zajęty, zmień `DB_PORT` w `.env` i uruchom bazę ponowni
 ## Sprawdzanie
 
 ```sh
-composer test       # testy
-composer coverage   # testy z pokryciem, wymagane 100%
-composer lint       # styl i analiza kodu
+composer test           # testy
+composer coverage       # testy z pokryciem, wymagane 100%
+composer lint           # styl i analiza kodu
+
+npx playwright install chromium   # raz, przed pierwszym testem w przeglądarce
+npm run build
+composer test:browser   # testy w przeglądarce
 ```
+
+Te same sprawdzenia uruchamia GitHub dla każdego pull requesta (`.github/workflows/ci.yml`).
 
 ## Prawa
 
