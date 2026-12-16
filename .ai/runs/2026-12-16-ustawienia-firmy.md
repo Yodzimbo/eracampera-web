@@ -1,7 +1,7 @@
 # Ustawienia firmy i warunki najmu
 
 - **Cele:** dane firmy i zasady najmu mają po jednym polu w panelu; telefon, adres, e-mail i dane firmy są w nagłówku, menu i stopce (zgłoszenie #15, kryteria s00-6, s00-7, s17-1, s17-2, s17-4 w zakresie danych kontaktowych).
-- **Specyfikacja:** `.ai/specs/2026-12-16-ustawienia-firmy-i-warunki-najmu.md`
+- **Specyfikacja:** `.ai/specs/implemented/2026-12-16-ustawienia-firmy-i-warunki-najmu.md`
 
 Status: done
 
