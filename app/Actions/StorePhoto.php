@@ -8,6 +8,7 @@ use GdImage;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use RuntimeException;
 
 /**
  * Przygotowuje zdjęcie z panelu do pokazania na stronie: obraca je według danych aparatu, zmniejsza
@@ -20,23 +21,29 @@ class StorePhoto
     private const int QUALITY = 82;
 
     /**
-     * @return ?array{path: string, width: int, height: int} null, gdy pliku nie da się odczytać jako zdjęcia
+     * @return array{path: string, width: int, height: int}
      */
-    public function handle(UploadedFile $file, string $disk, string $directory): ?array
+    public function handle(UploadedFile $file, string $disk, string $directory): array
     {
-        // O uszkodzonym pliku mówi wynik, więc ostrzeżenie PHP jest zbędne.
-        $image = @imagecreatefromstring($file->getContent());
-
-        if ($image === false) {
-            return null;
-        }
-
-        $image = $this->shrink($this->orient($image, $file));
+        $image = $this->read($file) ?? throw new RuntimeException('Nie udało się odczytać zdjęcia.');
+        $image = $this->orient($this->shrink($image), $file);
         $path = $directory.'/'.Str::ulid().'.webp';
 
-        Storage::disk($disk)->put($path, $this->toWebp($image));
+        // Dysk nie zgłasza błędu sam, a po cichej porażce zniknęłoby też stare zdjęcie.
+        if (! Storage::disk($disk)->put($path, $this->toWebp($image))) {
+            throw new RuntimeException("Nie udało się zapisać zdjęcia na dysku {$disk}.");
+        }
 
         return ['path' => $path, 'width' => imagesx($image), 'height' => imagesy($image)];
+    }
+
+    /**
+     * @return ?GdImage null, gdy pliku nie da się odczytać jako zdjęcia
+     */
+    public function read(UploadedFile $file): ?GdImage
+    {
+        // O złym pliku mówi wynik, więc ostrzeżenie PHP jest zbędne.
+        return @imagecreatefromstring($file->getContent()) ?: null;
     }
 
     /**
@@ -45,20 +52,35 @@ class StorePhoto
     private function orient(GdImage $image, UploadedFile $file): GdImage
     {
         $exif = $file->getMimeType() === 'image/jpeg' ? @exif_read_data($file->getRealPath()) : false;
+        $orientation = $exif['Orientation'] ?? 1;
 
-        $angle = match ($exif['Orientation'] ?? 1) {
-            3 => 180,
-            6 => 270,
-            8 => 90,
+        $angle = match ($orientation) {
+            3, 4 => 180,
+            5, 6 => 270,
+            7, 8 => 90,
             default => 0,
         };
 
-        return imagerotate($image, $angle, 0) ?: $image;
+        if ($angle !== 0) {
+            $image = imagerotate($image, $angle, 0) ?: $image;
+        }
+
+        // Te wartości oznaczają dodatkowo odbicie lustrzane, np. z przedniego aparatu.
+        if (in_array($orientation, [2, 4, 5, 7], strict: true)) {
+            imageflip($image, IMG_FLIP_HORIZONTAL);
+        }
+
+        return $image;
     }
 
     private function shrink(GdImage $image): GdImage
     {
-        $scale = min(1, self::MAX_SIDE / max(imagesx($image), imagesy($image)));
+        $scale = self::MAX_SIDE / max(imagesx($image), imagesy($image));
+
+        if ($scale >= 1) {
+            return $image;
+        }
+
         $width = max(1, (int) round(imagesx($image) * $scale));
         $height = max(1, (int) round(imagesy($image) * $scale));
 

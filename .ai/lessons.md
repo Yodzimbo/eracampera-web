@@ -2,6 +2,9 @@
 
 Jedna linia na wniosek, najnowsze na górze: data, co się stało, jak tego uniknąć. Szczegóły w `.ai/lessons/`.
 
+- 2026-12-16: dysk z `throw => false` nie zgłasza nieudanego zapisu, więc podmiana skasowałaby stare zdjęcie bez nowego. Zawsze sprawdzaj wynik `Storage::put()`.
+- 2026-12-16: pliki sprawdzaj w regule walidacji, a nie w trakcie zapisu. Błąd drugiego pliku zostawiał w formularzu ścieżkę pierwszego i kolejny zapis już nie przechodził.
+- 2026-12-16: `required()` zależne od pola pliku zostaje w przeglądarce po usunięciu pliku i blokuje zapis. Użyj `requiredWith()` z `markAsRequired()`.
 - 2026-12-16: adres dysku `public` zawierał `APP_URL`, więc w panelu otwartym pod `127.0.0.1` zdjęcia się nie wczytywały i nie dało się ich usunąć. Adres plików jest względny (`/storage`); pełny składaj przez `url()` tam, gdzie jest potrzebny.
 - 2026-12-16: wartość ustawiona przez `$set` w czasie zapisu pliku (`saveUploadedFileUsing`) nie trafia do bazy, bo Filament składa dane z kopii sprzed zapisu. Pole ukryte musi oddać `getRawState()`, jak w `CamperForm::measured()`.
 - 2026-12-16: w teście przeglądarki wysyłanie pliku wymaga `Storage::fake('tmp-for-tests')`, pliku z rozszerzeniem i pola bez wcześniejszego zdjęcia. Bez tego plik znika bez komunikatu.

@@ -63,6 +63,10 @@ it('obraca zdjęcie według danych aparatu i nie zapisuje tych danych', function
     'do góry nogami' => [3, [40, 20], [35, 10]],
     'obrót w prawo' => [6, [20, 40], [10, 5]],
     'obrót w lewo' => [8, [20, 40], [10, 35]],
+    'odbicie' => [2, [40, 20], [35, 10]],
+    'odbicie w pionie' => [4, [40, 20], [5, 10]],
+    'odbicie i obrót w prawo' => [5, [20, 40], [10, 5]],
+    'odbicie i obrót w lewo' => [7, [20, 40], [10, 35]],
 ]);
 
 it('zachowuje przezroczystość obrazka z paletą kolorów', function () {
@@ -77,9 +81,15 @@ it('zachowuje przezroczystość obrazka z paletą kolorów', function () {
     expect(imagecolorsforindex($stored, imagecolorat($stored, 5, 5))['alpha'])->toBe(127);
 });
 
-it('odrzuca plik, którego nie da się odczytać', function () {
-    $broken = UploadedFile::fake()->createWithContent('zdjecie.jpg', "\xFF\xD8\xFF\xE0uszkodzony plik");
+it('nie zapisuje pliku, którego nie da się odczytać', function () {
+    $file = UploadedFile::fake()->createWithContent('zdjecie.jpg', "\xFF\xD8\xFF\xE0uszkodzony plik");
 
-    expect(app(StorePhoto::class)->handle($broken, 'public', 'campers'))->toBeNull()
+    expect(fn () => app(StorePhoto::class)->handle($file, 'public', 'campers'))->toThrow(RuntimeException::class, 'odczytać')
         ->and(Storage::disk('public')->allFiles())->toBe([]);
 });
+
+it('zgłasza błąd, gdy dysk nie przyjął pliku', function () {
+    Storage::shouldReceive('disk->put')->andReturnFalse();
+
+    app(StorePhoto::class)->handle(UploadedFile::fake()->image('a.jpg'), 'public', 'campers');
+})->throws(RuntimeException::class, 'zapisać');

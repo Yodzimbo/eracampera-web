@@ -68,16 +68,18 @@ Dane lokalne z seedera to dwa modele z prototypu. Zamiast zdjęć mają zastępc
 
 ## 📝 Edge Cases & Failure Scenarios
 
-- **Plik udaje zdjęcie albo jest uszkodzony:** panel pokazuje komunikat przy polu, nic się nie zapisuje.
+- **Plik udaje zdjęcie albo nie da się go odczytać:** panel pokazuje komunikat przy polu, zanim zapisze którykolwiek plik. Uciętego JPEG-a GD nie odróżnia od całego; ubytek widać w podglądzie.
+- **Zdjęcie zniknęło z formularza, a opis został** (np. po upuszczeniu nowego pliku na stary): panel nie zapisuje kampera. Żeby usunąć zdjęcie, trzeba usunąć też opis.
+- **Dysk nie przyjmuje pliku:** zapis kończy się błędem, a stare zdjęcie zostaje.
 - **Zdjęcie z telefonu zapisane bokiem** (obrót tylko w danych aparatu): serwer obraca je przed zapisem.
-- **Usunięcie zdjęcia głównego w szkicu:** czyści też opis i rozmiar.
-- **Usunięcie kampera wskazanego jako „inny model”:** odwołanie znika, kamper zostaje.
+- **Usunięcie kampera wskazanego jako „inny model”:** odwołanie i pytanie znikają, kamper zostaje.
 
 ## 📝 Risks & Impact Review
 
 - **Migracja** tylko dodaje tabelę. `down()` usuwa ją z wpisanymi danymi, a pliki zostają na dysku; przed cofnięciem na serwerze trzeba zrobić kopię bazy i `storage/app/public`.
 - **Serwer** musi przyjmować pliki do 10 MB (`upload_max_filesize`, `post_max_size`). Panel zmniejsza zdjęcia już w przeglądarce, więc zwykle wysyła mniej.
-- **Opisy wnętrza** to HTML z edytora. Karta (#18) musi je oczyścić w jednym komponencie, zgodnie ze standardami § 2.
+- **Opisy wnętrza** to HTML z edytora. Karta (#18) musi je oczyścić w jednym komponencie, zgodnie ze standardami § 2, i zostawić tylko akapity i pogrubienie: edytor przepuszcza wklejone obrazki i nagłówki.
+- **„Inny model” może być szkicem.** Karta (#18) pokazuje link tylko do opublikowanego.
 
 ## 📝 Resolved assumptions (autonomous defaults)
 

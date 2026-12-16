@@ -10,6 +10,7 @@ use App\Enums\Gearbox;
 use App\Enums\LicenceCategory;
 use App\Enums\PublicationStatus;
 use App\Models\Camper;
+use App\Rules\ReadablePhoto;
 use Closure;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Hidden;
@@ -26,7 +27,6 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
-use Illuminate\Validation\ValidationException;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 /**
@@ -81,7 +81,7 @@ class CamperForm
                             ->defaultItems(0)
                             ->maxItems(12)
                             ->columns(2)
-                            ->schema(self::photo('Zdjęcie', true)),
+                            ->schema(self::photo('Zdjęcie', fn (): bool => true)),
                         Toggle::make('photos_are_illustrative')
                             ->label('Zdjęcia poglądowe')
                             ->helperText('Włącz, dopóki nie ma zdjęć naszego auta. Przy zdjęciach będzie dopisek.'),
@@ -99,6 +99,7 @@ class CamperForm
                             ->rule('decimal:0,2')
                             ->minValue(3)
                             ->maxValue(12)
+                            ->validationMessages(['decimal' => 'Podaj długość z dokładnością do centymetra, np. 7.41.'])
                             ->required(self::whenPublished(...))
                             // Na ekranie metry, w bazie centymetry.
                             ->formatStateUsing(fn (?int $state): int|float|null => $state === null ? null : $state / 100)
@@ -140,7 +141,7 @@ class CamperForm
                         self::zone('kitchen')->label('Kuchnia'),
                         self::zone('bathroom')->label('Łazienka'),
                         self::zone('rear')->label('Z tyłu'),
-                        Group::make(self::photo('Rzut wnętrza, przód z lewej', false))
+                        Group::make(self::photo('Rzut wnętrza, przód z lewej', fn (): bool => false))
                             ->statePath('floor_plan')
                             ->columns(2)
                             ->columnSpanFull(),
@@ -222,23 +223,25 @@ class CamperForm
     /**
      * Zdjęcie z opisem. Rozmiar wpisuje serwer po zapisaniu pliku.
      *
+     * @param  Closure(Get): bool  $isRequired
      * @return list<Component>
      */
-    private static function photo(string $label, bool|Closure $required): array
+    private static function photo(string $label, Closure $isRequired): array
     {
         return [
             FileUpload::make('path')
                 ->label($label)
-                ->required($required)
+                // Opis bez zdjęcia znaczy, że plik zniknął przypadkiem, np. przy upuszczeniu nowego na stary.
+                ->required(fn (Get $get): bool => ($isRequired)($get) || filled($get('alt')))
                 ->disk(Camper::PHOTO_DISK)
                 ->image()
                 ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
                 ->maxSize(10 * 1024)
-                ->rule('dimensions:max_width=6000,max_height=6000')
+                ->rule(new ReadablePhoto)
                 ->validationMessages([
                     'mimetypes' => 'Wybierz zdjęcie JPEG, PNG albo WebP.',
                     'max' => 'Zdjęcie może mieć najwyżej 10 MB.',
-                    'dimensions' => 'Zdjęcie może mieć najwyżej 6000 pikseli w każdą stronę.',
+                    'required' => 'Dodaj zdjęcie. Jeśli ma go nie być, usuń też jego opis.',
                 ])
                 ->helperText('JPEG, PNG albo WebP, do 10 MB. Żeby podmienić zdjęcie, najpierw usuń stare krzyżykiem.')
                 // Przeglądarka wysyła od razu mniejszy plik; o wyniku i tak decyduje serwer.
@@ -248,9 +251,8 @@ class CamperForm
                 ->automaticallyUpscaleImagesWhenResizing(false)
                 // Bez tego podmieniona ścieżka pozwoliłaby usunąć plik innego kampera.
                 ->preventFilePathTampering(allowFilePathUsing: fn (string $file, ?Camper $record): bool => in_array($file, $record?->photoPaths() ?? [], strict: true))
-                ->saveUploadedFileUsing(function (TemporaryUploadedFile $file, FileUpload $component, Set $set): string {
-                    $photo = app(StorePhoto::class)->handle($file, Camper::PHOTO_DISK, Camper::PHOTO_DIRECTORY)
-                        ?? throw ValidationException::withMessages([$component->getStatePath() => 'Nie udało się odczytać zdjęcia. Zapisz je ponownie jako JPEG i spróbuj jeszcze raz.']);
+                ->saveUploadedFileUsing(function (TemporaryUploadedFile $file, Set $set): string {
+                    $photo = app(StorePhoto::class)->handle($file, Camper::PHOTO_DISK, Camper::PHOTO_DIRECTORY);
 
                     $set('width', $photo['width']);
                     $set('height', $photo['height']);
@@ -263,7 +265,9 @@ class CamperForm
                 ->trim()
                 ->helperText('Co widać na zdjęciu. Czytają go osoby niewidome i wyszukiwarka.')
                 ->maxLength(255)
-                ->required(fn (Get $get): bool => filled($get('path'))),
+                // Bez required(): po usunięciu zdjęcia przeglądarka dalej żądałaby opisu i blokowała zapis.
+                ->requiredWith('path')
+                ->markAsRequired(fn (Get $get): bool => filled($get('path'))),
             self::measured('width'),
             self::measured('height'),
         ];

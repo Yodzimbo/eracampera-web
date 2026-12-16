@@ -40,6 +40,20 @@ it('obsługa dodaje do kampera duże zdjęcie z telefonu', function () {
     Storage::disk('public')->assertExists($camper->photoPaths());
 });
 
+it('obsługa usuwa rzut razem z opisem', function () {
+    $camper = Camper::query()->where('slug', 'baron-573')->sole();
+
+    visit("/admin/campers/{$camper->id}/edit")->resize(1440, 900)
+        ->assertSee('baron573-rzut.svg')
+        ->click('[wire\\:key*="floor_plan.path"] .filepond--action-remove-item')
+        ->assertDontSee('baron573-rzut.svg')
+        ->fill('[id="form.floor_plan.alt"]', '')
+        ->press('Zapisz')
+        ->assertSee('Zapisano zmiany');
+
+    expect($camper->refresh()->floor_plan)->toBeNull();
+});
+
 it('panel kamperów działa na telefonie i komputerze bez przewijania w bok i bez błędów', function (int $width) {
     $id = Camper::query()->where('slug', 'baron-573')->value('id');
 

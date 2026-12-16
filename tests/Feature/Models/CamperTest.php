@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Models\Camper;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -44,13 +45,33 @@ it('szkic nie należy do opublikowanych, a kolejność ustala obsługa', functio
     expect(Camper::query()->published()->ordered()->pluck('id')->all())->toBe([$first->id, $second->id]);
 });
 
-it('usunięcie kampera czyści odwołanie do niego', function () {
+it('nowy kamper trafia na koniec listy', function () {
+    $first = Camper::factory()->create(['position' => 7]);
+    $second = Camper::factory()->create(['position' => null]);
+
+    expect(Camper::query()->ordered()->pluck('id')->all())->toBe([$first->id, $second->id])
+        ->and($second->position)->toBe(8);
+});
+
+it('zmiana kampera wczytanego bez zdjęć ich nie kasuje', function () {
+    $photo = storedPhoto('glowne');
+    $camper = Camper::factory()->create(['main_photo' => $photo]);
+
+    Model::preventAccessingMissingAttributes(false);
+    Camper::query()->select('id', 'position')->find($camper->id)->update(['position' => 5]);
+    Model::preventAccessingMissingAttributes();
+
+    expect($camper->refresh()->main_photo)->toEqual($photo);
+    Storage::disk('public')->assertExists($photo['path']);
+});
+
+it('usunięcie kampera czyści odwołanie do niego razem z pytaniem', function () {
     $alternative = Camper::factory()->create();
     $camper = Camper::factory()->create(['alternative_question' => 'Potrzebujesz 5 miejsc?', 'alternative_id' => $alternative->id]);
 
     $alternative->delete();
 
-    expect($camper->refresh()->alternative_id)->toBeNull();
+    expect($camper->refresh())->alternative_id->toBeNull()->alternative_question->toBeNull();
 });
 
 it('usuwa z dysku tylko pliki zdjęć, których kamper już nie używa', function () {

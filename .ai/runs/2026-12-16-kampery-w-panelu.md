@@ -30,3 +30,6 @@ Status: in-progress
 Pułapki są w `.ai/lessons.md`: rozmiar zdjęcia a kolejność zapisu w Filamencie, adres dysku z `APP_URL`, wysyłanie plików w testach przeglądarki.
 Przeciągnięcie nowego zdjęcia wprost na stare gubi oba w Filamencie, dlatego przy polu jest wskazówka „najpierw usuń stare”.
 Zostaje przegląd kodu i odbiór przez właściciela. Kamperów nie pokazuje jeszcze żadna strona: dojdą w #17 i #18.
+
+2026-12-16. Poprawki po przeglądzie PR #35: nieudany zapis pliku nie kasuje starego zdjęcia, pliki sprawdzamy przed zapisem, zdjęcie bez pliku a z opisem zatrzymuje zapis, nowy kamper trafia na koniec listy, pytanie znika razem z „innym modelem”, `exif` jest w wymaganiach.
+Uciętego JPEG-a nie wykrywamy: GD nie zgłasza go żadnym sygnałem. Zostaje odbiór przez właściciela.

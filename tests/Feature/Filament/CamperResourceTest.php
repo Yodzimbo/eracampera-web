@@ -80,7 +80,7 @@ describe('dostęp', function () {
 
 describe('obsługa', function () {
     beforeEach(function () {
-        Repeater::fake();
+        $this->restoreRepeaterKeys = Repeater::fake();
         actingAs(User::factory()->staff()->create());
     });
 
@@ -169,6 +169,9 @@ describe('obsługa', function () {
         'adres porównania' => [['slug' => 'porownaj'], 'slug', 'zajęty przez inną stronę'],
         'zero aut' => [['units_count' => 0], 'units_count', 'co najmniej 1'],
         'długość w centymetrach' => [['length_cm' => '741'], 'length_cm', 'większe niż 12'],
+        'długość co do milimetra' => [['length_cm' => '7.415'], 'length_cm', 'z dokładnością do centymetra'],
+        'nieistniejący inny model' => [['alternative_question' => 'A?', 'alternative_id' => 999_999], 'alternative_id', 'z listy'],
+        'opis bez zdjęcia' => [['floor_plan' => ['alt' => 'Rzut']], 'floor_plan.path', 'usuń też jego opis'],
         'pytanie bez modelu' => [['alternative_question' => 'Potrzebujesz 5 miejsc?'], 'alternative_id', 'Uzupełnij pole'],
         'zdjęcie bez opisu' => [
             fn () => ['main_photo' => ['path' => UploadedFile::fake()->image('a.jpg'), 'alt' => '']], 'main_photo.alt', 'Uzupełnij pole',
@@ -190,17 +193,35 @@ describe('obsługa', function () {
         ],
     ]);
 
-    it('pokazuje komunikat, gdy zdjęcie jest uszkodzone', function () {
+    it('po błędzie jednego zdjęcia pozwala je usunąć i zapisać resztę', function () {
         // Poprawny nagłówek z rozmiarem, a dalej brak obrazu.
         $broken = substr((string) UploadedFile::fake()->image('a.png', 20, 20)->getContent(), 0, 40);
 
-        livewire(CreateCamper::class)
-            ->fillForm([...draftData(), 'main_photo' => ['path' => UploadedFile::fake()->createWithContent('a.png', $broken), 'alt' => 'Opis']])
+        $form = livewire(CreateCamper::class)
+            ->fillForm([...publishedData(), 'floor_plan' => ['path' => UploadedFile::fake()->createWithContent('a.png', $broken), 'alt' => 'Rzut']])
             ->call('create')
-            ->assertHasFormErrors(['main_photo.path'])
+            ->assertHasFormErrors(['floor_plan.path'])
             ->assertSee('Nie udało się odczytać zdjęcia');
 
         $this->assertDatabaseCount('campers', 0);
+        expect(Storage::disk('public')->allFiles())->toBe([]);
+
+        $form->fillForm(['floor_plan' => ['path' => null, 'alt' => null]])->call('create')->assertHasNoFormErrors();
+
+        expect(Storage::disk('public')->allFiles())->toBe(Camper::query()->sole()->photoPaths());
+    });
+
+    it('nie zapisuje kampera, gdy zdjęcie zniknęło, a opis został', function () {
+        $this->seed(CamperSeeder::class);
+        $camper = Camper::query()->where('slug', 'baron-65')->sole();
+
+        livewire(EditCamper::class, ['record' => $camper->id])
+            ->fillForm(['floor_plan' => ['path' => null]])
+            ->call('save')
+            ->assertHasFormErrors(['floor_plan.path']);
+
+        expect($camper->refresh()->floor_plan)->not->toBeNull();
+        Storage::disk('public')->assertExists($camper->photoPaths());
     });
 
     it('zapis bez zmian nie rusza danych ani plików', function (string $slug) {
@@ -233,18 +254,37 @@ describe('obsługa', function () {
         Storage::disk('public')->assertExists($camper->photoPaths());
     });
 
-    it('usunięte zdjęcie znika razem z opisem i plikiem', function () {
+    it('usunięte zdjęcie i opis znikają razem z plikiem', function () {
         $this->seed(CamperSeeder::class);
         $camper = Camper::query()->where('slug', 'baron-65')->sole();
         $path = $camper->floor_plan['path'];
 
         livewire(EditCamper::class, ['record' => $camper->id])
-            ->fillForm(['floor_plan' => ['path' => null]])
+            ->fillForm(['floor_plan' => ['path' => null, 'alt' => null]])
             ->call('save')
             ->assertHasNoFormErrors();
 
         expect($camper->refresh()->floor_plan)->toBeNull();
         Storage::disk('public')->assertMissing($path);
+    });
+
+    it('zmienia kolejność galerii i usuwa z niej zdjęcie, także przy drugim zapisie', function () {
+        $this->seed(CamperSeeder::class);
+        $camper = Camper::query()->where('slug', 'baron-65')->sole();
+        $before = $camper->gallery;
+
+        // Prawdziwe klucze pozycji: to po nich panel rozpoznaje zdjęcia.
+        ($this->restoreRepeaterKeys)();
+        $form = livewire(EditCamper::class, ['record' => $camper->id]);
+        $items = $form->get('data.gallery');
+        expect(array_is_list($items))->toBeFalse();
+        $form->set('data.gallery', array_reverse($items, preserve_keys: true))->call('save')->assertHasNoFormErrors();
+        expect($camper->refresh()->gallery)->toEqual(array_reverse($before));
+
+        $form->set('data.gallery', array_slice($items, 1, preserve_keys: true))->call('save')->assertHasNoFormErrors();
+        expect($camper->refresh()->gallery)->toEqual(array_slice($before, 1));
+        Storage::disk('public')->assertMissing($before[0]['path']);
+        Storage::disk('public')->assertExists($camper->photoPaths());
     });
 
     it('nie przyjmuje ścieżki do pliku innego kampera', function () {

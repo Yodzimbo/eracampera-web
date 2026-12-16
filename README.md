@@ -29,7 +29,7 @@ Projekt powstaje od zera jako nowy serwis; zastąpi dotychczasową stronę na Wo
 
 ## Uruchomienie
 
-Potrzebne: PHP 8.5 z rozszerzeniami mbstring, xml, curl, intl, zip, gd, pgsql i pcov, Composer, Node.js 22, Docker.
+Potrzebne: PHP 8.5 z rozszerzeniami mbstring, xml, curl, intl, zip, gd, exif, pgsql i pcov, Composer, Node.js 22, Docker.
 
 Na Ubuntu brakujące rozszerzenia: `sudo apt install php8.5-pgsql php8.5-pcov`.
 
@@ -46,7 +46,7 @@ composer dev
 - Panel: <http://localhost:8000/admin>, konto `obsluga@example.com`, hasło `password`. Powstaje tylko w środowisku lokalnym.
 
 - Zdjęcia z panelu są w `storage/app/public`. Link do nich tworzy `composer setup`; w starszej kopii projektu uruchom raz `php artisan storage:link`.
-- Serwer musi przyjmować pliki do 10 MB: `upload_max_filesize` co najmniej `10M`, `post_max_size` co najmniej `12M`. Lokalnie zwykle wystarcza domyślne 2 MB, bo panel zmniejsza zdjęcia przed wysłaniem.
+- Serwer musi przyjmować pliki do 10 MB: `upload_max_filesize` co najmniej `10M`, `post_max_size` co najmniej `12M`, `memory_limit` co najmniej `256M`. Lokalnie zwykle wystarcza domyślne 2 MB, bo panel zmniejsza zdjęcia przed wysłaniem.
 
 Jeśli port 5432 jest zajęty, zmień `DB_PORT` w `.env` i uruchom bazę ponownie. `docker compose down` zatrzymuje bazę i zostawia dane.
 

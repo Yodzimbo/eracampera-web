@@ -122,16 +122,29 @@ class Camper extends Model
 
     protected static function booted(): void
     {
-        // Formularz oddaje opis i rozmiar także wtedy, gdy zdjęcie zostało usunięte.
+        // Nowy kamper trafia na koniec listy.
+        static::creating(function (Camper $camper): void {
+            $camper->position ??= (int) self::query()->max('position') + 1;
+        });
+
+        // Formularz oddaje pusty opis i rozmiar także wtedy, gdy zdjęcia nie ma.
         static::saving(function (Camper $camper): void {
-            $camper->main_photo = blank($camper->main_photo['path'] ?? null) ? null : $camper->main_photo;
-            $camper->floor_plan = blank($camper->floor_plan['path'] ?? null) ? null : $camper->floor_plan;
+            foreach (['main_photo', 'floor_plan'] as $photo) {
+                if (isset($camper->{$photo}) && blank($camper->{$photo}['path'] ?? null)) {
+                    $camper->{$photo} = null;
+                }
+            }
         });
 
         static::updated(fn (Camper $camper) => self::deletePhotos(array_diff(
             self::pathsOf($camper->getOriginal('main_photo'), $camper->getOriginal('floor_plan'), $camper->getOriginal('gallery')),
             $camper->photoPaths(),
         )));
+
+        // Pytanie bez kampera, do którego prowadzi, nie ma sensu.
+        static::deleting(fn (Camper $camper) => self::query()
+            ->where('alternative_id', $camper->id)
+            ->update(['alternative_question' => null, 'alternative_id' => null]));
 
         static::deleted(fn (Camper $camper) => self::deletePhotos($camper->photoPaths()));
     }
@@ -185,12 +198,12 @@ class Camper extends Model
     /**
      * @param  ?Photo  $mainPhoto
      * @param  ?Photo  $floorPlan
-     * @param  list<Photo>  $gallery
+     * @param  ?list<Photo>  $gallery
      * @return list<string>
      */
-    private static function pathsOf(?array $mainPhoto, ?array $floorPlan, array $gallery): array
+    private static function pathsOf(?array $mainPhoto, ?array $floorPlan, ?array $gallery): array
     {
-        return array_column(array_filter([$mainPhoto, $floorPlan, ...$gallery]), 'path');
+        return array_column(array_filter([$mainPhoto, $floorPlan, ...($gallery ?? [])]), 'path');
     }
 
     /**

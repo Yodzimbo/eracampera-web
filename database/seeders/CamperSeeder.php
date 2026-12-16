@@ -99,7 +99,7 @@ class CamperSeeder extends Seeder
      */
     private function createOnce(string $slug, callable $data): Camper
     {
-        return Camper::query()->firstWhere('slug', $slug) ?? Camper::query()->create([
+        return Camper::query()->firstWhere('class_key', $slug) ?? Camper::query()->create([
             'brand' => 'Elnagh',
             'slug' => $slug,
             'class_key' => $slug,
