@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Models\Addon;
 use App\Models\Camper;
 use App\Models\RentalTerms;
 use App\Models\Season;
@@ -34,7 +35,12 @@ class CamperController extends Controller
 
         return view('pages.camper', [
             'camper' => $camper,
-            'page' => new CamperPage($camper, Season::query()->ordered()->get(), RentalTerms::current()),
+            'page' => new CamperPage(
+                $camper,
+                Season::query()->ordered()->get(),
+                RentalTerms::current(),
+                Addon::query()->published()->ordered()->get(),
+            ),
         ]);
     }
 }

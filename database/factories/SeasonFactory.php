@@ -19,10 +19,8 @@ class SeasonFactory extends Factory
     {
         return [
             'name' => 'Sezon '.fake()->unique()->numberBetween(1, 100000),
-            'dates_label' => 'listopad–marzec',
             'price_per_day_grosze' => fake()->numberBetween(300, 900) * 100,
             'min_days' => fake()->numberBetween(2, 7),
-            'position' => 0,
         ];
     }
 }

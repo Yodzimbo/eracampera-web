@@ -1,7 +1,7 @@
 {{--
     Karta kampera według docs/design/standard-karty-kampera.md, jeden układ dla każdego modelu.
     „Zapytaj o ten kamper” pojawi się ze stroną zapytania (#20), formularz w „Cena i termin” w #21,
-    „Na życzenie, za dopłatą” z dodatkami w panelu (#19), „Dodaj do porównania” w #28.
+    „Dodaj do porównania” w #28.
 --}}
 @php
     $inquiryUrl = \App\View\Navigation::urlTo('inquiries.create', ['kamper' => $camper->slug]);
@@ -75,7 +75,7 @@
                     <dl class="mt-4 border-b border-line-strong">
                         @foreach ($page->seasons as $season)
                             <div class="flex items-baseline justify-between gap-x-4 border-t border-line-strong py-2.5">
-                                <dt class="min-w-0"><span class="text-ink-muted">{{ $season->name }}</span><span class="block text-small text-ink-muted">{{ $season->dates_label }}</span></dt>
+                                <dt class="min-w-0"><span class="text-ink-muted">{{ $season->name }}</span><span class="block text-small text-ink-muted">{{ $season->dates() }}</span></dt>
                                 <dd class="shrink-0 font-semibold"><x-price :grosze="$season->price_per_day_grosze" /></dd>
                             </div>
                         @endforeach
@@ -113,19 +113,25 @@
             </section>
         @endif
 
-        @if ($page->equipment())
+        @if ($page->equipment() || $page->addons->isNotEmpty())
             <section class="pt-(--space-section)" aria-labelledby="wyposazenie-h2">
                 <h2 id="wyposazenie-h2" class="{{ $h2 }}">{{ __('camper.titles.equipment') }}</h2>
-                <p class="mt-6 text-small text-ink-muted">{{ __('camper.equipment.included') }}</p>
-                <div class="mt-3 grid gap-x-10 gap-y-6 sm:grid-cols-2">
-                    @foreach ($page->equipment() as $label => $items)
-                        <div class="min-w-0 border-t border-line-strong pt-3">
-                            <h3 class="font-semibold">{{ $label }}</h3>
-                            <x-check-list :items="$items" class="mt-2" />
-                        </div>
-                    @endforeach
-                </div>
+                @if ($page->equipment())
+                    <p class="mt-6 text-small text-ink-muted">{{ __('camper.equipment.included') }}</p>
+                    <div class="mt-3 grid gap-x-10 gap-y-6 sm:grid-cols-2">
+                        @foreach ($page->equipment() as $label => $items)
+                            <div class="min-w-0 border-t border-line-strong pt-3">
+                                <h3 class="font-semibold">{{ $label }}</h3>
+                                <x-check-list :items="$items" class="mt-2" />
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
                 <p class="mt-6 flex gap-2.5"><x-check /><span><strong class="font-semibold">{{ __('camper.equipment.insurance.0') }}</strong> {{ __('camper.equipment.insurance.1') }}</span></p>
+                @if ($page->addons->isNotEmpty())
+                    <p class="mt-6 text-small text-ink-muted">{{ __('camper.equipment.addons') }}</p>
+                    <x-check-list :items="$page->addons->pluck('name')" class="mt-2" />
+                @endif
             </section>
         @endif
 

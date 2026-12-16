@@ -22,7 +22,7 @@ it('s00-4: przejście do cennika działa z klawiatury i ma widoczny fokus', func
 
     $page->keys('#tresc', 'Tab');
 
-    expect($page->script('document.activeElement.textContent.trim()'))->toBe('Zobacz cennik')
+    expect($page->script('document.activeElement.textContent.trim()'))->toBe('Zobacz cennik i warunki')
         ->and($page->script('getComputedStyle(document.activeElement).outlineStyle'))->toBe('solid')
         ->and($page->script('getComputedStyle(document.activeElement).outlineWidth'))->toBe('2px');
 

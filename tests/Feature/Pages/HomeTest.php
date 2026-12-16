@@ -5,8 +5,8 @@ declare(strict_types=1);
 use App\Models\Season;
 
 it('pokazuje tytuł, wstęp i ceny sezonów z panelu w tej kolejności', function () {
-    Season::factory()->create(['name' => 'Sezon wysoki', 'dates_label' => 'lipiec–sierpień', 'price_per_day_grosze' => 695_00, 'min_days' => 7, 'position' => 2]);
-    Season::factory()->create(['name' => 'Sezon niski', 'dates_label' => 'listopad–marzec', 'price_per_day_grosze' => 400_00, 'min_days' => 3, 'position' => 1]);
+    Season::factory()->create(['name' => 'Sezon wysoki', 'periods' => [['from' => '07-01', 'to' => '08-31']], 'price_per_day_grosze' => 695_00, 'min_days' => 7, 'position' => 2]);
+    Season::factory()->create(['name' => 'Sezon niski', 'periods' => [['from' => '11-01', 'to' => '03-31']], 'price_per_day_grosze' => 400_00, 'min_days' => 3, 'position' => 1]);
 
     $this->get('/')
         ->assertOk()
@@ -16,7 +16,7 @@ it('pokazuje tytuł, wstęp i ceny sezonów z panelu w tej kolejności', functio
             'Ile kosztuje wynajem?',
             'Sezon niski', "400\u{00A0}zł", 'listopad–marzec', '3 doby',
             'Sezon wysoki', "695\u{00A0}zł", 'lipiec–sierpień', '7 dób',
-            'Zobacz cennik',
+            'Zobacz cennik i warunki',
         ]);
 });
 

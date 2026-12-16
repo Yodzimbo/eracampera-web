@@ -35,6 +35,7 @@ it('s17-1, s17-2, s17-4: każda strona ma tylko pozycje, które dokądś prowadz
     ])->and(linksIn($html, 'footer'))->toBe([
         ['Nasza flota', route('campers.index')],
         ['Cennik', route('pricing')],
+        ['Wyposażenie', route('pricing').'#dodatki'],
     ]);
 })->with('strony');
 
@@ -64,7 +65,7 @@ it('s17-4: kolumny stopki wypełniają się razem ze stronami, a pusta kolumna j
     $html = (string) $this->get('/')->assertSeeTextInOrder(['Przed podróżą', 'Warunki'])->getContent();
 
     expect(array_column(linksIn($html, 'footer [aria-labelledby="stopka-campers"]'), 0))
-        ->toBe(['Nasza flota', 'Cennik', 'Sprawdź wolny termin'])
+        ->toBe(['Nasza flota', 'Cennik', 'Wyposażenie', 'Sprawdź wolny termin'])
         ->and(array_column(linksIn($html, 'footer [aria-labelledby="stopka-before_trip"]'), 0))
         ->toBe(['Jak to działa', 'FAQ', 'Księga Pokładowa', 'O nas']);
 });

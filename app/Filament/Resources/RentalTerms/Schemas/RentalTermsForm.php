@@ -6,6 +6,7 @@ namespace App\Filament\Resources\RentalTerms\Schemas;
 
 use App\Enums\PetPolicy;
 use App\Filament\Forms\MoneyInput;
+use Closure;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TagsInput;
@@ -45,6 +46,9 @@ class RentalTermsForm
                         MoneyInput::make('service_fee_grosze')
                             ->label('Opłata serwisowa')
                             ->helperText('0 znaczy „bez opłaty”. Puste pole: jeszcze nie ustalone.'),
+                        self::number('custom_quote_after_days', 1, 365)
+                            ->label('Wycena indywidualna, gdy najem jest dłuższy niż')
+                            ->suffix('dni'),
                     ]),
                 Section::make('Zasady w trasie')
                     ->columns(2)
@@ -66,6 +70,11 @@ class RentalTermsForm
                             ->label('Progi')
                             ->helperText('Ile zadatku wraca, gdy klient zrezygnuje co najmniej tyle dni przed odbiorem.')
                             ->addActionLabel('Dodaj próg')
+                            ->rule(fn (): Closure => function (string $attribute, array $value, Closure $fail): void {
+                                if ($value !== [] && ! in_array('0', array_map(strval(...), array_column($value, 'days_before')), true)) {
+                                    $fail('Dodaj próg „0 dni”, żeby progi obejmowały każdy dzień do odbioru.');
+                                }
+                            })
                             ->defaultItems(0)
                             ->columns(2)
                             ->schema([

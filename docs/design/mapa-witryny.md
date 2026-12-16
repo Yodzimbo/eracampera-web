@@ -99,28 +99,32 @@ Wdrożone w #15. Puste pole znaczy „jeszcze nie ustalone”; opłata serwisowa
 | Zadatek: procent, termin wpłaty (dni) | liczba | 30%, 3 dni | Cennik, Jak to działa, potwierdzenie |
 | Termin dopłaty (dni przed odbiorem) | liczba | `__TERMIN_DOPLATY__` | Cennik, Jak to działa |
 | Opłata serwisowa | liczba lub „brak” | `__OPLATA_SERWISOWA__` | Cennik, przykład tygodnia, FAQ |
+| Próg wyceny indywidualnej (najem dłuższy niż tyle dni) | liczba | `__PROG_RABATU__` | Cennik |
 | Limit kilometrów | tekst | `__LIMIT_KM__` | S13, Cennik, FAQ, karta |
 | Zwierzęta: zasada i cena (tylko przy zgodzie) | wybór + liczba | do decyzji właściciela | S13, FAQ |
 | Kraje wyłączone z wyjazdu | lista | UA, BY, RU, TR, MD | S13, FAQ |
-| Progi rezygnacji | lista (od dni, zwrot %) | ostatecznie po prawniku | Cennik, FAQ |
+| Progi rezygnacji | lista (od dni, zwrot %), z progiem 0 dni | ostatecznie po prawniku | Cennik, FAQ |
 | Opłaty dodatkowe (spóźnienie, kaseta WC, woda szara, paliwo) | lista (nazwa, kwota, jednostka) | cennik opłat (poza repozytorium) | Cennik |
 
 **[PROPOZYCJA]** Teksty w CMS-ie (FAQ, sekcje stron) wstawiają te wartości zmiennymi, np. `{kaucja}` albo `{wiek_kierowcy}`, zamiast wpisywać liczby. Mechanizm ustalimy w fazie 05.
 
 ### 4.3 Sezony i ceny
 
+Wdrożone w #19 (panel: „Sezony i ceny”).
+
 | Pole | Typ | Uwagi |
 |---|---|---|
 | Nazwa sezonu | tekst | niski / średni / wysoki |
-| Zakresy dat | lista (od–do) | sezon średni ma kilka zakresów; `__SEZON_*_DATY__` |
+| Zakresy dat | lista (od–do) | dzień i miesiąc, co rok te same; nie nachodzą na siebie, a panel podaje dni bez sezonu. Nazwę dla klienta („listopad–marzec”) liczy strona; `__SEZON_*_DATY__` |
 | Cena za dobę brutto | liczba | 400 / 550 / 695 zł to szacunek do decyzji |
 | Minimalna liczba dób | liczba | `__MIN_DNI_*__` |
 | Ceny per kamper | brak | jedna cena sezonowa dla całej floty [DECYZJA D14] |
-| Próg wyceny indywidualnej | liczba dni | `__PROG_RABATU__` |
 
 „Cena od” na kartach i **przykład tygodnia „do zapłaty razem”** w cenniku są **liczone** z sezonów, opłaty serwisowej i dodatków, a nie wpisywane ręcznie. Dzięki temu zmiana ceny działa wszędzie.
 
 ### 4.4 Wyposażenie w cenie i dodatki
+
+Wdrożone w #19 (panel: „W cenie najmu” i „Dodatki płatne”). Bez ikony, zdjęcia i zawartości pakietu: prototyp ich nie pokazuje. Zamiast „aktywny” jest status szkic / opublikowany.
 
 - **Wyposażenie w cenie** (lista): nazwa, ikona, kolejność. Używane w S05, Cenniku i karcie kampera. Sprzeczność „pokrowce na materace” zostaje w lista placeholderów.
 - **Dodatki płatne:** nazwa, opis, cena, jednostka (za komplet / os., za dobę, za wynajem), zdjęcie z opisem alternatywnym (alt), zawartość pakietu (lista), aktywny, kolejność. Teraz: pościel z ręcznikami, rowery, ewentualnie ekspres. Pakiety z S05 („Kawiarnia w podróży” itd.) mają ten sam model, a ich zawartość czeka na decyzję.

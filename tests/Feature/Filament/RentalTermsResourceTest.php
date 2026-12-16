@@ -51,7 +51,7 @@ describe('obsługa', function () {
                 'min_driver_age' => 25, 'min_license_years' => 3,
                 'deposit_grosze' => '5000', 'deposit_method' => 'przelew', 'deposit_return_days' => 7, 'deposit_settlement_days' => 14,
                 'damage_excess_grosze' => '4999.99', 'advance_percent' => 30, 'advance_due_days' => 3, 'balance_due_days' => 14,
-                'service_fee_grosze' => '0', 'mileage_limit' => 'bez limitu',
+                'service_fee_grosze' => '0', 'custom_quote_after_days' => 21, 'mileage_limit' => 'bez limitu',
                 'excluded_countries' => ['Ukraina', 'Białoruś'],
                 'cancellation_tiers' => [['days_before' => 30, 'refund_percent' => 100], ['days_before' => 0, 'refund_percent' => 0]],
                 'extra_charges' => [['name' => 'Spóźnienie', 'amount_grosze' => '150.50', 'unit' => 'za godzinę']],
@@ -66,6 +66,7 @@ describe('obsługa', function () {
             ->and($terms->damage_excess_grosze)->toBe(4999_99)
             ->and($terms->balance_due_days)->toBe(14)
             ->and($terms->service_fee_grosze)->toBe(0)
+            ->and($terms->custom_quote_after_days)->toBe(21)
             ->and($terms->pet_policy)->toBeNull()
             ->and($terms->excluded_countries)->toBe(['Ukraina', 'Białoruś'])
             ->and($terms->cancellation_tiers)->toEqual([['days_before' => 30, 'refund_percent' => 100], ['days_before' => 0, 'refund_percent' => 0]])
@@ -120,6 +121,10 @@ describe('obsługa', function () {
         'powtórzony próg' => [
             ['cancellation_tiers' => [['days_before' => 30, 'refund_percent' => 100], ['days_before' => 30, 'refund_percent' => 50]]],
             'cancellation_tiers.1.days_before', 'się powtarza',
+        ],
+        'progi, które nie obejmują ostatnich dni' => [
+            ['cancellation_tiers' => [['days_before' => 30, 'refund_percent' => 100]]],
+            'cancellation_tiers', 'Dodaj próg „0 dni”',
         ],
     ]);
 });

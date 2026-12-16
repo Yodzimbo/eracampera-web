@@ -26,7 +26,7 @@ Uwaga ma podawać plik, linię, skutek i propozycję poprawki. Nie zgłaszaj teg
 ## Co sprawdzić w tym projekcie
 
 ### Panel (Filament)
-- Nowy model w panelu ma politykę ze wszystkimi metodami, jak `SeasonPolicy`, oraz test odmowy dla konta bez `is_staff`.
+- Nowy model w panelu ma politykę ze wszystkimi metodami (dziedziczy po `StaffPolicy`, jak `SeasonPolicy`), oraz test odmowy dla konta bez `is_staff`.
 - Własne akcje w panelu sprawdzają uprawnienia same.
 - `strictAuthorization()` w `AdminPanelProvider` zostaje włączone.
 

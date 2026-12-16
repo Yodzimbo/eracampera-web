@@ -77,6 +77,7 @@ Komponenty Livewire zapisujemy jako klasy, nie w jednym pliku z widokiem: Larast
 - Dane firmy i warunki najmu czytamy przez `CompanySettings::current()` i `RentalTerms::current()`. Pole może być puste (`null`): strona nie pokazuje wtedy ani wartości, ani etykiety.
 - Numer telefonu pokazuje tylko `<x-phone-link>`.
 - Treść ze statusem (`PublicationStatus`) strona czyta zawsze przez zakres `published()`. Szkicu nie widzi nikt poza panelem.
+- Kolejność ustawianą w panelu daje cecha `HasPosition`. Sezon dla daty podaje `Season::forDate()`.
 - Daty najmu to same daty, bez godzin. „Dziś” liczymy w strefie `Europe/Warsaw`, a czas zdarzeń zapisujemy w UTC.
 
 ### Formularz i walidacja
@@ -103,7 +104,7 @@ Komponenty Livewire zapisujemy jako klasy, nie w jednym pliku z widokiem: Larast
 ## 2. Bezpieczeństwo: minimum
 
 - **Panel:** logowanie wymagane, dostęp tylko dla kont oznaczonych jako obsługa, także lokalnie. Bez rejestracji. Weryfikacja dwuetapowa przed uruchomieniem produkcyjnym.
-- **Uprawnienia:** każdy model w panelu ma politykę dostępu, a tryb ścisły Filamenta jest włączony. Bez niego brak polityki oznacza zgodę. Własne akcje w panelu sprawdzają uprawnienia same.
+- **Uprawnienia:** każdy model w panelu ma politykę dostępu, a tryb ścisły Filamenta jest włączony. Polityki treści dziedziczą po `StaffPolicy`. Bez niego brak polityki oznacza zgodę. Własne akcje w panelu sprawdzają uprawnienia same.
 - **Formularz:** limit wysyłek z jednego adresu i ochrona przed spamem; sposób wybierzemy w specyfikacji formularza.
 - **Dane klientów:** nie trafiają do logów ani komunikatów błędów. Po 90 dniach zadanie w harmonogramie je anonimizuje.
 - **Treść z panelu:** HTML z edytora zawsze przechodzi przez oczyszczanie. `{!! !!}` tylko w jednym komponencie, który to robi.

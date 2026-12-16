@@ -40,6 +40,7 @@ return [
         'included' => 'W cenie, bez dopłat',
         'inside' => 'W środku',
         'outside' => 'Na zewnątrz',
+        'addons' => 'Na życzenie, za dopłatą',
         'insurance' => ['Ubezpieczenie', 'jest w cenie najmu.'],
     ],
 

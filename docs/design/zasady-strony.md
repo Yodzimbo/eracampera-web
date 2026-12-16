@@ -78,7 +78,7 @@ Zebrane z przeglądu strony głównej i karty kampera z właścicielami, 13.12.2
 
 - **Ceny zawsze z kontekstem** (D45): przy sezonie podajemy miesiące; gdy klient poda daty, pokazujemy, który sezon go dotyczy. Klient nie powinien sam zgadywać, ile zapłaci.
 
-- **Nazwy linków mówią, dokąd prowadzą** (D46): do podstrony cennika zawsze „Zobacz cennik i warunki”, nie „Cały cennik”. Wyjątek: „Zobacz cennik”, dopóki na `/cennik` nie ma warunków najmu (decyzja właściciela, 2026-12-16, #12).
+- **Nazwy linków mówią, dokąd prowadzą** (D46): do podstrony cennika zawsze „Zobacz cennik i warunki”, nie „Cały cennik”.
 
 ## 7. Zapytanie (formularz)
 

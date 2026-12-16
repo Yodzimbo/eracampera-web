@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Models\Addon;
 use App\Models\Camper;
 use App\Models\Season;
 use Database\Seeders\CamperSeeder;
@@ -38,7 +39,8 @@ it('s00-1: długi adres albo słowo z panelu łamie się zamiast rozpychać kart
         'best_for' => [$long],
         'alternative_question' => $long,
     ]);
-    Season::query()->update(['dates_label' => $long]);
+    Season::query()->get()->each(fn (Season $season) => $season->update(['name' => substr($long, 0, 50).$season->id]));
+    Addon::query()->update(['name' => DB::raw("'{$long}' || id")]);
 
     $page = visit('/kampery/baron-573')->resize(320, 800)->assertSee('Parametry techniczne');
 

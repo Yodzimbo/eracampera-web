@@ -1,0 +1,40 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Models\Season;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+
+it('s03-2: dla dnia odbioru wskazuje sezon, a dla dnia bez sezonu nic', function (string $date, ?string $name) {
+    Season::factory()->create(['name' => 'Sezon niski', 'periods' => [['from' => '11-01', 'to' => '03-31']]]);
+    Season::factory()->create(['name' => 'Sezon wysoki', 'periods' => [['from' => '06-15', 'to' => '08-31'], ['from' => '05-01', 'to' => '05-03']]]);
+
+    expect(Season::forDate(CarbonImmutable::parse($date))?->name)->toBe($name);
+})->with([
+    ['2026-12-31', 'Sezon niski'],
+    ['2027-03-31', 'Sezon niski'],
+    ['2027-05-02', 'Sezon wysoki'],
+    ['2028-08-31', 'Sezon wysoki'],
+    ['2027-04-01', null],
+]);
+
+it('nowy sezon trafia na koniec listy', function () {
+    Season::factory()->create(['name' => 'Pierwszy', 'position' => 3]);
+    Season::factory()->create(['name' => 'Drugi']);
+
+    expect(Season::query()->ordered()->pluck('name')->all())->toBe(['Pierwszy', 'Drugi']);
+});
+
+it('migrację okresów da się cofnąć, gdy sezon nie ma już tekstu z terminami', function () {
+    Season::factory()->create();
+    $migration = require database_path('migrations/2026_12_16_220000_add_periods_to_seasons_table.php');
+
+    $migration->down();
+    expect(Schema::hasColumn('seasons', 'periods'))->toBeFalse()
+        ->and(DB::table('seasons')->value('dates_label'))->toBe('');
+
+    $migration->up();
+    expect(Season::query()->sole()->periods)->toBe([]);
+});
