@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Models\Camper;
+use App\Models\Season;
 use Database\Seeders\CamperSeeder;
 use Database\Seeders\RentalTermsSeeder;
 use Database\Seeders\SeasonSeeder;
@@ -16,11 +18,32 @@ it('s00-1, s07-1: karta nie przewija się w bok, zdjęcia się wczytują, konsol
     $page->assertSee($name)->assertNoSmoke();
 
     expect($page->script('document.documentElement.scrollWidth'))->toBeLessThanOrEqual($width)
-        ->and($page->script('document.querySelector("main img").naturalWidth'))->toBeGreaterThan(0);
+        ->and($page->script(<<<'JS'
+            Promise.all([...document.querySelectorAll('main img[src]')].map((image) => {
+                image.loading = 'eager';
+                return image.decode().then(() => image.naturalWidth > 0, () => false);
+            })).then((loaded) => loaded.length > 6 && loaded.every(Boolean))
+            JS))->toBeTrue();
 })->with([320, 360, 390, 1440])->with([
     'Baron 573' => ['baron-573', 'Elnagh Baron 573'],
     'Baron 65' => ['baron-65', 'Elnagh Baron 65'],
 ]);
+
+it('s00-1: długi adres albo słowo z panelu łamie się zamiast rozpychać kartę', function () {
+    $long = 'https://example.com/'.str_repeat('dane-producenta', 4);
+    Camper::query()->where('slug', 'baron-573')->sole()->update([
+        'model_name' => str_repeat('Baron', 8),
+        'specs_note' => $long,
+        'kitchen' => "<p>{$long}</p>",
+        'best_for' => [$long],
+        'alternative_question' => $long,
+    ]);
+    Season::query()->update(['dates_label' => $long]);
+
+    $page = visit('/kampery/baron-573')->resize(320, 800)->assertSee('Parametry techniczne');
+
+    expect($page->script('document.documentElement.scrollWidth'))->toBeLessThanOrEqual(320);
+});
 
 it('s00-2: poza tytułem są trzy rozmiary pisma, a sekcje dzieli stały odstęp', function (int $width, int $gap) {
     $page = visit('/kampery/baron-573')->resize($width, 900);

@@ -17,9 +17,9 @@
                 <p class="credit bottom-0 right-0">{{ __('campers.photo_credit') }}</p>
             @endif
         </div>
-        <div class="wrap pt-(--space-section)">
+        <div class="wrap pt-(--space-section) wrap-anywhere">
             <x-breadcrumbs :current="$camper->name" :parents="[__('campers.breadcrumb') => route('campers.index')]" />
-            <h1 id="kamper-h1" class="mt-2 text-display font-light tracking-display wrap-break-word">{{ $camper->name }}</h1>
+            <h1 id="kamper-h1" class="mt-2 text-display font-light tracking-display">{{ $camper->name }}</h1>
             <p class="mt-4 text-body text-ink-muted">{{ $camper->body_type->getLabel() }} · {{ trans_choice('units.vehicles', $camper->units_count) }} {{ __('camper.in_fleet') }}</p>
             @if ($priceFrom !== null || $inquiryUrl)
                 <div class="mt-6 flex flex-wrap items-center gap-x-8 gap-y-4">
@@ -55,7 +55,8 @@
         </section>
     @endif
 
-    <div class="wrap pb-(--space-section)">
+    {{-- Długi adres wklejony w panelu łamie się, zamiast rozpychać stronę (s00-1). --}}
+    <div class="wrap pb-(--space-section) wrap-anywhere">
         <section class="pt-(--space-section)" aria-labelledby="skrot-h2">
             <h2 id="skrot-h2" class="sr-only">{{ __('camper.titles.summary') }}</h2>
             {{-- Na komputerze jeden wiersz, także gdy któregoś pola brakuje. --}}
@@ -135,7 +136,7 @@
                     @foreach ($page->specs() as $label => $value)
                         <tr class="border-b border-line align-baseline">
                             <th scope="row" class="w-[46%] py-3 pr-4 font-normal text-ink-muted">{{ $label }}</th>
-                            <td class="py-3 wrap-anywhere">{{ $value }}</td>
+                            <td class="py-3">{{ $value }}</td>
                         </tr>
                     @endforeach
                 </tbody>

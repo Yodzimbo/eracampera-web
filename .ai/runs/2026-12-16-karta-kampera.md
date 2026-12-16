@@ -12,3 +12,6 @@ Czeka na inne zadania: „Zapytaj o ten kamper” (#20, pojawi się sam z trasą
 Napis linku do cennika jest teraz w jednym miejscu, `pricing.link`; #19 zmieni go na „Zobacz cennik i warunki”.
 Różnice wobec prototypu: zdjęcie główne kadrowane do środka i bez powolnego przybliżania, podpis rzutu pod ramką jak na liście, ceny bez formularza w kolumnie do 52rem.
 Zostaje przegląd kodu i odbiór przez właściciela.
+
+2026-12-16. Po przeglądzie PR #37: długi adres z panelu łamie się zamiast rozpychać stronę, z edytora zostają tylko pogrubienia, akapity i listy, staż 0 lat i spacja w polach wyszukiwarki liczą się jak puste. Test zdjęć sprawdza też galerię.
+Zostaje odbiór przez właściciela.

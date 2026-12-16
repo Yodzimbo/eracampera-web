@@ -179,6 +179,21 @@ it('oczyszcza HTML wpisany w edytorze', function () {
         ->assertDontSee('alert(', escape: false);
 });
 
+it('s00-8: nagłówek i link wklejone w strefę wnętrza zostają samym tekstem', function () {
+    fullCamper(['kitchen' => '<h1>Płyta</h1><ul><li>lodówka</li></ul><p><a href="https://example.com">piekarnik</a></p>']);
+
+    $html = (string) $this->get('/kampery/baron-573')->assertSeeTextInOrder(['Płyta', 'lodówka', 'piekarnik'])->getContent();
+
+    expect(substr_count($html, '<h1'))->toBe(1)->and($html)->not->toContain('https://example.com');
+});
+
+it('bez wymaganego stażu podaje samą kategorię prawa jazdy', function () {
+    fullCamper();
+    setRentalTerms(['min_license_years' => 0]);
+
+    $this->get('/kampery/baron-573')->assertSeeText('Warunki najmu w skrócie')->assertDontSeeText('od 0 lat');
+});
+
 it('s00-8: ma jeden H1 oraz tytuł i opis ułożone z danych', function () {
     fullCamper();
 
@@ -195,4 +210,12 @@ it('s00-8: tytuł i opis z panelu mają pierwszeństwo', function () {
     $this->get('/kampery/baron-573')
         ->assertSee('<title>Własny tytuł – ', escape: false)
         ->assertSee('<meta name="description" content="Własny opis">', escape: false);
+});
+
+it('s00-8: sama spacja w polach wyszukiwarki to puste pole', function () {
+    fullCamper(['seo_title' => ' ', 'seo_description' => ' ']);
+
+    $this->get('/kampery/baron-573')
+        ->assertSee('<title>Kamper Elnagh Baron 573 na wynajem', escape: false)
+        ->assertSee('<meta name="description" content="Kamper Elnagh', escape: false);
 });

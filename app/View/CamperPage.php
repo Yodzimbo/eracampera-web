@@ -29,12 +29,12 @@ readonly class CamperPage
 
     public function title(): string
     {
-        return $this->camper->seo_title ?? __('camper.seo.title', ['name' => $this->camper->name]);
+        return filled($this->camper->seo_title) ? $this->camper->seo_title : __('camper.seo.title', ['name' => $this->camper->name]);
     }
 
     public function description(): string
     {
-        return $this->camper->seo_description ?? __('camper.seo.description', [
+        return filled($this->camper->seo_description) ? $this->camper->seo_description : __('camper.seo.description', [
             'name' => $this->camper->name,
             'type' => $this->camper->body_type->getLabel(),
             'seats' => trans_choice('units.people', (int) $this->camper->seats),
@@ -126,9 +126,10 @@ readonly class CamperPage
         return $this->camper->length_cm === null ? null : Length::metres($this->camper->length_cm);
     }
 
+    /** Zero znaczy „bez wymagań”, więc nie ma czego pokazać. */
     private function fromYears(?int $years): ?string
     {
-        return $years === null ? null : trans_choice('units.from_years', $years);
+        return $years ? trans_choice('units.from_years', $years) : null;
     }
 
     private function withUnit(?int $value, string $unit): ?string
