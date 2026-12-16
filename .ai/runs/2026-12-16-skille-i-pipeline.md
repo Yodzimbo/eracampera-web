@@ -11,3 +11,7 @@ Status: in-progress
 Decyzje: wersja przypięta do commita zamiast najnowszej; agent nie scala PR-ów.
 Pułapka: Tailwind czytał skille jako źródło klas, katalogi są wykluczone w `resources/css/app.css`.
 Zostało: karta odpowiedzi i `om-setup-agent-pipeline`.
+
+2026-12-16. Konfiguracja `.ai/agentic.config.json`, opisy GitHuba i agent-browser, `SDLC.md`, `CODE_REVIEW.md`, `BACKWARD_COMPATIBILITY.md`, 33 nowe etykiety na GitHubie.
+Decyzje właściciela: agent tylko przygotowuje PR (`prepare-to-merge`), odbiór zmian widocznych na stronie włączony, testy w przeglądarce zostają w Pest, a agent-browser służy do oglądania strony. Automatyczny odbiór przez agenta („self-QA”) wyłączony zapisem w `SDLC.md`, bo `qa-approved` nadaje tylko właściciel.
+Zostało: dopasowanie jednego skilla i próba na małym zadaniu.
