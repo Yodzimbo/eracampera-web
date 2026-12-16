@@ -13,12 +13,10 @@ it('s15-1, s15-2: nieznany adres ma status 404 i wskazuje dalszą drogę', funct
         ]);
 });
 
-it('ma jeden link i nie prowadzi on do kolejnego 404', function () {
+it('w treści ma jeden link, na stronę główną', function () {
     $html = (string) $this->get('/strona-ktorej-nie-ma')->getContent();
-    preg_match_all('/<a\s[^>]*href="([^"]*)"/', $html, $links);
 
-    expect($links[1])->toBe([route('home')]);
-    $this->get($links[1][0])->assertOk();
+    expect(linksIn($html, 'main'))->toBe([['Wróć na stronę główną', route('home')]]);
 });
 
 it('pokazuje wpisany adres jako zwykły tekst', function (string $path, string $expected) {

@@ -30,10 +30,11 @@ it('s00-6: zmiana ceny sezonu zmienia ją na stronie głównej i w cenniku', fun
 });
 
 it('bez sezonów mówi o aktualizacji i nie odsyła do pustego cennika', function () {
-    $this->get('/')
+    $response = $this->get('/')
         ->assertOk()
-        ->assertSeeText('Cennik właśnie aktualizujemy.')
-        ->assertDontSee('href="'.route('pricing').'"', escape: false);
+        ->assertSeeText('Cennik właśnie aktualizujemy.');
+
+    expect(linksIn((string) $response->getContent(), 'main'))->toBeEmpty();
 });
 
 it('s00-8: ma jeden H1 oraz własny tytuł i opis dla wyszukiwarki', function () {
