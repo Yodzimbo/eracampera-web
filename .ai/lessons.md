@@ -2,6 +2,8 @@
 
 Jedna linia na wniosek, najnowsze na górze: data, co się stało, jak tego uniknąć. Szczegóły w `.ai/lessons/`.
 
+- 2026-12-16: pusty `RichEditor` zapisuje `<p></p>`, a nie `null`, więc puste pole wyglądało na wypełnione. Zamieniaj pusty akapit na `null` przy zapisie, jak w `CompanySettingsForm`.
+- 2026-12-16: wzorzec numeru telefonu liczył znaki razem ze spacjami i przyjmował numer bez jednej cyfry. Licz cyfry, a w teście sprawdzaj też wartości „prawie dobre”, nie tylko oczywiście złe.
 - 2026-12-16: `SDLC.md`, `CODE_REVIEW.md` i `BACKWARD_COMPATIBILITY.md` były w repozytorium, ale `AGENTS.md` o nich nie mówił, więc wyglądały na nieistniejące. Nowy dokument procesu od razu dopisz do tabeli „Gdzie co jest”.
 - 2026-12-16: wyjątek od zasad wyglądu zatwierdzony przez właściciela był tylko w PR i dzienniku (strona 404). Dopisz go w tym samym PR do `docs/design/`, inaczej następna osoba uzna go za błąd.
 - 2026-12-16: w testach przeglądarki `keys('body', …)` i `keys('a', …)` czeka do limitu czasu, bo samą nazwę znacznika Pest traktuje jak tekst. Podaj selektor z `#`, `.` albo `[`, np. `#tresc`.

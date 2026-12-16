@@ -25,6 +25,7 @@ return [
             'campers' => 'Kampery',
             'before_trip' => 'Przed podróżą',
             'terms' => 'Warunki',
+            'contact' => 'Kontakt',
         ],
         'no_documents' => 'Dokumenty pojawią się po zatwierdzeniu.',
     ],

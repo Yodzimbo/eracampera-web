@@ -70,6 +70,8 @@ Zasada: **każda liczba, która pojawia się na więcej niż jednej stronie, ma 
 
 ### 4.1 Ustawienia firmy (jeden rekord)
 
+Wdrożone w #15 (panel: „Dane firmy”). Pola wymagane można zapisać puste, bo klient ich nie widzi; komplet sprawdzamy przed publikacją (#30). Obraz mapy dojdzie ze stroną kontaktu (#24).
+
 | Pole | Typ | Wym. | Placeholder dziś |
 |---|---|---|---|
 | Nazwa, forma prawna, adres siedziby, NIP, REGON | tekst | tak | `__FIRMA_*__` |
@@ -79,13 +81,15 @@ Zasada: **każda liczba, która pojawia się na więcej niż jednej stronie, ma 
 | Godziny kontaktu; godziny wydania i zwrotu | tekst | nie / tak | `__GODZINY_KONTAKTU__`, `__GODZINA_WYDANIA__`, `__GODZINA_ZWROTU__` |
 | Czas odpowiedzi na zapytanie | tekst | tak | `__CZAS_ODPOWIEDZI__` |
 | Opis dojazdu, link do mapy, obraz mapy | tekst / URL / obraz | nie | `__DOJAZD_OPIS__`, `__LINK_MAPY__`, `__ZDJECIE_MAPA__` |
-| Parking dla auta klienta | tak/nie + tekst | nie | `__PARKING_AUTA_KLIENTA__` |
+| Parking dla auta klienta | tekst | nie | `__PARKING_AUTA_KLIENTA__` |
 | Instagram, Facebook, link do opinii Google | URL | nie | `__INSTAGRAM__`, `__FACEBOOK__`, `__URL_OPINIE_GOOGLE__` |
 | Klauzula RODO przy formularzu | tekst sformatowany | tak | `__KLAUZULA_FORMULARZ__` |
 
 Konfiguracja połączenia z Vanyard **nie** jest w CMS-ie. Trzymamy ją w konfiguracji serwera (`.env`), bo tak wymaga kontrakt.
 
 ### 4.2 Warunki najmu (jeden rekord: „liczby i zasady”)
+
+Wdrożone w #15. Puste pole znaczy „jeszcze nie ustalone”; opłata serwisowa 0 znaczy „bez opłaty”.
 
 | Pole | Typ | Wartość z treści | Używane w |
 |---|---|---|---|
@@ -96,7 +100,7 @@ Konfiguracja połączenia z Vanyard **nie** jest w CMS-ie. Trzymamy ją w konfig
 | Termin dopłaty (dni przed odbiorem) | liczba | `__TERMIN_DOPLATY__` | Cennik, Jak to działa |
 | Opłata serwisowa | liczba lub „brak” | `__OPLATA_SERWISOWA__` | Cennik, przykład tygodnia, FAQ |
 | Limit kilometrów | tekst | `__LIMIT_KM__` | S13, Cennik, FAQ, karta |
-| Zwierzęta: zasada i cena | wybór + liczba | do decyzji właściciela | S13, FAQ |
+| Zwierzęta: zasada i cena (tylko przy zgodzie) | wybór + liczba | do decyzji właściciela | S13, FAQ |
 | Kraje wyłączone z wyjazdu | lista | UA, BY, RU, TR, MD | S13, FAQ |
 | Progi rezygnacji | lista (od dni, zwrot %) | ostatecznie po prawniku | Cennik, FAQ |
 | Opłaty dodatkowe (spóźnienie, kaseta WC, woda szara, paliwo) | lista (nazwa, kwota, jednostka) | cennik opłat (poza repozytorium) | Cennik |

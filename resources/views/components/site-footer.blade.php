@@ -1,4 +1,3 @@
-{{-- Kolumna „Kontakt” i dane rejestrowe dojdą razem z ustawieniami firmy. --}}
 <footer class="bg-surface-alt pb-8 pt-2 text-small lg:pt-16">
     <div class="wrap">
         <div class="grid grid-cols-2 gap-8 border-t border-line-strong pt-10 lg:grid-cols-12 lg:border-0 lg:pt-0">
@@ -22,7 +21,29 @@
                 <h2 class="font-display font-semibold">{{ __('navigation.footer.columns.terms') }}</h2>
                 <p class="mt-3 text-ink-muted">{{ __('navigation.footer.no_documents') }}</p>
             </div>
+            @if ($hasContact)
+                <div class="col-span-2 min-w-0 sm:col-span-1 lg:col-span-2">
+                    <h2 class="font-display font-semibold">{{ __('navigation.footer.columns.contact') }}</h2>
+                    <address class="mt-3 not-italic text-ink-muted">
+                        @if ($company->pickup_address)
+                            <p>{{ $company->pickup_address }}</p>
+                        @endif
+                        @if ($company->phone)
+                            <p><x-phone-link :phone="$company->phone" class="inline-flex min-h-11 items-center hover:text-ink" /></p>
+                        @endif
+                        @if ($company->email)
+                            {{-- W wąskiej kolumnie adres łamie się najpierw przed „@”. --}}
+                            <p><a href="mailto:{{ $company->email }}" class="inline-flex min-h-11 items-center hover:text-ink"><span class="min-w-0 wrap-anywhere">{{ str($company->email)->before('@') }}<wbr>{{ '@'.str($company->email)->after('@') }}</span></a></p>
+                        @endif
+                        @foreach (['Instagram' => $company->instagram_url, 'Facebook' => $company->facebook_url] as $profile => $url)
+                            @if ($url)
+                                <p><a href="{{ $url }}" class="inline-flex min-h-11 items-center hover:text-ink">{{ $profile }}</a></p>
+                            @endif
+                        @endforeach
+                    </address>
+                </div>
+            @endif
         </div>
-        <p class="mt-10 border-t border-line-strong pt-5 text-ink-muted">© {{ now()->year }} {{ config('app.name') }}</p>
+        <p class="mt-10 border-t border-line-strong pt-5 text-ink-muted">© {{ now()->year }} {{ config('app.name') }}@foreach ($registration as $item) · {{ $item }}@endforeach</p>
     </div>
 </footer>

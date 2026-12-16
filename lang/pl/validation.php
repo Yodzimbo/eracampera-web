@@ -5,6 +5,7 @@ declare(strict_types=1);
 // Reguły używane w projekcie. Brakujące pokażą się po angielsku: dopisz je razem z nową regułą.
 return [
     'decimal' => 'Pole :attribute może mieć najwyżej :decimal miejsc po przecinku.',
+    'distinct' => 'Wartość pola :attribute się powtarza.',
     'email' => 'Wpisz poprawny adres e-mail.',
     'integer' => 'Pole :attribute musi być liczbą całkowitą.',
     'max' => [
@@ -19,4 +20,5 @@ return [
     'required' => 'Uzupełnij pole :attribute.',
     'string' => 'Pole :attribute musi być tekstem.',
     'unique' => 'Taka wartość pola :attribute już istnieje.',
+    'url' => 'Wpisz pełny adres, zaczynający się od https://.',
 ];
