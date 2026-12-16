@@ -3,7 +3,7 @@
 - **Cele:** każda strona, także 404, ma wspólny nagłówek z menu i stopkę; widać tylko pozycje, które dokądś prowadzą (zgłoszenie #14, kryteria s17-1, s17-2 i s17-4 częściowo, s17-3 i s17-5 w całości).
 - **Specyfikacja:** brak, jeden obszar (wspólny układ) bez zmian w bazie i integracjach; zakres i decyzje są w zgłoszeniu
 
-Status: in-progress
+Status: done
 
 ## Plan
 
@@ -13,13 +13,19 @@ Status: in-progress
 
 ## Progress
 
+PR: #33
+
 > Convention: `- [ ]` pending, `- [x]` done. Append ` — <commit sha>` when a step lands. Do not rename step titles.
 
 ### Phase 1: Nagłówek, menu i stopka
 
-- [ ] 1.1 Lista pozycji, komponenty, układ, skrypt menu i testy funkcji
-- [ ] 1.2 Testy w przeglądarce i oględziny przy 320, 360, 390 i 1440 px
+- [x] 1.1 Lista pozycji, komponenty, układ, skrypt menu i testy funkcji — 6818f16
+- [x] 1.2 Testy w przeglądarce i oględziny przy 320, 360, 390 i 1440 px — 6818f16
 
 ## Wpisy
 
 2026-12-16. Plan zadania. Specyfikacji nie piszemy, tak jak przy #7 i #12: `AGENTS.md` wymaga jej przy zmianie kilku obszarów, bazy albo integracji.
+
+2026-12-16. Pozycje są w `app/View/Navigation.php`: link pojawia się, gdy istnieje trasa o podanej nazwie. Nowa strona musi użyć nazwy z tej listy; zasada jest dopisana do standardów (§ 5).
+Przycisk menu na telefonie widać także przy jednej pozycji (propozycja ze zgłoszenia). „Wyposażenie” w stopce czeka na sekcję `/cennik#dodatki`, a kolumna „Kontakt” na ustawienia firmy. Znak logo jest tymczasowy, jeden plik dla nagłówka i stopki.
+Testy „bez sezonów” i „ma jeden link” patrzą teraz tylko na treść strony, bo „Cennik” jest zawsze w menu. Zostaje przegląd kodu i odbiór wyglądu przez właściciela.
