@@ -21,4 +21,15 @@ enum BodyType: string implements HasLabel
             self::Alcove => 'alkowa',
         };
     }
+
+    /**
+     * Wartość w adresie listy kamperów: /kampery?typ=polintegra.
+     */
+    public function urlKey(): string
+    {
+        return match ($this) {
+            self::SemiIntegrated => 'polintegra',
+            self::Alcove => 'alkowa',
+        };
+    }
 }

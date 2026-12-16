@@ -4,13 +4,12 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\Route;
 
-dataset('strony', ['/', '/cennik', '/strona-ktorej-nie-ma']);
+dataset('strony', ['/', '/kampery', '/cennik', '/strona-ktorej-nie-ma']);
 
 /** Trasy stron, które dopiero powstaną. Nazwy muszą zgadzać się z App\View\Navigation. */
 function addFuturePages(): void
 {
     foreach ([
-        'campers.index' => '/kampery',
         'how-it-works' => '/jak-to-dziala',
         'faq' => '/faq',
         'about' => '/o-nas',
@@ -29,9 +28,12 @@ it('s17-1, s17-2, s17-4: każda strona ma tylko pozycje, które dokądś prowadz
 
     expect(linksIn($html, 'header'))->toBe([
         ['Era Campera', route('home')],
+        ['Kampery', route('campers.index')],
         ['Cennik', route('pricing')],
+        ['Kampery', route('campers.index')],
         ['Cennik', route('pricing')],
     ])->and(linksIn($html, 'footer'))->toBe([
+        ['Nasza flota', route('campers.index')],
         ['Cennik', route('pricing')],
     ]);
 })->with('strony');

@@ -2,6 +2,9 @@
 
 Jedna linia na wniosek, najnowsze na górze: data, co się stało, jak tego uniknąć. Szczegóły w `.ai/lessons/`.
 
+- 2026-12-16: test strony ze zdjęciami przechodził lokalnie, a padał w CI, bo nie było tam `public/storage`. Nowy krok w `composer setup` dopisz też do `.github/actions/setup/action.yml`.
+- 2026-12-16: `scrollbar-gutter: stable` przy otwartym `<dialog>` zostawia z prawej jasny pasek, którego tło podglądu nie zakrywa. Do zatrzymania strony wystarcza `overflow: hidden`.
+- 2026-12-16: przycisk wyłączony w chwili, gdy ma fokus, traci go i klawisze przestają działać. Przed `disabled` przenieś fokus, jak w `carousel.js` i `floor-plan.js`.
 - 2026-12-16: dysk z `throw => false` nie zgłasza nieudanego zapisu, więc podmiana skasowałaby stare zdjęcie bez nowego. Zawsze sprawdzaj wynik `Storage::put()`.
 - 2026-12-16: pliki sprawdzaj w regule walidacji, a nie w trakcie zapisu. Błąd drugiego pliku zostawiał w formularzu ścieżkę pierwszego i kolejny zapis już nie przechodził.
 - 2026-12-16: `required()` zależne od pola pliku zostaje w przeglądarce po usunięciu pliku i blokuje zapis. Użyj `requiredWith()` z `markAsRequired()`.

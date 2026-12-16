@@ -18,6 +18,9 @@ runs:
       shell: bash
     - run: cp .env.example .env && php artisan key:generate
       shell: bash
+    # Bez linku przeglądarka nie wczyta zdjęć kamperów.
+    - run: php artisan storage:link
+      shell: bash
     - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
       if: inputs.node == 'true'
       with:
