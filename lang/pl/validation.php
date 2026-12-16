@@ -7,8 +7,10 @@ return [
     'decimal' => 'Pole :attribute może mieć najwyżej :decimal miejsc po przecinku.',
     'distinct' => 'Wartość pola :attribute się powtarza.',
     'email' => 'Wpisz poprawny adres e-mail.',
+    'in' => 'Wybierz pole :attribute z listy.',
     'integer' => 'Pole :attribute musi być liczbą całkowitą.',
     'max' => [
+        'array' => 'Pole :attribute może mieć najwyżej :max pozycji.',
         'numeric' => 'Pole :attribute nie może być większe niż :max.',
         'string' => 'Pole :attribute może mieć najwyżej :max znaków.',
     ],
@@ -18,6 +20,7 @@ return [
     ],
     'numeric' => 'Pole :attribute musi być liczbą.',
     'required' => 'Uzupełnij pole :attribute.',
+    'required_with' => 'Uzupełnij pole :attribute.',
     'string' => 'Pole :attribute musi być tekstem.',
     'unique' => 'Taka wartość pola :attribute już istnieje.',
     'url' => 'Wpisz pełny adres, zaczynający się od https://.',

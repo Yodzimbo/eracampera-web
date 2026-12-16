@@ -12,7 +12,7 @@ runs:
     - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
       with:
         php-version: '8.5'
-        extensions: mbstring, xml, curl, intl, zip, gd, pdo_pgsql, sockets
+        extensions: mbstring, xml, curl, intl, zip, gd, exif, pdo_pgsql, sockets
         coverage: pcov
     - run: composer install --no-interaction --no-progress --prefer-dist
       shell: bash

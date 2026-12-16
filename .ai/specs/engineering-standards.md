@@ -76,6 +76,7 @@ Komponenty Livewire zapisujemy jako klasy, nie w jednym pliku z widokiem: Larast
 - Kwoty trzymamy w groszach jako liczby całkowite (`price_per_day_grosze`). Formatuje je jeden wspólny komponent (`<x-price>`), a w panelu wpisuje jedno pole (`MoneyInput`).
 - Dane firmy i warunki najmu czytamy przez `CompanySettings::current()` i `RentalTerms::current()`. Pole może być puste (`null`): strona nie pokazuje wtedy ani wartości, ani etykiety.
 - Numer telefonu pokazuje tylko `<x-phone-link>`.
+- Treść ze statusem (`PublicationStatus`) strona czyta zawsze przez zakres `published()`. Szkicu nie widzi nikt poza panelem.
 - Daty najmu to same daty, bez godzin. „Dziś” liczymy w strefie `Europe/Warsaw`, a czas zdarzeń zapisujemy w UTC.
 
 ### Formularz i walidacja
@@ -106,7 +107,7 @@ Komponenty Livewire zapisujemy jako klasy, nie w jednym pliku z widokiem: Larast
 - **Formularz:** limit wysyłek z jednego adresu i ochrona przed spamem; sposób wybierzemy w specyfikacji formularza.
 - **Dane klientów:** nie trafiają do logów ani komunikatów błędów. Po 90 dniach zadanie w harmonogramie je anonimizuje.
 - **Treść z panelu:** HTML z edytora zawsze przechodzi przez oczyszczanie. `{!! !!}` tylko w jednym komponencie, który to robi.
-- **Pliki:** tylko obrazy dozwolonych typów, z limitem rozmiaru i wymaganym tekstem alternatywnym.
+- **Pliki:** tylko obrazy dozwolonych typów, z limitem rozmiaru i wymaganym tekstem alternatywnym. Zdjęcia z panelu zapisuje akcja `StorePhoto` (WebP, do 2000 px, bez danych z aparatu). Pole pliku przyjmuje tylko nowe pliki i te, które już należą do rekordu. Wzór: `CamperForm`.
 - **Sekrety:** tylko w `.env` i na serwerze. W `.env.example` są nazwy bez wartości.
 
 ## 3. Jakość
