@@ -1,4 +1,5 @@
 <x-layout :title="__('errors.not_found.title')">
+    {{-- min-h-svh trzyma rysunek na dole okna. Gdy dojdą nagłówek i stopka, odejmij ich wysokość (#7). --}}
     <section class="flex min-h-svh flex-col pt-(--space-section)" aria-labelledby="nie-ma-h1">
         <div class="wrap pb-(--space-content)">
             <div class="mx-auto max-w-3xl text-center">

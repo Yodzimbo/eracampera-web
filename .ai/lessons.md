@@ -2,6 +2,7 @@
 
 Jedna linia na wniosek, najnowsze na górze: data, co się stało, jak tego uniknąć. Szczegóły w `.ai/lessons/`.
 
+- 2026-12-16: wyjątek od zasad wyglądu zatwierdzony przez właściciela był tylko w PR i dzienniku (strona 404). Dopisz go w tym samym PR do `docs/design/`, inaczej następna osoba uzna go za błąd.
 - 2026-12-16: w testach przeglądarki `keys('body', …)` i `keys('a', …)` czeka do limitu czasu, bo samą nazwę znacznika Pest traktuje jak tekst. Podaj selektor z `#`, `.` albo `[`, np. `#tresc`.
 - 2026-12-16: Composer zamienia `@php` na ścieżkę do PHP tylko na początku wiersza skryptu. Po `||` pisz zwykłe `php`, inaczej polecenie się nie uruchomi.
 - 2026-12-16: po instalacji skilli CSS strony urósł o 3 kB, bo Tailwind czytał `.agents/` i `.claude/`. Oba katalogi i pliki `*.md` z głównego katalogu są wykluczone. Porównując rozmiar CSS, najpierw uruchom `php artisan view:clear`, bo widoki z pamięci podręcznej też się liczą.
