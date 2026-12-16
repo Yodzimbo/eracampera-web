@@ -2,6 +2,9 @@
 
 Jedna linia na wniosek, najnowsze na górze: data, co się stało, jak tego uniknąć. Szczegóły w `.ai/lessons/`.
 
+- 2026-12-16: lista z panelu zamieniona na tablicę po nazwie gubiła pozycje o tej samej nazwie (dwie stawki za spóźnienie). Nazwa wpisana przez obsługę nie jest kluczem, jeśli panel nie pilnuje powtórzeń.
+- 2026-12-16: link „Wyposażenie” dodany do stopki zepsuł test, który sprawdzał, że tego słowa nie ma na stronie. Brak sekcji sprawdzaj po jej `id`, nie po słowie.
+- 2026-12-16: błędu z okienka w panelu (`ManageRecords`) `assertSee()` nie widzi, bo okienko renderuje się osobno. Treść błędu bierz z `errors()`.
 - 2026-12-16: `toolbarButtons()` ogranicza tylko pasek edytora, a wklejone nagłówki i linki i tak trafiają do bazy (drugi H1 na karcie). O dozwolonych znacznikach decyduje `<x-rich-text>`.
 - 2026-12-16: adres wklejony w panelu rozpychał kartę w bok przy 320 px. Blok z treścią z panelu ma mieć `wrap-anywhere`, a test przewijania także długie słowo, nie tylko dane z seedera.
 - 2026-12-16: test strony ze zdjęciami przechodził lokalnie, a padał w CI, bo nie było tam `public/storage`. Nowy krok w `composer setup` dopisz też do `.github/actions/setup/action.yml`.

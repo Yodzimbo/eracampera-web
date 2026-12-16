@@ -8,6 +8,7 @@ use App\Enums\BodyType;
 use App\Enums\Gearbox;
 use App\Enums\LicenceCategory;
 use App\Enums\PublicationStatus;
+use App\Models\Concerns\HasPosition;
 use Database\Factories\CamperFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -81,7 +82,7 @@ use Illuminate\Support\Facades\Storage;
 class Camper extends Model
 {
     /** @use HasFactory<CamperFactory> */
-    use HasFactory;
+    use HasFactory, HasPosition;
 
     public const string PHOTO_DISK = 'public';
 
@@ -122,11 +123,6 @@ class Camper extends Model
 
     protected static function booted(): void
     {
-        // Nowy kamper trafia na koniec listy.
-        static::creating(function (Camper $camper): void {
-            $camper->position ??= (int) self::query()->max('position') + 1;
-        });
-
         // Formularz oddaje pusty opis i rozmiar także wtedy, gdy zdjęcia nie ma.
         static::saving(function (Camper $camper): void {
             foreach (['main_photo', 'floor_plan'] as $photo) {
@@ -183,16 +179,6 @@ class Camper extends Model
     public function scopePublished(Builder $query): void
     {
         $query->where('status', PublicationStatus::Published);
-    }
-
-    /**
-     * Kolejność ustawiona w panelu.
-     *
-     * @param  Builder<Camper>  $query
-     */
-    public function scopeOrdered(Builder $query): void
-    {
-        $query->orderBy('position')->orderBy('id');
     }
 
     /**

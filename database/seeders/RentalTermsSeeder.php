@@ -9,7 +9,7 @@ use Illuminate\Database\Seeder;
 
 /**
  * Wartości z prototypu, do potwierdzenia przez właściciela i prawnika. Pola bez decyzji zostają puste:
- * termin dopłaty, opłata serwisowa, limit kilometrów, forma kaucji i zwierzęta.
+ * termin dopłaty, opłata serwisowa, próg wyceny indywidualnej, limit kilometrów, forma kaucji i zwierzęta.
  */
 class RentalTermsSeeder extends Seeder
 {
@@ -41,6 +41,8 @@ class RentalTermsSeeder extends Seeder
                 ['name' => 'Spóźnienie', 'amount_grosze' => 150_00, 'unit' => 'za rozpoczętą godzinę'],
                 ['name' => 'Nieopróżniona kaseta WC', 'amount_grosze' => 500_00, 'unit' => null],
                 ['name' => 'Niezrzucona woda szara', 'amount_grosze' => 150_00, 'unit' => null],
+                ['name' => 'Tankowanie za klienta', 'amount_grosze' => 150_00, 'unit' => 'oprócz kosztu paliwa'],
+                ['name' => 'Palenie w kamperze', 'amount_grosze' => 1500_00, 'unit' => null],
             ],
         ]);
     }

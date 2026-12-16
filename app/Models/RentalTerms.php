@@ -24,6 +24,7 @@ use Illuminate\Support\Carbon;
  * @property ?int $advance_due_days
  * @property ?int $balance_due_days dni przed odbiorem
  * @property ?int $service_fee_grosze 0 znaczy „bez opłaty”
+ * @property ?int $custom_quote_after_days najem dłuższy niż tyle dni wyceniamy indywidualnie
  * @property ?string $mileage_limit
  * @property ?PetPolicy $pet_policy
  * @property ?int $pet_fee_grosze
@@ -35,7 +36,7 @@ use Illuminate\Support\Carbon;
 #[Fillable([
     'min_driver_age', 'min_license_years',
     'deposit_grosze', 'deposit_method', 'deposit_return_days', 'deposit_settlement_days', 'damage_excess_grosze',
-    'advance_percent', 'advance_due_days', 'balance_due_days', 'service_fee_grosze',
+    'advance_percent', 'advance_due_days', 'balance_due_days', 'service_fee_grosze', 'custom_quote_after_days',
     'mileage_limit', 'pet_policy', 'pet_fee_grosze', 'excluded_countries',
     'cancellation_tiers', 'extra_charges',
 ])]

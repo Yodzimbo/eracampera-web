@@ -3,7 +3,7 @@
 - **Cele:** strona `/kampery/{slug}` według `docs/design/standard-karty-kampera.md`, jeden układ dla każdego modelu (zgłoszenie #18; kryteria s02-1, s02-3, s02-4, s02-6, s02-8, s07-1).
 - **Specyfikacja:** osobnej nie ma, zakres opisują kryteria i prototyp.
 
-Status: in-progress
+Status: done
 
 ## Wpisy
 
@@ -15,3 +15,5 @@ Zostaje przegląd kodu i odbiór przez właściciela.
 
 2026-12-16. Po przeglądzie PR #37: długi adres z panelu łamie się zamiast rozpychać stronę, z edytora zostają tylko pogrubienia, akapity i listy, staż 0 lat i spacja w polach wyszukiwarki liczą się jak puste. Test zdjęć sprawdza też galerię.
 Zostaje odbiór przez właściciela.
+
+2026-12-16. Odebrane przez właściciela i scalone (PR #37).

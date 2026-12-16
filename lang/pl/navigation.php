@@ -13,6 +13,7 @@ return [
         'campers' => 'Kampery',
         'fleet' => 'Nasza flota',
         'pricing' => 'Cennik',
+        'equipment' => 'Wyposażenie',
         'how_it_works' => 'Jak to działa',
         'faq' => 'FAQ',
         'about' => 'O nas',

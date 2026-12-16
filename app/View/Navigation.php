@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\View;
 
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Str;
 
 /**
  * Jedyna lista pozycji nagłówka, menu na telefonie i stopki (docs/design/mapa-witryny.md § 2).
@@ -27,11 +28,11 @@ class Navigation
         'handbook' => 'handbook.index',
     ];
 
-    /** „Wyposażenie” (/cennik#dodatki) dojdzie między cennikiem a zapytaniem razem z tą sekcją. */
     private const array FOOTER = [
         'campers' => [
             'fleet' => 'campers.index',
             'pricing' => 'pricing',
+            'equipment' => 'pricing#dodatki',
             'inquiry' => 'inquiries.create',
         ],
         'before_trip' => [
@@ -71,15 +72,19 @@ class Navigation
     }
 
     /**
-     * @param  array<string, string>  $routes
+     * @param  array<string, string>  $routes  klucz etykiety => nazwa trasy, z sekcją strony po „#”
      * @return array<string, string>
      */
     private function links(array $routes): array
     {
         $links = [];
 
-        foreach (array_filter($routes, Route::has(...)) as $key => $route) {
-            $links[(string) __("navigation.links.{$key}")] = route($route);
+        foreach ($routes as $key => $target) {
+            $route = Str::before($target, '#');
+
+            if (Route::has($route)) {
+                $links[(string) __("navigation.links.{$key}")] = route($route).Str::after($target, $route);
+            }
         }
 
         return $links;

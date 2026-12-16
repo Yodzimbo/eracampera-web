@@ -5,6 +5,8 @@ declare(strict_types=1);
 use App\Enums\BodyType;
 use App\Enums\Gearbox;
 use App\Enums\LicenceCategory;
+use App\Enums\PublicationStatus;
+use App\Models\Addon;
 use App\Models\Camper;
 use App\Models\RentalTerms;
 use App\Models\Season;
@@ -56,13 +58,15 @@ function setRentalTerms(array $attributes): void
 
 it('s02-1, s02-8: pokazuje sekcje w kolejności standardu karty, z danymi z panelu', function () {
     fullCamper();
-    Season::factory()->create(['name' => 'Sezon wysoki', 'dates_label' => 'lipiec–sierpień', 'price_per_day_grosze' => 695_00, 'min_days' => 7, 'position' => 2]);
-    Season::factory()->create(['name' => 'Sezon niski', 'dates_label' => 'listopad–marzec', 'price_per_day_grosze' => 400_00, 'min_days' => 3, 'position' => 1]);
+    Season::factory()->create(['name' => 'Sezon wysoki', 'periods' => [['from' => '07-01', 'to' => '08-31']], 'price_per_day_grosze' => 695_00, 'min_days' => 7, 'position' => 2]);
+    Season::factory()->create(['name' => 'Sezon niski', 'periods' => [['from' => '11-01', 'to' => '03-31']], 'price_per_day_grosze' => 400_00, 'min_days' => 3, 'position' => 1]);
     setRentalTerms(['min_driver_age' => 25, 'min_license_years' => 3, 'deposit_grosze' => 5000_00, 'cancellation_tiers' => [
         ['days_before' => 45, 'refund_percent' => 100],
         ['days_before' => 30, 'refund_percent' => 100],
         ['days_before' => 0, 'refund_percent' => 0],
     ]]);
+
+    Addon::factory()->count(2)->sequence(['name' => 'Pościel'], ['name' => 'Rowery'])->create();
 
     $this->get('/kampery/baron-573')->assertOk()->assertSeeTextInOrder([
         'Strona główna', 'Kampery', 'Elnagh Baron 573',
@@ -74,11 +78,12 @@ it('s02-1, s02-8: pokazuje sekcje w kolejności standardu karty, z danymi z pane
         'Dla kogo:', 'rodzina z dziećmi · dwie pary',
         'Cena i termin',
         'Sezon niski', 'listopad–marzec', "400\u{00A0}zł", 'Sezon wysoki', 'lipiec–sierpień', "695\u{00A0}zł",
-        'Kaucja zwrotna', "5000\u{00A0}zł", 'Ceny są takie same dla wszystkich kamperów.', 'Zobacz cennik',
+        'Kaucja zwrotna', "5000\u{00A0}zł", 'Ceny są takie same dla wszystkich kamperów.', 'Zobacz cennik i warunki',
         'Wnętrze',
         'Część dzienna', 'fotele obracane', 'Nad częścią dzienną', 'łóżko opuszczane', 'Nad kabiną', 'schowek',
         'Kuchnia', 'lodówka 137 l', 'Łazienka', 'osobny prysznic', 'Z tyłu', 'dwa łóżka',
         'Wyposażenie', 'W cenie, bez dopłat', 'W środku', 'ogrzewanie', 'garnki', 'Na zewnątrz', 'markiza', 'Ubezpieczenie jest w cenie najmu.',
+        'Na życzenie, za dopłatą', 'Pościel', 'Rowery',
         'Parametry techniczne',
         'Marka / model', 'Elnagh Baron 573', 'Typ zabudowy', 'półintegra', 'Silnik', 'Fiat Ducato, 140 KM', 'DMC', "3500\u{00A0}kg (kat. B)",
         'Ogrzewanie', 'Truma Combi', 'Zbiornik wody', "100\u{00A0}l", 'Okna', 'boczne i dachowe', 'Prąd', 'gniazdka 230 V', 'Schowki', 'garaż 115 × 95 cm',
@@ -94,10 +99,21 @@ it('s07-1: puste pola i sekcje nie zostawiają śladu', function () {
 
     $response = $this->get('/kampery/baron-65')->assertOk()->assertSeeText('Parametry techniczne');
 
-    foreach (['Skrzynia biegów', 'Prawo jazdy', 'Rok produkcji', 'za dobę', 'Cena i termin', 'Kaucja', 'Wnętrze', 'Wyposażenie', 'W środku', 'Silnik', 'DMC', 'Zbiornik wody', 'Warunki najmu w skrócie', 'Zapytaj o ten kamper', 'poglądowe'] as $text) {
+    foreach (['Skrzynia biegów', 'Prawo jazdy', 'Rok produkcji', 'za dobę', 'Cena i termin', 'Kaucja', 'Wnętrze', 'W środku', 'Silnik', 'DMC', 'Zbiornik wody', 'Warunki najmu w skrócie', 'Zapytaj o ten kamper', 'poglądowe'] as $text) {
         $response->assertDontSeeText($text);
     }
-    $response->assertDontSee('id="galeria"', escape: false)->assertDontSee('data-floor-plan', escape: false);
+    $response->assertDontSee('id="galeria"', escape: false)->assertDontSee('id="wyposazenie-h2"', escape: false)->assertDontSee('data-floor-plan', escape: false);
+});
+
+it('pokazuje dodatki także wtedy, gdy kamper nie ma wpisanego wyposażenia, a szkic dodatku pomija', function () {
+    publishedCamper(['slug' => 'baron-65']);
+    Addon::factory()->create(['name' => 'Rowery']);
+    Addon::factory()->create(['name' => 'Ekspres do kawy', 'status' => PublicationStatus::Draft]);
+
+    $this->get('/kampery/baron-65')
+        ->assertSeeTextInOrder(['Wyposażenie', 'Na życzenie, za dopłatą', 'Rowery'])
+        ->assertDontSeeText('W cenie, bez dopłat')
+        ->assertDontSeeText('Ekspres do kawy');
 });
 
 it('brak samej kategorii prawa jazdy, kaucji albo jednej grupy wyposażenia nie psuje reszty sekcji', function () {

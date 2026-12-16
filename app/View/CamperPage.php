@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\View;
 
+use App\Models\Addon;
 use App\Models\Camper;
 use App\Models\RentalTerms;
 use App\Models\Season;
@@ -20,11 +21,13 @@ readonly class CamperPage
 
     /**
      * @param  Collection<int, Season>  $seasons
+     * @param  Collection<int, Addon>  $addons
      */
     public function __construct(
         public Camper $camper,
         public Collection $seasons,
         public RentalTerms $terms,
+        public Collection $addons,
     ) {}
 
     public function title(): string
