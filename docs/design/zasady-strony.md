@@ -43,7 +43,7 @@ Zebrane z przeglądu strony głównej i karty kampera z właścicielami, 13.12.2
 
 - **Tytuły nie leżą na zdjęciach,** z wyjątkiem hero strony głównej (tytuł na niebie, kontrast zmierzony). Tekst stoi pod zdjęciem albo obok niego.
 - **Opis pod tytułem sekcji idzie na pełną szerokość treści** (bez wąskiej kolumny).
-- **Wyrównanie:** do lewej. Wyśrodkowane są tylko wstęp pod hero i tytuł finału (na środku pola obok karty zapytania). Wyjątek: strona 404 (s15) ma wyśrodkowany tekst i link, a pod nimi rysunek kampera na dole okna (decyzja właściciela, 2026-12-16, #7).
+- **Wyrównanie:** do lewej. Wyśrodkowane są tylko wstęp pod hero i tytuł finału (na środku pola obok karty zapytania). Wyjątek: strona 404 (s15) ma wyśrodkowany tekst i link, a pod nimi rysunek kampera na dole okna (decyzja właściciela, 2026-12-16, #7). Drugi wyjątek: dopóki strona główna nie ma zdjęcia (do #11), wstęp jest do lewej, pod tytułem (decyzja właściciela, 2026-12-16, #12).
 - **Hero na telefonie** (D73): wysoki kadr (ok. 3/4 ekranu) z tytułem na niebie, jak w K2.
 - **Nagłówek poniżej 360 px** (D73): napis „Era Campera” ukryty wizualnie, zostaje znak logo, przycisk zapytania i menu.
 - **Zdjęcia:** na całą szerokość okna albo pół na pół z tekstem (szachownica). Kadr ma pokazywać całą scenę: bez obciętych nóg i dachów. Na telefonie zdjęcie nad tekstem.
@@ -78,7 +78,7 @@ Zebrane z przeglądu strony głównej i karty kampera z właścicielami, 13.12.2
 
 - **Ceny zawsze z kontekstem** (D45): przy sezonie podajemy miesiące; gdy klient poda daty, pokazujemy, który sezon go dotyczy. Klient nie powinien sam zgadywać, ile zapłaci.
 
-- **Nazwy linków mówią, dokąd prowadzą** (D46): do podstrony cennika zawsze „Zobacz cennik i warunki”, nie „Cały cennik”.
+- **Nazwy linków mówią, dokąd prowadzą** (D46): do podstrony cennika zawsze „Zobacz cennik i warunki”, nie „Cały cennik”. Wyjątek: „Zobacz cennik”, dopóki na `/cennik` nie ma warunków najmu (decyzja właściciela, 2026-12-16, #12).
 
 ## 7. Zapytanie (formularz)
 

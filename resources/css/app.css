@@ -31,4 +31,16 @@
   .tlink:hover { text-decoration-color: var(--color-ink); }
   .tlink svg { flex-shrink: 0; transition: transform var(--duration-hover); }
   .tlink:hover svg { transform: translateX(3px); }
+
+  /* Przyciski (§ 6): rdzawy tylko do zapytania, ciemny prowadzi do szczegółów */
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: var(--btn-min-h); padding: .75rem 1.5rem; border-radius: var(--radius-sm); background: var(--color-action); color: var(--color-on-action); font-family: var(--font-display); font-weight: 600; font-size: var(--text-body); line-height: 1.2; white-space: nowrap; transition: background-color var(--duration-hover); }
+  .btn:hover { background: var(--color-action-hover); }
+  .btn-dark { background: var(--color-action-secondary); color: var(--color-on-action-secondary); gap: .625rem; }
+  .btn-dark:hover { background: var(--color-action-secondary-hover); }
+  .btn-dark svg { transition: transform var(--duration-hover); }
+  .btn-dark:hover svg { transform: translateX(3px); }
+  .btn-lg { min-height: var(--btn-lg-min-h); padding: 1rem 2rem; }
+
+  /* Nadtytuł, który niesie treść (§ 2) */
+  .kicker { font-size: var(--text-small); line-height: var(--text-small--line-height); font-weight: 500; color: var(--color-ink-muted); }
 }
