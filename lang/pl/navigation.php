@@ -6,6 +6,8 @@ return [
     'brand' => 'Era Campera',
     'skip' => 'Przejdź do treści',
     'main' => 'Główne',
+    'breadcrumbs' => 'Okruszki',
+    'home' => 'Strona główna',
     'menu' => 'Menu',
     'links' => [
         'campers' => 'Kampery',

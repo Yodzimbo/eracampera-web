@@ -11,5 +11,7 @@ return [
     'dates' => 'Terminy',
     'minimum' => 'Minimum',
     'same_price' => 'Ceny są takie same dla wszystkich kamperów.',
+    // Z warunkami najmu (#19) link nazywa się „Zobacz cennik i warunki” (D46).
+    'link' => 'Zobacz cennik',
     'empty' => 'Cennik właśnie aktualizujemy. Wkrótce pojawią się tu ceny.',
 ];

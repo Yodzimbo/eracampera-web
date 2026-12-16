@@ -3,7 +3,7 @@
 - **Cele:** strona `/kampery` według ekranu s06 bez porównania: „Dopasuj kampera”, kafle modeli, powiększanie rzutu, `?typ=`, pozycje w menu i stopce (zgłoszenie #17; kryteria s06-1, s06-2, s06-3, s06-5).
 - **Specyfikacja:** osobnej nie ma, zakres opisują kryteria i prototyp.
 
-Status: in-progress
+Status: done
 
 ## Wpisy
 

@@ -2,6 +2,8 @@
 
 Jedna linia na wniosek, najnowsze na górze: data, co się stało, jak tego uniknąć. Szczegóły w `.ai/lessons/`.
 
+- 2026-12-16: `toolbarButtons()` ogranicza tylko pasek edytora, a wklejone nagłówki i linki i tak trafiają do bazy (drugi H1 na karcie). O dozwolonych znacznikach decyduje `<x-rich-text>`.
+- 2026-12-16: adres wklejony w panelu rozpychał kartę w bok przy 320 px. Blok z treścią z panelu ma mieć `wrap-anywhere`, a test przewijania także długie słowo, nie tylko dane z seedera.
 - 2026-12-16: test strony ze zdjęciami przechodził lokalnie, a padał w CI, bo nie było tam `public/storage`. Nowy krok w `composer setup` dopisz też do `.github/actions/setup/action.yml`.
 - 2026-12-16: `scrollbar-gutter: stable` przy otwartym `<dialog>` zostawia z prawej jasny pasek, którego tło podglądu nie zakrywa. Do zatrzymania strony wystarcza `overflow: hidden`.
 - 2026-12-16: przycisk wyłączony w chwili, gdy ma fokus, traci go i klawisze przestają działać. Przed `disabled` przenieś fokus, jak w `carousel.js` i `floor-plan.js`.

@@ -47,6 +47,14 @@ class RentalTerms extends Model
     }
 
     /**
+     * Do ilu dni przed wyjazdem rezygnacja nic nie kosztuje. Null, gdy żaden próg nie zwraca całości.
+     */
+    public function freeCancellationDays(): ?int
+    {
+        return collect($this->cancellation_tiers)->where('refund_percent', 100)->min('days_before');
+    }
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array

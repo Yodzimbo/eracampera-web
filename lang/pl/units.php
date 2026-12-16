@@ -9,4 +9,5 @@ return [
     'people' => ':count osoba|:count osoby|:count osób',
     'up_to_people' => 'do :count osoby|do :count osób|do :count osób',
     'sleeps' => ':count miejsce do spania|:count miejsca do spania|:count miejsc do spania',
+    'from_years' => 'od :count roku|od :count lat|od :count lat',
 ];
