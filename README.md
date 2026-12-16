@@ -4,7 +4,11 @@ Strona wypożyczalni kamperów EraCampera z Kamieńca Wrocławskiego: kampery, c
 
 ## Stan
 
-Początek prac. Repozytorium zawiera czysty szkielet Laravela. Makiety i kryteria ekranów są zatwierdzone (16.12.2026) i trafią tu w następnym kroku.
+Początek prac: szkielet Laravela oraz zatwierdzone (16.12.2026) makiety i kryteria ekranów.
+
+- Brief: [`.ai/specs/product-brief.md`](.ai/specs/product-brief.md)
+- Wygląd, mapy i kryteria: [`docs/design/`](docs/design/README.md)
+- Klikalny prototyp: [`prototypes/makiety/`](prototypes/makiety/README.md)
 
 ## Zakres
 

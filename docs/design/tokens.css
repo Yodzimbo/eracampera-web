@@ -1,0 +1,121 @@
+/* EraCampera: tokeny design systemu (S2.4, 14.12.2026, D67–D73).
+   Źródło prawdy: docs/design/tokeny.md (pochodzenie, gdzie używać, kontrast).
+   Tailwind v4: wklejamy w blok stylu Tailwinda albo dołączamy za importem Tailwinda.
+   Warstwa 1 (surowa) jest w :root i nie tworzy klas; w kodzie używamy tylko warstwy 2 i 3.
+   Jeden motyw (jasny, color-scheme: light). */
+
+/* ---------- Warstwa 1: surowe wartości (tylko w tym pliku) ---------- */
+:root {
+  --krem-50:  #FBF8F4;
+  --krem-100: #F6F1EA;
+  --krem-200: #EFE7DD; /* krem z logo */
+  --krem-300: #DDD0BF;
+  --orzech-400: #8E7766;
+  --orzech-600: #6A5444;
+  --orzech-900: #2B1F17;
+  --rdza-600: #A85712; /* rdza z logo */
+  --rdza-700: #8F470E;
+  --czerwien-700: #A2321F;
+  --zielen-700: #2F6B3A;
+  --ochra-700: #7A4E00;
+  --bialy: #FFFFFF;
+
+  --ease-miekki: cubic-bezier(.2, .7, .2, 1);
+}
+
+/* ---------- Warstwa 2: znaczenia (tworzą klasy Tailwinda) ---------- */
+@theme {
+  /* Tła */
+  --color-surface: var(--krem-100);        /* tło całej treści i nagłówka */
+  --color-surface-alt: var(--krem-200);    /* tylko stopka i pole informacji */
+  --color-surface-raised: var(--krem-50);  /* karty do działania, pola formularza */
+
+  /* Tekst */
+  --color-ink: var(--orzech-900);
+  --color-ink-muted: var(--orzech-600);
+  --color-ink-brand: var(--rdza-700);      /* nazwa marki, tekst w rdzy */
+
+  /* Akcje */
+  --color-action: var(--rdza-600);         /* tylko wysłanie zapytania (D35) */
+  --color-action-hover: var(--rdza-700);
+  --color-on-action: var(--bialy);
+  --color-action-secondary: var(--orzech-900); /* „Zobacz …” (ciemny przycisk) */
+  --color-action-secondary-hover: color-mix(in srgb, var(--orzech-900) 84%, white);
+  --color-on-action-secondary: var(--krem-100);
+
+  /* Linie i fokus */
+  --color-line: var(--krem-300);           /* tylko ozdobne podziały i obrys kart */
+  --color-line-strong: var(--orzech-400);  /* obrys pól, przycisku menu */
+  --color-focus: var(--orzech-900);
+
+  /* Stany (zawsze z ikoną i tekstem, nie samym kolorem) */
+  --color-danger: var(--czerwien-700);
+  --color-success: var(--zielen-700);
+  --color-warning: var(--ochra-700);
+
+  /* Kroje */
+  --font-display: "Albert Sans", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Albert Sans", "Helvetica Neue", Arial, sans-serif;
+  --tracking-display: -0.03em;
+
+  /* Typografia: 3 rozmiary w treści (D32–D34) */
+  --text-h2: clamp(2rem, 1.4rem + 1.6vw, 2.625rem);              /* 32 → 42 px */
+  --text-h2--line-height: 1.12;
+  --text-body: clamp(1.125rem, 1.07rem + 0.2vw, 1.25rem);        /* 18 → 20 px */
+  --text-body--line-height: 1.6;
+  --text-small: clamp(0.9375rem, 0.9rem + 0.12vw, 1rem);         /* 15 → 16 px */
+  --text-small--line-height: 1.5;
+
+  /* Typografia poza skalą: tylko hero, H1 karty kampera, logo */
+  --text-display: clamp(2.5rem, min(1.25rem + 5.6vw, 9.6vw - 2.5rem, 11svh), 7rem);
+  --text-display--line-height: 0.98;
+  --text-tagline: clamp(1.75rem, 0.5rem + 3.9vw, 3.5rem);        /* 28 → 56 px, hasło hero */
+  --text-tagline--line-height: 1.15;
+  --text-brand-name: clamp(0.9375rem, 0.6rem + 1.1vw, 1.375rem); /* 15 → 22 px, nazwa obok logo */
+  --text-brand-name--line-height: 1.2;
+  --text-brand-footer: 1.5rem;                                   /* 24 px, nazwa przy logo w stopce (D73) */
+  --text-brand-footer--line-height: 1.2;
+
+  /* Promienie */
+  --radius-sm: 2px;  /* przyciski, pola, znaczniki */
+  --radius-lg: 6px;  /* karty */
+
+  /* Ruch (tylko bez prefers-reduced-motion) */
+  --ease-soft: var(--ease-miekki);
+}
+
+/* ---------- Odstępy i układ (zmienne, używane w komponentach) ---------- */
+:root {
+  --space-section: 3rem;        /* 48 px: między treścią sekcji (D31, D33) */
+  --space-title: 1rem;          /* 16 px: tytuł → opis */
+  --space-content: 2.5rem;      /* 40 px: opis → treść sekcji */
+  --space-panel: 1.25rem;       /* 20 px: wnętrze karty */
+  --gutter: 1.25rem;            /* 20 px: margines strony */
+  --content-max: 1240px;
+  --header-h: 3.5rem;           /* 56 px */
+  --tap-min: 2.75rem;           /* 44 px: najmniejszy cel dotyku */
+  --duration-hover: 200ms;
+  --duration-reveal: 900ms;
+}
+@media (min-width: 40rem) {
+  :root { --space-panel: 1.75rem; }  /* 28 px */
+}
+@media (min-width: 64rem) {
+  :root {
+    --space-section: 4.5rem;    /* 72 px */
+    --space-content: 3.5rem;    /* 56 px */
+    --space-panel: 2.25rem;     /* 36 px */
+    --gutter: 3rem;             /* 48 px */
+    --header-h: 4.5rem;         /* 72 px */
+  }
+}
+
+/* ---------- Warstwa 3: tokeny komponentów ---------- */
+:root {
+  --btn-min-h: 3rem;            /* 48 px, przycisk zapytania */
+  --btn-lg-min-h: 3.5rem;       /* 56 px, ciemny „Zobacz …” */
+  --btn-sm-min-h: 2.75rem;      /* 44 px, przycisk w nagłówku */
+  --field-min-h: 2.75rem;       /* 44 px */
+  --link-underline: 2px;        /* tlink: grubość podkreślenia w kolorze action */
+  --link-underline-offset: 6px;
+}
