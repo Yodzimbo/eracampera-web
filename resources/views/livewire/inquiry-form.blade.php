@@ -6,7 +6,7 @@
     $fieldId = fn (string $field): string => 'pole-'.($field === 'contact' ? 'email' : $field);
     $today = \App\Livewire\Forms\InquiryFields::today();
 @endphp
-<form class="grid gap-4" novalidate aria-labelledby="zapytanie-h1" x-data="inquiryForm" x-on:submit.prevent="send" x-on:change="remember()" x-bind:aria-busy="sending">
+<form class="grid gap-4" novalidate aria-labelledby="zapytanie-h1" x-data="inquiryForm" x-on:submit.prevent="send" x-on:input="remember()" x-on:change="remember()" x-bind:aria-busy="sending">
     {{-- Puste miejsca na komunikaty nie dodają odstępu. --}}
     <div x-ref="summary" tabindex="-1" role="alert" @class(['-mb-4' => ! $attempted || $errors->isEmpty()])>
         @if ($attempted && $errors->any())
@@ -36,7 +36,7 @@
 
     <fieldset class="grid min-w-0 grid-cols-2 gap-3 max-[24rem]:grid-cols-1">
         <legend class="mb-2 font-semibold">{{ __('inquiry.term') }}</legend>
-        {{-- Bez wire:model: odpowiedź serwera kasowałaby datę wpisaną z klawiatury do połowy. Wartość ustawia restore(). --}}
+        {{-- Bez wire:model: odpowiedź serwera kasowałaby datę wpisaną z klawiatury do połowy. Wartość ustawia showFields(). --}}
         @foreach (['pickup_date' => $today, 'return_date' => max($today, $fields->pickup_date)] as $field => $min)
             <div class="min-w-0">
                 <label for="pole-{{ $field }}" class="{{ $label }}">{{ __("inquiry.labels.{$field}") }}</label>
@@ -150,40 +150,56 @@
             // Awarię pokazuje sam formularz, z numerem telefonu, a nie okienko Livewire.
             this.$wire.$interceptRequest(({ onError }) => onError(({ preventDefault }) => preventDefault()));
 
-            // Przeglądarka po „Wstecz” i odświeżeniu sama wpisuje dawne wartości, o których formularz nie wie.
-            // Dlatego po wczytaniu strony pola ustawiamy sami: z zapamiętanych danych albo puste (s05-6).
-            document.readyState === 'complete' ? this.restore() : window.addEventListener('pageshow', () => this.restore(), { once: true });
-            window.addEventListener('pageshow', ({ persisted }) => persisted && this.sending && location.reload());
+            this.restore();
 
+            // Przeglądarka po „Wstecz” i odświeżeniu sama wpisuje w pola dawne wartości. Obowiązuje stan formularza.
+            window.addEventListener('pageshow', ({ persisted }) => {
+                persisted && this.sending ? location.reload() : this.showFields();
+            });
+
+            document.querySelector('[data-form-fallback]')?.remove();
             this.$root.closest('[inert]')?.removeAttribute('inert');
         },
 
-        inputs() {
-            return Object.keys(this.$wire.fields).map((field) => [field, document.getElementById(`pole-${field}`)]);
+        draft(value) {
+            // Pamięć karty bywa wyłączona. Formularz działa wtedy bez przywracania danych.
+            try {
+                if (value === undefined) {
+                    return JSON.parse(sessionStorage.getItem('inquiry'));
+                }
+
+                value === null ? sessionStorage.removeItem('inquiry') : sessionStorage.setItem('inquiry', JSON.stringify(value));
+            } catch {
+                return null;
+            }
         },
 
-        // Niewysłane dane zostają przy tym wpisie historii karty, więc „Wstecz” je przywraca. Znikają po wysłaniu.
-        remember(changes = {}) {
-            const draft = Object.fromEntries(this.inputs().map(([field, input]) => [field, input.type === 'checkbox' ? input.checked : input.value]));
-            history.replaceState({ ...history.state, inquiry: draft, ...changes }, '');
+        // Listy i zgoda zmieniają wartość dopiero przy „change”, dlatego formularz słucha obu zdarzeń.
+        // Niewysłane dane i numer zgłoszenia zostają w tej karcie do wysłania (s05-6).
+        remember(expired = false) {
+            this.draft({ fields: { ...this.$wire.fields }, token: this.$wire.resumeToken, expired });
         },
 
+        // Tylko po „Wstecz” i odświeżeniu. Nowe wejście zaczyna od pustego formularza albo wartości z adresu.
         restore() {
-            const draft = history.state?.inquiry;
+            const returned = ['back_forward', 'reload'].includes(performance.getEntriesByType('navigation')[0]?.type);
+            const draft = returned ? this.draft() : null;
 
-            this.inputs().forEach(([field, input]) => {
-                const value = draft?.[field] ?? this.$wire.fields[field];
-                input[input.type === 'checkbox' ? 'checked' : 'value'] = value;
-                draft && this.$wire.$set(`fields.${field}`, value, false);
-            });
-
-            if (history.state?.inquiryExpired) {
-                this.failure = 'expired';
-                history.replaceState({ ...history.state, inquiryExpired: false }, '');
+            if (draft) {
+                Object.entries(draft.fields).forEach(([field, value]) => this.$wire.$set(`fields.${field}`, value, false));
+                this.failure = draft.expired ? 'expired' : null;
+                this.$wire.resume(draft.token).then(() => this.remember()).catch(() => {});
             }
 
-            // Podpowiedzi o terminie i miejscach liczy serwer.
-            draft && this.$wire.$refresh().catch(() => {});
+            this.showFields();
+        },
+
+        showFields() {
+            Object.entries(this.$wire.fields).forEach(([field, value]) => {
+                const input = document.getElementById(`pole-${field}`);
+                const property = input.type === 'checkbox' ? 'checked' : 'value';
+                input[property] === value || (input[property] = value);
+            });
         },
 
         startHere(field) {
@@ -236,7 +252,7 @@
             try {
                 // Po zapisaniu przycisk zostaje zablokowany aż do strony potwierdzenia.
                 if (await this.$wire.submit()) {
-                    history.replaceState({ ...history.state, inquiry: null }, '');
+                    this.draft(null);
 
                     return;
                 }
@@ -245,7 +261,7 @@
             } catch (error) {
                 // Wygasła sesja: ta sama strona już nic nie wyśle, trzeba ją wczytać od nowa.
                 if (error?.status === 419) {
-                    this.remember({ inquiryExpired: true });
+                    this.remember(true);
                     location.reload();
 
                     return;

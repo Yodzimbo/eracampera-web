@@ -128,7 +128,7 @@ it('s03-6: rozpoznaje numery telefonów', function (string $phone, bool $valid) 
 ]);
 
 it('czyści niewidoczne znaki, zanim zapisze dane', function () {
-    filledForm(['name' => "Anna\0 Przykładowa\u{00A0}", 'email' => "anna@example.com\u{00A0}", 'phone' => "600\u{00A0}100–200", 'message' => "Góry\nalbo\0 morze", 'camper' => ' baron-573 '])
+    filledForm(['name' => "Anna\0 Przykładowa\u{00A0}", 'email' => "anna@example.com\u{00A0}", 'phone' => "600\u{00A0}100–200", 'message' => "Góry\nalbo\0 morze", 'camper' => "baron-573\u{00A0}\x01"])
         ->call('submit')->assertHasNoErrors();
 
     expect(Inquiry::query()->sole())
@@ -301,6 +301,47 @@ it('nieudane próby nie zużywają limitu, a ponowienie zapisanego zapytania zaw
     $form->call('submit')->assertReturned(true);
     filledForm()->call('submit')->assertReturned(false);
     $this->assertDatabaseCount('inquiries', 5);
+});
+
+it('po odświeżeniu ten sam numer zgłoszenia daje jedno zapytanie, a obcy numer jest pomijany', function () {
+    $first = filledForm()->call('submit');
+    $refreshed = filledForm(['name' => 'Anna Nowa'])->call('resume', $first->get('resumeToken'))->assertSet('externalRef', $first->get('externalRef'));
+    $refreshed->call('submit')->assertReturned(true);
+
+    expect(Inquiry::query()->sole()->name)->toBe('Anna Nowa');
+
+    $form = livewire(InquiryForm::class);
+    $form->call('resume', 'podrobiony')->assertSet('externalRef', $form->get('externalRef'));
+    expect($form->get('externalRef'))->not->toBe($first->get('externalRef'));
+});
+
+it('po obejrzanym potwierdzeniu ten sam formularz wysyła nowe zapytanie, a nie nadpisuje starego', function () {
+    $form = filledForm()->call('submit');
+    $this->get('/zapytanie/wyslano')->assertOk()->assertSeeText('Twoje zapytanie');
+
+    $form->set('fields.name', 'Druga Osoba')->call('submit')->assertReturned(true);
+
+    expect(Inquiry::query()->orderBy('id')->pluck('name')->all())->toBe(['Anna Przykładowa', 'Druga Osoba']);
+});
+
+it('srv-6: ponowna wysyłka nie kasuje kampanii z pierwszej', function () {
+    $this->get('/?utm_source=google');
+    $form = filledForm()->call('submit');
+    session()->flush();
+
+    $form->set('fields.phone', '700800900')->call('submit');
+
+    expect(Inquiry::query()->sole())->phone->toBe('700800900')->utm->toBe(['source' => 'google'])->landing_page->toBe('/');
+});
+
+it('ponowienia jednego zapytania nie zużywają limitu innym', function () {
+    $form = filledForm();
+    foreach (range(1, 6) as $_) {
+        $form->call('submit')->assertReturned(true);
+    }
+
+    filledForm()->call('submit')->assertReturned(true);
+    $this->assertDatabaseCount('inquiries', 2);
 });
 
 it('akcja nie tworzy drugiego zapytania o tym samym numerze zgłoszenia', function () {

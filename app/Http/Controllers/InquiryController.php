@@ -31,6 +31,8 @@ class InquiryController extends Controller
             return redirect()->route('inquiries.create');
         }
 
+        session()->put(InquiryForm::CONFIRMED_REF, $inquiry?->external_ref);
+
         return response()
             ->view('pages.inquiry-sent', ['inquiry' => $inquiry, 'company' => CompanySettings::current()])
             ->header('Cache-Control', 'no-store, private');

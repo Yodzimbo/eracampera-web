@@ -74,6 +74,7 @@ return [
         'network' => ['Brak sieci.', 'Wpisane dane zostały w formularzu. Gdy wróci zasięg, wyślij zapytanie ponownie.'],
         'blocked' => ['Nie udało się wysłać zapytania.', 'Wpisane dane zostały w formularzu. Spróbuj ponownie za kilka minut.'],
         'expired' => ['Formularz był otwarty zbyt długo, więc go odświeżyliśmy.', 'Wpisane dane zostały. Sprawdź je i wyślij zapytanie jeszcze raz.'],
+        'not_loaded' => ['Formularz się nie wczytał.', 'Odśwież stronę i spróbuj jeszcze raz.'],
         'script' => ['Formularz wymaga JavaScriptu.', 'Włącz go w przeglądarce i odśwież stronę.'],
         'call' => 'Zadzwoń:',
     ],

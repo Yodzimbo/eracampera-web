@@ -16,3 +16,7 @@ Zostaje przegląd kodu i odbiór przez właściciela.
 2026-12-17. Po przeglądzie PR #39 (1 blocker, 5 major, 7 minor, wszystkie poprawione z testami): ponowna wysyłka zapisuje najnowsze dane, „wstecz” przywraca niewysłane pola, wygasła sesja i brak ciasteczek nie gubią zapytania, numery z twardą spacją przechodzą, nieudane próby nie zużywają limitu.
 Przy okazji: data wpisywana z klawiatury nie kasuje się, gdy w tym czasie odpowie serwer.
 Do ustalenia w #22: poprawka danych po tym, jak zapytanie poszło już do Vanyard.
+
+2026-12-17. Po drugim sprawdzeniu PR #39 (1 blocker, 1 major, 8 minor): dane i zaszyfrowany numer zgłoszenia są razem w `sessionStorage`, więc odświeżenie w trakcie wysyłania nie daje drugiego zapytania, a po wysłaniu nic nie wraca. Ponowienie nie kasuje kampanii i nie zużywa limitu. Gdy skrypt się nie wczyta, po 8 sekundach widać komunikat z telefonem.
+Zostaje bez zmian: dwie karty wysłane naraz pokazują podsumowanie tego samego, ostatniego zapytania (oba są zapisane, to ta sama osoba).
+Do #22 i #23: ponowienie zapisanego zapytania nie może drugi raz uruchamiać wysyłki ani maili.

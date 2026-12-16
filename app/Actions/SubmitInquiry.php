@@ -15,8 +15,7 @@ class SubmitInquiry
 {
     public function handle(InquiryData $data): Inquiry
     {
-        return Inquiry::query()->updateOrCreate(['external_ref' => $data->externalRef], [
-            'source' => $data->source,
+        $details = [
             'camper_name' => $data->camper?->name,
             'camper_class' => $data->camper?->class_key,
             'pickup_date' => $data->pickupDate,
@@ -28,8 +27,20 @@ class SubmitInquiry
             'phone' => $data->phone,
             'message' => $data->message,
             'consented_at' => now(),
+        ];
+
+        // Źródło zapytania zostaje z pierwszej wysyłki: do drugiej sesja mogła już wygasnąć.
+        $inquiry = Inquiry::query()->createOrFirst(['external_ref' => $data->externalRef], [
+            ...$details,
+            'source' => $data->source,
             'landing_page' => $data->landingPage,
             'utm' => $data->utm,
         ]);
+
+        if (! $inquiry->wasRecentlyCreated) {
+            $inquiry->update($details);
+        }
+
+        return $inquiry;
     }
 }

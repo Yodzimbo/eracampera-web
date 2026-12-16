@@ -107,6 +107,40 @@ it('s05-6: „wstecz” po wysłaniu czyści formularz także pod adresem z „#
     $page->back()->assertPathIs('/zapytanie')->wait(1)->assertValue('#pole-name', '')->assertNotChecked('#pole-consent');
 });
 
+it('s03-11: odświeżenie po utraconej odpowiedzi i ponowne wysłanie to jedno zapytanie', function () {
+    $page = fillInquiry(visit('/zapytanie'), $this->pickup, $this->return)->wait(1);
+    // Serwer zapisuje, ale odpowiedź nie dociera.
+    $page->script('const realFetch = window.fetch; window.fetch = (...request) => realFetch(...request).then(() => Promise.reject(new TypeError("Failed to fetch"))); null;');
+    $page->click('button[type=submit]')->assertSee('Brak sieci. Zadzwoń:');
+    expect(Inquiry::query()->count())->toBe(1);
+
+    $page->refresh()->assertSee('Co będzie dalej')->assertValue('#pole-name', 'Anna Przykładowa')->fill('#pole-name', 'Anna Poprawiona')
+        ->click('button[type=submit]')->assertSee('Dziękujemy, zapytanie dotarło.')->assertSee('Anna Poprawiona');
+    expect(Inquiry::query()->sole()->name)->toBe('Anna Poprawiona');
+});
+
+it('po wysłaniu dane nie wracają także w starszych wpisach historii', function () {
+    $page = fillInquiry(visit('/zapytanie?kamper=baron-573'), $this->pickup, $this->return)->click('footer a:text("Nasza flota")')->assertPathIs('/kampery');
+    $page->click('header a.btn')->assertPathIs('/zapytanie')->assertValue('#pole-name', '');
+    fillInquiry($page, $this->pickup, $this->return)->click('button[type=submit]')->assertSee('Dziękujemy, zapytanie dotarło.');
+
+    $page->script('history.go(-3); null;');
+    $page->assertQueryStringHas('kamper', 'baron-573')->wait(1)->assertValue('#pole-name', '')->assertNotChecked('#pole-consent');
+});
+
+it('odświeżenie zostawia wiadomość, także bez wyjścia z pola', function () {
+    visit('/zapytanie')->assertSee('Co będzie dalej')->typeSlowly('#pole-message', 'Jedziemy w góry', 5)
+        ->refresh()->assertSee('Co będzie dalej')->assertValue('#pole-message', 'Jedziemy w góry');
+});
+
+it('gdy skrypt formularza się nie wczyta, klient widzi dlaczego i numer telefonu', function () {
+    $page = visit('/cennik');
+    $page->script('fetch("/zapytanie").then((response) => response.text()).then((html) => { document.querySelector("main").innerHTML = new DOMParser().parseFromString(html, "text/html").querySelector("main").innerHTML; }); null;');
+
+    expect($page->assertMissing('[data-form-fallback]')->script('document.querySelector("[inert]") !== null'))->toBeTrue();
+    $page->wait(8)->assertVisible('[data-form-fallback] a[href^="tel:"]');
+});
+
 it('wygasła sesja odświeża formularz, zostawia dane i pozwala wysłać', function () {
     $page = fillInquiry(visit('/zapytanie'), $this->pickup, $this->return)->wait(1);
     $page->script('window.fetch = () => Promise.resolve(new Response("", { status: 419 })); null;');

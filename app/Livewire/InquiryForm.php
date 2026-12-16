@@ -13,8 +13,10 @@ use App\Models\CompanySettings;
 use App\Models\Inquiry;
 use App\Models\Season;
 use Carbon\CarbonImmutable;
+use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
@@ -36,6 +38,9 @@ class InquiryForm extends Component
     /** Identyfikator wysłanego zapytania w sesji. Czyta go strona potwierdzenia. */
     public const string SENT_INQUIRY = 'sent_inquiry_id';
 
+    /** Numer zgłoszenia, którego potwierdzenie klient już zobaczył. */
+    public const string CONFIRMED_REF = 'confirmed_inquiry_ref';
+
     private const int MAX_ATTEMPTS = 5;
 
     private const int ATTEMPTS_WINDOW = 600;
@@ -45,6 +50,10 @@ class InquiryForm extends Component
     /** Nadany raz na otwarty formularz, więc dwa kliknięcia tworzą jedno zapytanie. */
     #[Locked]
     public string $externalRef;
+
+    /** Zaszyfrowany numer zgłoszenia. Przeglądarka oddaje go po odświeżeniu, razem z wpisanymi danymi. */
+    #[Locked]
+    public string $resumeToken;
 
     /** @var list<string> pola, z których klient już wyszedł */
     #[Locked]
@@ -72,7 +81,7 @@ class InquiryForm extends Component
 
     public function mount(): void
     {
-        $this->externalRef = (string) Str::uuid();
+        $this->useRef((string) Str::uuid());
         $this->needsAdvice = request()->query('pomoc') === '1';
 
         $this->prefill('camper', 'kamper', fn (string $slug): bool => $this->campers->contains('slug', $slug));
@@ -81,6 +90,16 @@ class InquiryForm extends Component
         $this->prefill('people', 'osoby', fn (string $people): bool => in_array($people, array_map(strval(...), InquiryFields::peopleOptions($this->campers)), true));
 
         $this->startsAtName = $this->fields->pickup_date !== '' && $this->fields->return_date !== '';
+    }
+
+    /** Po odświeżeniu albo „wstecz” to dalej to samo zapytanie, więc wysłane ponownie nie tworzy drugiego. */
+    public function resume(string $token): void
+    {
+        try {
+            $this->useRef(Crypt::decryptString($token));
+        } catch (DecryptException) {
+            // Nie nasz numer: zostaje nowy.
+        }
     }
 
     /** Klient wyszedł z pola albo je poprawił. */
@@ -114,7 +133,12 @@ class InquiryForm extends Component
 
         $limiterKey = 'inquiry:'.sha1((string) request()->ip());
 
-        if ($this->website !== '' || (RateLimiter::tooManyAttempts($limiterKey, self::MAX_ATTEMPTS) && ! $this->isSaved())) {
+        // Potwierdzone zapytanie jest zamknięte. Ten sam formularz w powielonej karcie wysyła już nowe.
+        if (session(self::CONFIRMED_REF) === $this->externalRef) {
+            $this->useRef((string) Str::uuid());
+        }
+
+        if ($this->website !== '' || (RateLimiter::hit($limiterKey, self::ATTEMPTS_WINDOW) > self::MAX_ATTEMPTS && ! $this->isSaved())) {
             $this->blocked = true;
 
             return false;
@@ -129,14 +153,18 @@ class InquiryForm extends Component
                 session(RememberCampaign::UTM, []),
             ));
         } catch (Throwable $exception) {
+            RateLimiter::decrement($limiterKey, self::ATTEMPTS_WINDOW);
+
             // Sama treść błędu bazy zawiera dane klienta, dlatego do logu trafia tylko jego rodzaj.
             Log::error('Nie udało się zapisać zapytania.', ['exception' => $exception::class, 'code' => $exception->getCode()]);
 
             throw new ServiceUnavailableHttpException;
         }
 
-        // Liczą się tylko zapisane zapytania: po awarii klient ma móc spróbować znowu.
-        RateLimiter::hit($limiterKey, self::ATTEMPTS_WINDOW);
+        // Limit liczy tylko nowe zapytania: po awarii i przy ponowieniu próba się nie liczy.
+        if (! $inquiry->wasRecentlyCreated) {
+            RateLimiter::decrement($limiterKey, self::ATTEMPTS_WINDOW);
+        }
 
         session()->put(self::SENT_INQUIRY, $inquiry->id);
 
@@ -197,6 +225,12 @@ class InquiryForm extends Component
         };
     }
 
+    private function useRef(string $externalRef): void
+    {
+        $this->externalRef = $externalRef;
+        $this->resumeToken = Crypt::encryptString($externalRef);
+    }
+
     /** Odpowiedź na poprzednią próbę mogła nie dotrzeć do klienta. */
     private function isSaved(): bool
     {
@@ -205,7 +239,7 @@ class InquiryForm extends Component
 
     private function camper(): ?Camper
     {
-        return $this->campers->firstWhere('slug', trim($this->fields->camper));
+        return $this->fields->selectedCamper($this->campers);
     }
 
     /** Wybrany kamper, gdy osób jest więcej niż miejsc (L07). */

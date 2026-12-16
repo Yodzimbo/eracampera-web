@@ -3,8 +3,9 @@
 Jedna linia na wniosek, najnowsze na górze: data, co się stało, jak tego uniknąć. Szczegóły w `.ai/lessons/`.
 
 - 2026-12-17: „ten sam numer zgłoszenia zwraca istniejący zapis” gubiło poprawki klienta, do którego nie dotarła odpowiedź. Przy ponownej wysyłce zapisuj najnowsze dane i sprawdzaj testem także zmienione dane, nie tylko te same.
+- 2026-12-17: przywracanie danych po odświeżeniu bez numeru zgłoszenia ułatwiło wysłanie zapytania dwa razy. Dane i klucz, który chroni przed duplikatem, zapamiętuj razem. Poprawkę po przeglądzie też oddaj do sprawdzenia.
 - 2026-12-17: odpowiedź Livewire ustawia wartość pól z `wire:model` i kasuje datę wpisaną z klawiatury do połowy. Pola dat wysyłają wartość przez `$wire.$set(…, false)`.
-- 2026-12-17: po „Wstecz” przeglądarka sama wpisuje dawne wartości, o których Livewire nie wie, więc formularz wyglądał na pełny, a wysyłał puste pola. Wartości po wczytaniu strony ustawia `restore()` w formularzu.
+- 2026-12-17: po „Wstecz” przeglądarka sama wpisuje dawne wartości, o których Livewire nie wie, więc formularz wyglądał na pełny, a wysyłał puste pola. Wartości po wczytaniu strony ustawia sam formularz (`showFields()`).
 - 2026-12-17: `trim()` nie usuwa twardej spacji, a wklejony numer telefonu często ją ma. Tekst od klienta czyść przez `Str::trim()` i usuń znaki sterujące: PostgreSQL ich nie przyjmuje.
 - 2026-12-17: `canBeCreatedFromFormat()` przyjmuje 30 lutego. Datę sprawdzaj regułą `date_format`.
 - 2026-12-17: `jsonb` nie zachowuje kolejności kluczy. Wartości do pokazania bierz po nazwie klucza.

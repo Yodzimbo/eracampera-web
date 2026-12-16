@@ -99,6 +99,12 @@ class InquiryFields extends Form
         return range(1, max(2, (int) $campers->max('seats')));
     }
 
+    /** @param  Collection<int, Camper>  $campers */
+    public function selectedCamper(Collection $campers): ?Camper
+    {
+        return $campers->firstWhere('slug', $this->cleaned()['camper']);
+    }
+
     /**
      * @param  array<string, string>  $utm
      */
