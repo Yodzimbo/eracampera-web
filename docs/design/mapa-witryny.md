@@ -127,20 +127,26 @@ Wdrożone w #15. Puste pole znaczy „jeszcze nie ustalone”; opłata serwisowa
 
 ### 4.5 Kampery
 
+Wdrożone w #16 (panel: „Kampery”). Pola i ich sprawdzanie opisuje specyfikacja `2026-12-16-kampery-w-panelu.md`, a ich miejsce na karcie `standard-karty-kampera.md`.
+
+„P” to pole wymagane do publikacji. Szkic można zapisać bez niego.
+
 | Pole | Typ | Wym. | Uwagi |
 |---|---|---|---|
-| Nazwa (marka i model), slug | tekst | tak | `__KAMPER_n_MODEL__`, `__KAMPER_n_SLUG__` |
+| Marka, model, adres strony | tekst, adres unikalny | tak | osobno, bo linki mówią „Zobacz Baron 573” |
 | **Klucz klasy w Vanyard** (`class_key`) | tekst, unikalny | tak | np. `baron-573`; wskazuje model w Vanyard (D84) |
-| Typ zabudowy | wybór | tak | półintegra / alkowa (D10) |
-| Rocznik, długość (m), DMC, skrzynia, paliwo, silnik, ogrzewanie | liczby i wybory | tak | 12 wierszy parametrów z szablonu |
-| Miejsca do jazdy, miejsca do spania | liczba | tak | karta i porównanie |
-| Układ łóżka | wybór | tak | karta i porównanie |
-| Cechy tak/nie | prysznic, panele słoneczne, TV | nie | `__KAMPER_n_PRYSZNIC__` itd. |
-| Dla kogo (1–2 zdania), układ wnętrza (2–3 zdania), opis | tekst | tak | `__KAMPER_n_DLA_KOGO__`, `__KAMPER_n_UKLAD__` |
-| Zdjęcie główne, galeria 8–12 zdjęć | obrazy, **alt wymagany** | tak | opis zdjęcia (`img_brief`) jako podpowiedź w polu |
-| Rzut wnętrza | obraz | nie | **[PROPOZYCJA]** ułatwia wybór układu łóżka |
-| SEO: tytuł, opis (140–155 znaków) | tekst | tak | wzór w szablonie |
-| Status (szkic / opublikowany), kolejność | wybór, liczba | tak | |
+| Typ zabudowy, liczba aut | wybór, liczba | tak | półintegra / alkowa (D10); jednakowe auta to jeden kamper |
+| Status (szkic / opublikowany), kolejność | wybór, przeciąganie | tak | |
+| Zdjęcie główne, galeria do 12 zdjęć | obrazy, **alt wymagany** | P / nie | JPEG, PNG, WebP do 10 MB; dopisek „zdjęcia poglądowe” włącza się osobno |
+| Rzut wnętrza | obraz, alt wymagany | nie | przód z lewej |
+| Miejsca do jazdy i spania, długość | liczby | P | |
+| Skrzynia biegów, prawo jazdy, rok produkcji | wybory, liczba | nie | komplet przed publikacją strony (s07-3) |
+| Dla kogo, łóżka jednym zdaniem | lista, tekst | P | zastępuje „układ łóżka” i opis (D40, D52) |
+| Atuty, inny model z pytaniem | lista, tekst + wybór | nie | np. „Potrzebujesz 5 miejsc?” |
+| Wnętrze: 6 stref | tekst z pogrubieniem | nie | stała kolejność od przodu do tyłu |
+| Wyposażenie w środku i na zewnątrz | listy | nie | panel podpowiada pozycje z innych kamperów |
+| Silnik, DMC, ogrzewanie, zbiornik wody, okna, prąd, schowki, dopisek | teksty i liczby | nie | |
+| SEO: tytuł, opis (140–155 znaków) | tekst | nie | puste pola ułoży karta (#18) |
 
 Strona nie przechowuje dostępności ani rezerwacji (D1).
 

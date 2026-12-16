@@ -22,6 +22,6 @@ class DatabaseSeeder extends Seeder
             User::factory()->staff()->create(['name' => 'Obsługa', 'email' => 'obsluga@example.com']);
         }
 
-        $this->call([SeasonSeeder::class, CompanySettingsSeeder::class, RentalTermsSeeder::class]);
+        $this->call([SeasonSeeder::class, CompanySettingsSeeder::class, RentalTermsSeeder::class, CamperSeeder::class]);
     }
 }

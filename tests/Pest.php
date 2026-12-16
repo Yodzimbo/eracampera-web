@@ -15,6 +15,9 @@ pest()->extend(TestCase::class)->use(RefreshDatabase::class)
 // Testy w przeglądarce sprawdzają prawdziwy wygląd, więc wymagają `npm run build`.
 pest()->extend(TestCase::class)->use(RefreshDatabase::class)->in('Browser');
 
+// Wysłanie i zmniejszenie zdjęcia w panelu trwa dłużej niż domyślne 5 sekund.
+pest()->browser()->timeout(15_000);
+
 /**
  * Linki z podanej części strony.
  *

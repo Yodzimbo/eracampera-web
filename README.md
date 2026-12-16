@@ -45,6 +45,9 @@ composer dev
 - Strona: <http://localhost:8000>
 - Panel: <http://localhost:8000/admin>, konto `obsluga@example.com`, hasło `password`. Powstaje tylko w środowisku lokalnym.
 
+- Zdjęcia z panelu są w `storage/app/public`. Link do nich tworzy `composer setup`; w starszej kopii projektu uruchom raz `php artisan storage:link`.
+- Serwer musi przyjmować pliki do 10 MB: `upload_max_filesize` co najmniej `10M`, `post_max_size` co najmniej `12M`. Lokalnie zwykle wystarcza domyślne 2 MB, bo panel zmniejsza zdjęcia przed wysłaniem.
+
 Jeśli port 5432 jest zajęty, zmień `DB_PORT` w `.env` i uruchom bazę ponownie. `docker compose down` zatrzymuje bazę i zostawia dane.
 
 ## Sprawdzanie
