@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Database\Factories;
 
 use App\Models\User;
@@ -41,5 +43,13 @@ class UserFactory extends Factory
         return $this->state(fn (array $attributes) => [
             'email_verified_at' => null,
         ]);
+    }
+
+    /**
+     * Konto obsługi z dostępem do panelu.
+     */
+    public function staff(): static
+    {
+        return $this->state(['is_staff' => true]);
     }
 }

@@ -1,0 +1,22 @@
+<?php
+
+declare(strict_types=1);
+
+// Reguły używane w projekcie. Brakujące pokażą się po angielsku: dopisz je razem z nową regułą.
+return [
+    'decimal' => 'Pole :attribute może mieć najwyżej :decimal miejsc po przecinku.',
+    'email' => 'Wpisz poprawny adres e-mail.',
+    'integer' => 'Pole :attribute musi być liczbą całkowitą.',
+    'max' => [
+        'numeric' => 'Pole :attribute nie może być większe niż :max.',
+        'string' => 'Pole :attribute może mieć najwyżej :max znaków.',
+    ],
+    'min' => [
+        'numeric' => 'Pole :attribute musi wynosić co najmniej :min.',
+        'string' => 'Pole :attribute musi mieć co najmniej :min znaków.',
+    ],
+    'numeric' => 'Pole :attribute musi być liczbą.',
+    'required' => 'Uzupełnij pole :attribute.',
+    'string' => 'Pole :attribute musi być tekstem.',
+    'unique' => 'Taka wartość pola :attribute już istnieje.',
+];

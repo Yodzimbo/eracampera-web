@@ -1,0 +1,161 @@
+# EraCampera: standardy inżynierskie
+
+- **Data:** 2026-12-16
+- **Status:** zatwierdzone 2026-12-16 (D91)
+- **Zakres:** jak piszemy kod strony i panelu. Wygląd opisuje `docs/design/`, zakres `.ai/specs/product-brief.md`.
+
+## Stack
+
+| Warstwa | Wybór |
+|---|---|
+| Język i framework | PHP 8.5, Laravel 13 |
+| Panel treści | Filament 5 |
+| Części strony, które reagują bez przeładowania | Livewire 4 |
+| Widoki i style | Blade, Tailwind 4, tokeny z `docs/design/tokens.css` |
+| Baza | PostgreSQL 17, ta sama wersja lokalnie, w testach i na serwerze |
+| Kolejka i pamięć podręczna | w bazie (`database`); bez Redisa, dopóki nie będzie potrzebny |
+| Testy i jakość | Pest, Larastan (poziom 6), Pint |
+
+Jedna aplikacja Laravela w standardowym układzie katalogów. Bez monorepo i bez własnych pakietów: to mała strona z jednym panelem.
+
+## 1. Zasady
+
+### Nazwy
+
+Kod po angielsku, teksty i adresy stron po polsku. Jedno pojęcie ma jedną nazwę w całym projekcie.
+
+| Pojęcie na stronie | Nazwa w kodzie |
+|---|---|
+| Kamper (model na stronie) | `Camper` |
+| Sezon i cena za dobę | `Season` |
+| Wyposażenie w cenie / dodatek płatny | `IncludedItem` / `Addon` |
+| Zapytanie | `Inquiry` |
+| Pytanie w FAQ | `FaqItem` |
+| Rozdział Księgi Pokładowej | `HandbookChapter` |
+| Dokument prawny | `LegalDocument` |
+| Strona z sekcjami | `Page` |
+| Ustawienia firmy / warunki najmu | `CompanySettings` / `RentalTerms` |
+
+| Element | Konwencja | Przykład |
+|---|---|---|
+| Tabela, kolumna | `snake_case`, tabele w liczbie mnogiej | `inquiries`, `pickup_date` |
+| Akcja | czasownik + pojęcie | `SubmitInquiry` |
+| Zadanie w kolejce | jw. | `SendInquiryToVanyard` |
+| Wartości z listy | enum | `InquiryStatus::Pending` |
+| Komponent Blade | `kebab-case`, nazwa z prototypu | `<x-camper-card>` |
+| Adres strony | polski, `kebab-case`, jak w mapie witryny | `/jak-to-dziala/` |
+| Nazwa trasy | angielska, z kropkami | `campers.show` |
+
+### Układ katalogów
+
+| Miejsce | Co tam jest |
+|---|---|
+| `app/Models` | modele: relacje, rzutowanie typów, zakresy zapytań. Bez wysyłki i bez HTTP |
+| `app/Actions` | operacje biznesowe, jedna klasa na operację, metoda `handle()` |
+| `app/Data` | niezmienne obiekty danych (`readonly`) przekazywane między warstwami |
+| `app/Enums` | statusy i typy |
+| `app/Integrations/Vanyard` | jedyne miejsce, które zna Vanyard |
+| `app/Livewire` | komponenty strony jako klasy z osobnym widokiem |
+| `app/Http/Controllers` | strony bez stanu: pobierz dane, zwróć widok |
+| `app/Filament/Resources` | panel, układ generowany przez Filament 5 |
+| `resources/views/components` | wspólne elementy wyglądu |
+| `resources/views/pages` | widoki stron |
+
+Komponenty Livewire zapisujemy jako klasy, nie w jednym pliku z widokiem: Larastan i Pint sprawdzają wtedy cały kod PHP.
+
+### Kierunek zależności
+
+- Kontroler, Livewire i Filament wołają akcje. Akcje wołają modele i integracje. Nigdy odwrotnie.
+- Ta sama operacja z formularza i z panelu to ta sama akcja.
+- Livewire tylko tam, gdzie strona musi reagować: formularze zapytania i porównanie kamperów. Reszta to zwykły Blade, żeby strona była lekka.
+- Widok nie pyta bazy. Dane przygotowuje kontroler albo komponent.
+
+### Jedno źródło liczb
+
+- Każda liczba używana w kilku miejscach (kaucja, zadatek, wiek kierowcy, ceny sezonów) jest jednym polem w panelu. Nie wpisujemy jej w widoku ani w kodzie.
+- Kwoty trzymamy w groszach jako liczby całkowite (`price_per_day_grosze`). Formatuje je jeden wspólny komponent.
+- Daty najmu to same daty, bez godzin. „Dziś” liczymy w strefie `Europe/Warsaw`, a czas zdarzeń zapisujemy w UTC.
+
+### Formularz i walidacja
+
+- Reguły zapytania są w jednej klasie. Używają ich obie wersje formularza (strona `/zapytanie/` i karta kampera) oraz szybki formularz na stronie głównej.
+- Serwer sprawdza wszystko od nowa, niezależnie od przeglądarki. Komunikaty są po polsku, przy polach.
+- Teksty błędów i przycisków są w `lang/pl`.
+
+### Zapytanie nie może zginąć
+
+1. Akcja zapisuje zapytanie w bazie i dopiero potem dodaje wysyłkę do kolejki, w jednej transakcji.
+2. Klient widzi potwierdzenie, gdy zapis się udał, bez czekania na Vanyard.
+3. Kolejka ponawia wysyłkę z tym samym numerem zgłoszenia, z rosnącymi odstępami.
+4. Po wyczerpaniu prób zapytanie ma status „błąd do sprawdzenia”, a obsługa może wysłać je ponownie z panelu.
+
+### Zasady pisania
+
+- Najprostsze rozwiązanie, które spełnia kryterium. Wspólny kod wydzielamy przy trzecim powtórzeniu.
+- Bez warstwy repozytoriów nad Eloquentem i bez interfejsów z jedną implementacją. Wyjątek: klient Vanyard ma interfejs, żeby testy nie łączyły się z siecią.
+- Typy przy każdym parametrze i wyniku, `declare(strict_types=1)` w naszych plikach.
+- Brakujące dane zgłaszamy wyjątkiem, nie cichym zastąpieniem. Poza środowiskiem produkcyjnym dociąganie relacji po jednym rekordzie jest błędem.
+- Migracji, która trafiła do głównej gałęzi, nie zmieniamy: dopisujemy nową.
+
+## 2. Bezpieczeństwo: minimum
+
+- **Panel:** logowanie wymagane, dostęp tylko dla kont oznaczonych jako obsługa, także lokalnie. Bez rejestracji. Weryfikacja dwuetapowa przed uruchomieniem produkcyjnym.
+- **Uprawnienia:** każdy model w panelu ma politykę dostępu, a tryb ścisły Filamenta jest włączony. Bez niego brak polityki oznacza zgodę. Własne akcje w panelu sprawdzają uprawnienia same.
+- **Formularz:** limit wysyłek z jednego adresu i ochrona przed spamem; sposób wybierzemy w specyfikacji formularza.
+- **Dane klientów:** nie trafiają do logów ani komunikatów błędów. Po 90 dniach zadanie w harmonogramie je anonimizuje.
+- **Treść z panelu:** HTML z edytora zawsze przechodzi przez oczyszczanie. `{!! !!}` tylko w jednym komponencie, który to robi.
+- **Pliki:** tylko obrazy dozwolonych typów, z limitem rozmiaru i wymaganym tekstem alternatywnym.
+- **Sekrety:** tylko w `.env` i na serwerze. W `.env.example` są nazwy bez wartości.
+
+## 3. Jakość
+
+| Co | Wymaganie |
+|---|---|
+| Testy | nowy kod funkcji ma 100% pokrycia testami, liczone dla zmienionych plików |
+| Baza w testach | prawdziwy PostgreSQL, nie SQLite |
+| Vanyard w testach | zawsze udawany; test nie łączy się z siecią |
+| Kryteria ekranów | test ma w nazwie numer kryterium, np. `s03-5` |
+| Wygląd | 320, 360, 390 i 1440 px bez przewijania w bok; kontrast według `docs/design/tokeny.md` |
+| Dostępność | obsługa klawiaturą, widoczny fokus, błąd opisany tekstem |
+| Szybkość (propozycja) | na telefonie LCP do 2,5 s, CLS do 0,1; zdjęcia w WebP lub AVIF z podanym rozmiarem; strona bez formularza nie ładuje Livewire |
+
+## 4. Lista do przeglądu kodu
+
+**Blokuje scalenie:**
+- nie spełnia kryterium ekranu albo specyfikacji,
+- zapytanie klienta może zginąć albo wysłać się dwa razy,
+- dane osobowe lub sekret w kodzie, logu albo repozytorium,
+- brak walidacji po stronie serwera albo brak uprawnień w panelu,
+- brak testu nowego zachowania albo czerwone sprawdzenia.
+
+**Do poprawy:**
+- liczba lub kolor wpisane na sztywno zamiast z panelu lub tokenu,
+- logika biznesowa w widoku, kontrolerze albo zasobie Filamenta,
+- powtórzony komponent, który już istnieje,
+- nazwa niezgodna ze słownikiem, zapytanie do bazy w pętli.
+
+## 5. Jak dodać nową funkcję
+
+1. Model, migracja, fabryka z polskimi danymi przykładowymi.
+2. Enum i obiekt danych, jeśli są potrzebne.
+3. Akcja z testem.
+4. Polityka dostępu i zasób w panelu z testem uprawnień.
+5. Trasa, kontroler albo komponent Livewire, widok z istniejących komponentów.
+6. Test strony z numerami kryteriów, potem podgląd przy 390 i 1440 px.
+
+Wzorem będzie pierwszy kompletny przykład: `Season` (sezony i ceny), dodany przy wdrażaniu tych standardów.
+
+## 6. Układ aplikacji
+
+```
+app/
+  Actions/  Data/  Enums/  Models/  Policies/
+  Filament/Resources/<Pojęcie>/
+  Http/Controllers/
+  Integrations/Vanyard/
+  Livewire/
+lang/pl/
+resources/css/app.css        tokeny z docs/design/tokens.css
+resources/views/{components,pages,livewire,layouts}/
+tests/{Unit,Feature,Browser}/
+```
