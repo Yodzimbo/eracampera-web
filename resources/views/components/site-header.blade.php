@@ -9,7 +9,7 @@
                 @endforeach
             </ul>
         </nav>
-        <button type="button" class="ml-auto inline-flex size-11 shrink-0 items-center justify-center rounded-sm border border-line-strong lg:hidden" aria-label="{{ __('navigation.menu') }}" aria-expanded="false" aria-controls="menu-mobile" data-menu-toggle>
+        <button type="button" class="ml-auto inline-flex size-11 shrink-0 items-center justify-center rounded-sm border border-line-strong lg:hidden noscript:hidden" aria-label="{{ __('navigation.menu') }}" aria-expanded="false" aria-controls="menu-mobile" data-menu-toggle>
             <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4 8h16M4 16h16"/></svg>
         </button>
     </div>

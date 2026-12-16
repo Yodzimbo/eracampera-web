@@ -52,6 +52,12 @@ it('s17-2: menu zamyka się po wyborze pozycji', function () {
     $page->click('#menu-mobile a');
     expect($page->script(MENU_OPEN))->toBeFalse();
 
+    // Wyjście ze strony inną drogą, np. przez logo.
+    $page->click('[data-menu-toggle]');
+    expect($page->script(MENU_OPEN))->toBeTrue();
+    $page->script('window.dispatchEvent(new Event("pagehide"))');
+    expect($page->script(MENU_OPEN))->toBeFalse();
+
     visit('/')->resize(390, 900)->click('[data-menu-toggle]')->click('#menu-mobile a')->assertPathIs('/cennik');
 });
 
@@ -66,22 +72,24 @@ it('s17-3: nagłówek zostaje u góry i nie zasłania sekcji otwartej z linku', 
         ->and($page->script('document.getElementById("ceny-h2").getBoundingClientRect().top - document.querySelector("header").getBoundingClientRect().bottom'))->toBeGreaterThanOrEqual(-1);
 })->with([390, 1440]);
 
-it('s00-4: pierwszy Tab pokazuje „Przejdź do treści”, a Enter przenosi do treści', function () {
+it('s00-4: „Przejdź do treści” stoi przed logo, a Enter przenosi do treści', function () {
     $page = visit('/');
 
-    $page->keys('[href="#tresc"]', 'Shift');
-    expect($page->script('document.activeElement.getBoundingClientRect().top'))->toBeGreaterThanOrEqual(0)
-        ->and($page->script('document.querySelector("a").textContent'))->toBe('Przejdź do treści')
+    $page->keys('header > div > [href]', 'Shift+Tab');
+    expect($page->script('document.activeElement.textContent'))->toBe('Przejdź do treści')
+        ->and($page->script('document.activeElement.getBoundingClientRect().top'))->toBeGreaterThanOrEqual(0)
         ->and($page->script(FOCUS_OUTLINE))->toContain('2px solid');
 
     $page->keys('[href="#tresc"]', 'Enter');
     expect($page->script('document.activeElement.id'))->toBe('tresc');
 });
 
-it('s15: rysunek na stronie 404 kończy się przy stopce', function (int $width, int $height) {
+it('s15: rysunek na stronie 404 kończy się przy stopce, a w wysokim oknie przy jego dole', function (int $width, int $height) {
     $page = visit('/strona-ktorej-nie-ma')->resize($width, $height);
 
     expect($page->script('Math.abs(document.querySelector("footer").getBoundingClientRect().top - document.querySelector("main section > svg").getBoundingClientRect().bottom)'))
+        ->toBeLessThanOrEqual(1)
+        ->and($page->script('Math.abs(innerHeight - document.querySelector("main section > svg").getBoundingClientRect().bottom)'))
         ->toBeLessThanOrEqual(1);
 })->with([[390, 844], [1440, 900], [1440, 2000]]);
 
@@ -89,4 +97,10 @@ it('na krótkiej stronie stopka stoi na dole okna', function () {
     $page = visit('/cennik')->resize(1440, 2000);
 
     expect($page->script('Math.abs(innerHeight - document.querySelector("footer").getBoundingClientRect().bottom)'))->toBeLessThanOrEqual(1);
+});
+
+it('s17-4: na telefonie „Warunki” stoją obok jedynej kolumny linków, bez pustego miejsca', function () {
+    $page = visit('/')->resize(390, 844);
+
+    expect($page->script('(([links, terms]) => links.getBoundingClientRect().top - terms.getBoundingClientRect().top)([...document.querySelectorAll("footer h2")])'))->toEqual(0);
 });

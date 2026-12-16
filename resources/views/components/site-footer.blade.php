@@ -17,7 +17,8 @@
                     </ul>
                 </nav>
             @endforeach
-            <div class="col-span-2 min-w-0 sm:col-span-1 lg:col-span-2">
+            {{-- Na telefonie „Warunki” wypełniają wolne miejsce obok nieparzystej kolumny linków. --}}
+            <div @class(['min-w-0 lg:col-span-2', 'max-sm:col-span-2' => count($columns) % 2 === 0])>
                 <h2 class="font-display font-semibold">{{ __('navigation.footer.columns.terms') }}</h2>
                 <p class="mt-3 text-ink-muted">{{ __('navigation.footer.no_documents') }}</p>
             </div>

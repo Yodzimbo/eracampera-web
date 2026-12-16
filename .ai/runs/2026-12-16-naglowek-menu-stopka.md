@@ -29,3 +29,6 @@ PR: #33
 2026-12-16. Pozycje są w `app/View/Navigation.php`: link pojawia się, gdy istnieje trasa o podanej nazwie. Nowa strona musi użyć nazwy z tej listy; zasada jest dopisana do standardów (§ 5).
 Przycisk menu na telefonie widać także przy jednej pozycji (propozycja ze zgłoszenia). „Wyposażenie” w stopce czeka na sekcję `/cennik#dodatki`, a kolumna „Kontakt” na ustawienia firmy. Znak logo jest tymczasowy, jeden plik dla nagłówka i stopki.
 Testy „bez sezonów” i „ma jeden link” patrzą teraz tylko na treść strony, bo „Cennik” jest zawsze w menu. Zostaje przegląd kodu i odbiór wyglądu przez właściciela.
+
+2026-12-16. Poprawki po przeglądzie PR #33: na telefonie „Warunki” stoją obok jedynej kolumny linków, przycisk menu jest ukryty, gdy skrypty są wyłączone, a menu zamyka się też przy wyjściu ze strony (powrót przyciskiem „Wstecz”). Testy 404 i „Przejdź do treści” są dokładniejsze.
+Zostaje odbiór wyglądu przez właściciela.
