@@ -1,0 +1,77 @@
+<?php
+
+declare(strict_types=1);
+
+use Illuminate\Support\Facades\Route;
+
+dataset('strony', ['/', '/cennik', '/strona-ktorej-nie-ma']);
+
+/** Trasy stron, które dopiero powstaną. Nazwy muszą zgadzać się z App\View\Navigation. */
+function addFuturePages(): void
+{
+    foreach ([
+        'campers.index' => '/kampery',
+        'how-it-works' => '/jak-to-dziala',
+        'faq' => '/faq',
+        'about' => '/o-nas',
+        'contact' => '/kontakt',
+        'handbook.index' => '/ksiega-pokladowa',
+        'inquiries.create' => '/zapytanie',
+    ] as $name => $path) {
+        Route::get($path, fn (): string => 'ok')->name($name);
+    }
+
+    Route::getRoutes()->refreshNameLookups();
+}
+
+it('s17-1, s17-2, s17-4: każda strona ma tylko pozycje, które dokądś prowadzą', function (string $path) {
+    $html = (string) $this->get($path)->getContent();
+
+    expect(linksIn($html, 'header'))->toBe([
+        ['Era Campera', route('home')],
+        ['Cennik', route('pricing')],
+        ['Cennik', route('pricing')],
+    ])->and(linksIn($html, 'footer'))->toBe([
+        ['Cennik', route('pricing')],
+    ]);
+})->with('strony');
+
+it('żaden link w nagłówku, menu i stopce nie prowadzi do 404', function (string $path) {
+    $html = (string) $this->get($path)->getContent();
+
+    foreach ([...linksIn($html, 'header'), ...linksIn($html, 'footer')] as [, $url]) {
+        $this->get($url)->assertOk();
+    }
+})->with('strony');
+
+it('s17-1, s17-2: pozycje pojawiają się razem ze swoimi stronami, w kolejności z prototypu', function () {
+    addFuturePages();
+
+    $html = (string) $this->get('/')->getContent();
+    $labels = ['Kampery', 'Cennik', 'Jak to działa', 'FAQ', 'O nas', 'Kontakt'];
+
+    expect(array_column(linksIn($html, 'header nav[aria-label="Główne"]'), 0))->toBe($labels)
+        ->and(array_column(linksIn($html, '#menu-mobile'), 0))->toBe([...$labels, 'Księga Pokładowa']);
+});
+
+it('s17-4: kolumny stopki wypełniają się razem ze stronami, a pusta kolumna jest ukryta', function () {
+    $this->get('/')->assertDontSeeText('Przed podróżą');
+
+    addFuturePages();
+
+    $html = (string) $this->get('/')->assertSeeTextInOrder(['Przed podróżą', 'Warunki'])->getContent();
+
+    expect(array_column(linksIn($html, 'footer [aria-labelledby="stopka-campers"]'), 0))
+        ->toBe(['Nasza flota', 'Cennik', 'Sprawdź wolny termin'])
+        ->and(array_column(linksIn($html, 'footer [aria-labelledby="stopka-before_trip"]'), 0))
+        ->toBe(['Jak to działa', 'FAQ', 'Księga Pokładowa', 'O nas']);
+});
+
+it('s17-5: bez zatwierdzonych dokumentów stopka mówi, że się pojawią', function (string $path) {
+    $this->get($path)->assertSeeTextInOrder([
+        'Ty wybierasz kierunek.', 'My przygotowujemy resztę.',
+        'Wynajem kamperów', 'Kamieniec Wrocławski',
+        'Warunki', 'Dokumenty pojawią się po zatwierdzeniu.',
+        '© '.now()->year,
+    ]);
+})->with('strony');

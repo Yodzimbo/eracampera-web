@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Dom\Element;
+use Dom\HTMLDocument;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -12,3 +14,18 @@ pest()->extend(TestCase::class)->use(RefreshDatabase::class)
 
 // Testy w przeglądarce sprawdzają prawdziwy wygląd, więc wymagają `npm run build`.
 pest()->extend(TestCase::class)->use(RefreshDatabase::class)->in('Browser');
+
+/**
+ * Linki z podanej części strony.
+ *
+ * @return list<array{string, string}> [tekst, adres]
+ */
+function linksIn(string $html, string $selector): array
+{
+    $links = HTMLDocument::createFromString($html, LIBXML_NOERROR)->querySelectorAll("{$selector} a");
+
+    return array_map(
+        fn (Element $link): array => [trim((string) $link->textContent), (string) $link->getAttribute('href')],
+        iterator_to_array($links, preserve_keys: false),
+    );
+}

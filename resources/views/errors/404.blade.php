@@ -1,6 +1,6 @@
 <x-layout :title="__('errors.not_found.title')">
-    {{-- min-h-svh trzyma rysunek na dole okna. Gdy dojdą nagłówek i stopka, odejmij ich wysokość (#7). --}}
-    <section class="flex min-h-svh flex-col pt-(--space-section)" aria-labelledby="nie-ma-h1">
+    {{-- Okno bez nagłówka: rysunek kończy się przy dole okna, a stopka jest zaraz pod nim. --}}
+    <section class="flex min-h-[calc(100svh-var(--header-h))] flex-col pt-(--space-section)" aria-labelledby="nie-ma-h1">
         <div class="wrap pb-(--space-content)">
             <div class="mx-auto max-w-3xl text-center">
                 <h1 id="nie-ma-h1" class="text-h2 font-normal tracking-display">{{ __('errors.not_found.title') }}</h1>
