@@ -9,6 +9,7 @@
 @source not '../../.ai';
 @source not '../../.agents';
 @source not '../../.claude';
+@source not '../../*.md';
 
 @layer base {
   :root { color-scheme: light; }

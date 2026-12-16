@@ -1,0 +1,33 @@
+# Zgodność wsteczna
+
+Lista miejsc, na których polega ktoś poza zmienianym kodem: klienci, obsługa, wyszukiwarka, środowisko, GitHub. Zmiana niezgodna musi iść podaną drogą. Inaczej w przeglądzie kodu jest to `blocker`.
+
+**Stan na 2026-12-16:** strona nie jest jeszcze opublikowana i nie ma prawdziwych danych. Do pierwszej publikacji przekierowania i okresy przejściowe nie są potrzebne. Pozostałe zasady, w tym te o migracjach i CI, obowiązują od razu.
+
+## Chronione miejsca
+
+| Miejsce | Co jest dziś | Zmiana niezgodna | Wymagana droga |
+|---|---|---|---|
+| Adresy stron | `/`, `/cennik`; docelowe w `docs/design/mapa-witryny.md` | zmiana lub usunięcie adresu | przekierowanie 301 ze starego adresu i test |
+| Adres panelu | `/admin` | zmiana adresu | uprzedzić obsługę, przekierowanie |
+| Schemat bazy | `users` (z `is_staff`), `seasons`, tabele Laravela | usunięcie lub zmiana nazwy albo typu kolumny, nowe wymagane pole bez wartości dla istniejących wierszy | nowa migracja z `down()` i przeniesieniem danych; usunięcie kolumny w osobnym wydaniu po tym, jak kod przestał jej używać |
+| Znaczenie danych | kwoty w groszach (`price_per_day_grosze`), cena sezonu wspólna dla wszystkich kamperów, `is_staff` daje dostęp do panelu | zmiana jednostki lub znaczenia bez zmiany nazwy | nowe pole i przeniesienie danych; zmiana zasady najmu to decyzja właściciela |
+| Zmienne środowiska | nazwy w `.env.example` | nowa wymagana zmienna, zmiana nazwy lub znaczenia | wpis w `.env.example` i README, opis w PR; jeśli się da, bezpieczna wartość domyślna |
+| Baza i środowisko | PostgreSQL 17, PHP 8.5 z rozszerzeniami z README, Node.js 22 | podniesienie wymagań | README, `compose.yaml` i CI w tym samym PR |
+| Nazwy w CI | `Build`, `Lint`, `Testy`, `Testy w przeglądarce` | zmiana nazwy lub usunięcie zadania | właściciel zmienia w tym samym czasie wymagane sprawdzenia gałęzi `main`; inaczej żaden PR się nie scali |
+| Polecenia projektu | `composer setup`, `test`, `lint`, `coverage`, `test:browser`, `npm run build` | zmiana nazwy lub działania | poprawić razem `AGENTS.md`, README, CI i `.ai/agentic.config.json` |
+| Nazwa projektu w Dockerze | `name: eracampera-web` w `compose.yaml` | zmiana nazwy | opis w PR: lokalna baza zacznie od zera, a dane zostaną w starym wolumenie |
+| Tokeny wyglądu | zmienne z `docs/design/tokens.css` | usunięcie lub zmiana nazwy | poprawić wszystkie użycia w tym samym PR |
+
+Nazwy klas, tras i komponentów Blade są wewnętrzne. Można je zmieniać, jeśli w tym samym PR zmienisz wszystkie użycia.
+
+## Dopisz, gdy powstanie
+
+- wysyłka zapytań do Vanyard: pola, numer zgłoszenia, ponawianie,
+- statusy zapytań zapisane w bazie,
+- adresy kamperów i stron z panelu (zmiana adresu w panelu też wymaga przekierowania),
+- aplikacja na telefon (PWA): adres i zakres service workera, klucze pamięci podręcznej.
+
+## Jak zgłosić niezgodną zmianę
+
+W opisie PR dodaj nagłówek „Zmiana niezgodna wstecznie”: co się zmienia, kogo dotyczy, jak przejść na nową wersję i jak ją cofnąć. Dodaj etykietę `risk-high`.
