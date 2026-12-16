@@ -2,6 +2,7 @@
 
 Jedna linia na wniosek, najnowsze na górze: data, co się stało, jak tego uniknąć. Szczegóły w `.ai/lessons/`.
 
+- 2026-12-16: po instalacji skilli CSS strony urósł o 3 kB, bo Tailwind czytał `.agents/` i `.claude/`. Oba katalogi są wykluczone; po dodaniu dużego katalogu porównaj rozmiar CSS przed i po.
 - 2026-12-16: Playwright 1.66 wyłącza się zaraz po starcie, gdy uruchamia go wtyczka Pest (pestphp/pest#2125). Wersja jest przypięta do 1.65.2; podnieś ją dopiero po poprawce wtyczki.
 - 2026-12-16: w testach przeglądarki `press('tekst')` trafia w pierwszy element z tym napisem, także w nagłówek. Przy powtórzonym napisie użyj selektora.
 - 2026-12-16: `php artisan test --testsuite=... --coverage --min=100` po cichu pomija pokrycie i kończy się sukcesem. Używamy `vendor/bin/pest`. Nowy próg lub blokadę zawsze sprawdź też na przykładzie, który ma nie przejść.
