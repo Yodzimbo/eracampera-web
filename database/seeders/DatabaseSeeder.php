@@ -1,25 +1,27 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Database\Seeders;
 
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
     /**
-     * Seed the application's database.
+     * Dane do pracy lokalnej. Konto ma znane hasło, więc poza tym komputerem nie może powstać.
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        if (! app()->environment('local', 'testing')) {
+            return;
+        }
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        if (User::query()->where('email', 'obsluga@example.com')->doesntExist()) {
+            User::factory()->staff()->create(['name' => 'Obsługa', 'email' => 'obsluga@example.com']);
+        }
+
+        $this->call(SeasonSeeder::class);
     }
 }

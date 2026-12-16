@@ -4,10 +4,11 @@ Strona wypożyczalni kamperów EraCampera z Kamieńca Wrocławskiego: kampery, c
 
 ## Stan
 
-Początek prac: szkielet Laravela oraz zatwierdzone (16.12.2026) makiety i kryteria ekranów.
+Początek prac: szkielet z panelem, pierwszy przykład (sezony i ceny: panel `/admin`, strona `/cennik`) oraz zatwierdzone (16.12.2026) makiety i kryteria ekranów.
 
 - Brief: [`.ai/specs/product-brief.md`](.ai/specs/product-brief.md)
 - Wygląd, mapy i kryteria: [`docs/design/`](docs/design/README.md)
+- Standardy kodu: [`.ai/specs/engineering-standards.md`](.ai/specs/engineering-standards.md)
 - Klikalny prototyp: [`prototypes/makiety/`](prototypes/makiety/README.md)
 
 ## Zakres
@@ -18,31 +19,40 @@ Początek prac: szkielet Laravela oraz zatwierdzone (16.12.2026) makiety i kryte
 
 ## Technologie
 
-- Laravel 13, PHP 8.3 lub nowszy
+- Laravel 13, PHP 8.5
+- Filament 5 (panel), Livewire 4
 - Blade i Tailwind CSS 4, budowanie przez Vite
-- Planowane: Filament (CMS) i Livewire
-- Lokalnie baza SQLite
+- PostgreSQL 17
+- Pest, Larastan, Pint
 
 Projekt powstaje od zera jako nowy serwis; zastąpi dotychczasową stronę na WordPressie.
 
 ## Uruchomienie
 
-Potrzebne: PHP z rozszerzeniami mbstring, xml, curl, intl, zip, sqlite3 i gd, Composer, Node.js 22.
+Potrzebne: PHP 8.5 z rozszerzeniami mbstring, xml, curl, intl, zip, gd, pgsql i pcov, Composer, Node.js 22, Docker.
+
+Na Ubuntu brakujące rozszerzenia: `sudo apt install php8.5-pgsql php8.5-pcov`.
 
 ```sh
 git clone https://github.com/Yodzimbo/eracampera-web.git
 cd eracampera-web
+docker compose up -d --wait   # PostgreSQL, także baza do testów
 composer setup
+php artisan db:seed           # konto i dane przykładowe
 composer dev
 ```
 
-Strona działa pod adresem <http://localhost:8000>.
+- Strona: <http://localhost:8000>
+- Panel: <http://localhost:8000/admin>, konto `obsluga@example.com`, hasło `password`. Powstaje tylko w środowisku lokalnym.
 
-## Testy
+Jeśli port 5432 jest zajęty, zmień `DB_PORT` w `.env` i uruchom bazę ponownie. `docker compose down` zatrzymuje bazę i zostawia dane.
+
+## Sprawdzanie
 
 ```sh
-composer test
-./vendor/bin/pint --test
+composer test       # testy
+composer coverage   # testy z pokryciem, wymagane 100%
+composer lint       # styl i analiza kodu
 ```
 
 ## Prawa
