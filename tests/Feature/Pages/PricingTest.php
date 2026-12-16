@@ -23,7 +23,3 @@ it('mówi o aktualizacji, gdy nie ma żadnego sezonu', function () {
         ->assertSeeText('Cennik właśnie aktualizujemy.')
         ->assertDontSeeText('Terminy');
 });
-
-it('otwiera stronę główną', function () {
-    $this->get('/')->assertOk();
-});

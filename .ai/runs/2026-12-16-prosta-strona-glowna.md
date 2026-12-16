@@ -17,9 +17,13 @@ Status: in-progress
 
 ### Phase 1: Strona
 
-- [ ] 1.1 Kontroler, trasa, widok, teksty i testy strony głównej
-- [ ] 1.2 Testy w przeglądarce i oględziny przy 320, 360, 390 i 1440 px
+- [x] 1.1 Kontroler, trasa, widok, teksty i testy strony głównej
+- [x] 1.2 Testy w przeglądarce i oględziny przy 320, 360, 390 i 1440 px
 
 ## Wpisy
 
 2026-12-16. Plan zadania. Specyfikacji nie piszemy, bo `AGENTS.md` nie wymaga jej przy jednym widoku bez zmian w bazie.
+
+2026-12-16. Strona główna: `HomeController`, `resources/views/pages/home.blade.php`, teksty w `lang/pl/home.php`; `welcome.blade.php` usunięty. `<x-layout>` ma opcjonalny opis dla wyszukiwarki, a klasy `btn`, `btn-dark`, `btn-lg` i `kicker` są przeniesione z prototypu.
+Wstęp jest do lewej, a nie na środku jak w prototypie: bez zdjęcia stoi zaraz pod tytułem, który też jest do lewej. Przejście do cennika to ciemny przycisk (§ 6), a bez sezonów go nie ma, bo cennik też byłby pusty.
+Sprawdzone przy 320, 360, 390 i 1440 px. Zostaje przegląd kodu i odbiór wyglądu przez właściciela.
