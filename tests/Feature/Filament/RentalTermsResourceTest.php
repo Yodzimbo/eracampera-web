@@ -85,7 +85,7 @@ describe('obsługa', function () {
             ->toEqual(collect($before)->except('updated_at')->all());
     });
 
-    it('opłata za zwierzę jest tylko przy zgodzie i znika razem z nią', function () {
+    it('opłata za zwierzę jest tylko przy zgodzie i znika razem z nią', function (?PetPolicy $newPolicy) {
         livewire(EditRentalTerms::class)
             ->assertFormFieldHidden('pet_fee_grosze')
             ->fillForm(['pet_policy' => PetPolicy::WithConsent])
@@ -97,11 +97,11 @@ describe('obsługa', function () {
         expect(RentalTerms::current()->pet_policy)->toBe(PetPolicy::WithConsent)
             ->and(RentalTerms::current()->pet_fee_grosze)->toBe(100_00);
 
-        livewire(EditRentalTerms::class)->fillForm(['pet_policy' => PetPolicy::NotAllowed])->call('save')->assertHasNoFormErrors();
+        livewire(EditRentalTerms::class)->fillForm(['pet_policy' => $newPolicy])->call('save')->assertHasNoFormErrors();
 
-        expect(RentalTerms::current()->pet_policy)->toBe(PetPolicy::NotAllowed)
+        expect(RentalTerms::current()->pet_policy)->toBe($newPolicy)
             ->and(RentalTerms::current()->pet_fee_grosze)->toBeNull();
-    });
+    })->with(['bez zwierząt' => PetPolicy::NotAllowed, 'jeszcze nie ustalone' => null]);
 
     it('odrzuca błędne dane po polsku', function (array $data, string $field, string $message) {
         livewire(EditRentalTerms::class)
@@ -115,6 +115,7 @@ describe('obsługa', function () {
         'kierowca bez prawa jazdy' => [['min_driver_age' => 17], 'min_driver_age', 'co najmniej 18'],
         'zadatek ponad 100%' => [['advance_percent' => 101], 'advance_percent', 'nie może być większe niż 100'],
         'ujemna kaucja' => [['deposit_grosze' => '-1'], 'deposit_grosze', 'co najmniej 0'],
+        'kwota z dodatkowymi zerami' => [['deposit_grosze' => '50000000'], 'deposit_grosze', 'nie może być większe niż 100000'],
         'opłata bez kwoty' => [['extra_charges' => [['name' => 'Spóźnienie', 'amount_grosze' => null, 'unit' => null]]], 'extra_charges.0.amount_grosze', 'Uzupełnij pole'],
         'powtórzony próg' => [
             ['cancellation_tiers' => [['days_before' => 30, 'refund_percent' => 100], ['days_before' => 30, 'refund_percent' => 50]]],

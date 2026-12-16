@@ -85,8 +85,34 @@ describe('obsługa', function () {
             ->assertHasNoFormErrors();
 
         expect(CompanySettings::current()->phone)->toBeNull()
-            ->and(CompanySettings::current()->legal_name)->toBe('Firma Przykładowa');
+            ->and(CompanySettings::current()->legal_name)->toBe('Firma Przykładowa')
+            ->and(CompanySettings::current()->inquiry_privacy_notice)->toBeNull();
     });
+
+    it('wyczyszczona klauzula jest pusta, a nie pustym akapitem', function () {
+        CompanySettings::current()->update(['inquiry_privacy_notice' => '<p>Dane chronimy.</p>']);
+
+        livewire(EditCompanySettings::class)->fillForm(['inquiry_privacy_notice' => '<p> </p>'])->call('save')->assertHasNoFormErrors();
+
+        expect(CompanySettings::current()->inquiry_privacy_notice)->toBeNull();
+    });
+
+    it('przyjmuje różne zapisy tej samej wartości', function (string $field, string $value) {
+        livewire(EditCompanySettings::class)->fillForm([$field => " {$value} "])->call('save')->assertHasNoFormErrors();
+
+        expect(CompanySettings::current()->{$field})->toBe($value);
+    })->with([
+        ['phone', '600100200'],
+        ['phone', '71 600 10 20'],
+        ['phone', '+48 600-100-200'],
+        ['phone', '+49 (30) 1234567'],
+        ['nip', '1234567890'],
+        ['nip', '123-45-67-890'],
+        ['nip', '123 456 78 90'],
+        ['regon', '12345678901234'],
+        ['email', 'kontakt@example.com'],
+        ['map_url', 'https://example.com/'.str_repeat('a', 1000)],
+    ]);
 
     it('s00-6: zmiana telefonu w panelu zmienia go na wszystkich stronach', function () {
         CompanySettings::current()->update(['phone' => '600 100 200']);
@@ -109,6 +135,9 @@ describe('obsługa', function () {
     })->with([
         'telefon słowem' => ['phone', 'zadzwoń', 'Wpisz 9 cyfr'],
         'za krótki telefon' => ['emergency_phone', '600 100', 'Wpisz 9 cyfr'],
+        'polski numer bez jednej cyfry' => ['phone', '+48 600 100 20', 'Wpisz 9 cyfr'],
+        'polski numer z dodatkową cyfrą' => ['phone', '+48 600 100 2000', 'Wpisz 9 cyfr'],
+        'kierunkowy bez numeru' => ['phone', '+1 -------', 'Wpisz 9 cyfr'],
         'e-mail bez domeny' => ['email', 'kontakt', 'Wpisz poprawny adres e-mail'],
         'za krótki NIP' => ['nip', '123', 'NIP ma 10 cyfr'],
         'REGON z literą' => ['regon', '12345678X', 'REGON ma 9 albo 14 cyfr'],

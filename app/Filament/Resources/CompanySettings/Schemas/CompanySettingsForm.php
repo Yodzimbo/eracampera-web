@@ -23,7 +23,7 @@ class CompanySettingsForm
                     ->columns(2)
                     ->components([
                         self::phone('phone')->label('Telefon'),
-                        TextInput::make('email')->label('E-mail')->email()->maxLength(255),
+                        TextInput::make('email')->label('E-mail')->trim()->email()->maxLength(255),
                         TextInput::make('pickup_address')
                             ->label('Adres odbioru i zwrotu')
                             ->columnSpanFull()
@@ -39,10 +39,13 @@ class CompanySettingsForm
                         TextInput::make('registered_address')->label('Adres siedziby')->columnSpanFull()->maxLength(255),
                         TextInput::make('nip')
                             ->label('NIP')
-                            ->regex('/^\d{3}-?\d{3}-?\d{2}-?\d{2}$/')
+                            ->trim()
+                            ->maxLength(13)
+                            ->regex('/^\d([ -]?\d){9}$/')
                             ->validationMessages(['regex' => 'NIP ma 10 cyfr, np. 123-456-78-90.']),
                         TextInput::make('regon')
                             ->label('REGON')
+                            ->trim()
                             ->regex('/^(\d{9}|\d{14})$/')
                             ->validationMessages(['regex' => 'REGON ma 9 albo 14 cyfr.']),
                     ]),
@@ -78,7 +81,9 @@ class CompanySettingsForm
                         RichEditor::make('inquiry_privacy_notice')
                             ->label('Klauzula o danych osobowych')
                             ->toolbarButtons([['bold', 'italic', 'link']])
-                            ->maxLength(5000),
+                            ->maxLength(5000)
+                            // Pusty edytor oddaje „<p></p>”, a puste pole ma być puste także w bazie.
+                            ->dehydrateStateUsing(fn (?string $state): ?string => blank(strip_tags((string) $state)) ? null : $state),
                     ]),
             ]);
     }
@@ -86,8 +91,10 @@ class CompanySettingsForm
     private static function phone(string $name): TextInput
     {
         return TextInput::make($name)
+            ->trim()
             ->tel()
-            ->telRegex('/^(\+\d[\d ()-]{7,20}|(\d[ -]?){8}\d)$/')
+            // Polski numer ma 9 cyfr, zagraniczny z kierunkowym od 8 do 15.
+            ->telRegex('/^(\+48([ ()-]*\d){9}|\+(?!48)([ ()-]*\d){8,15}|\d([ -]?\d){8})$/')
             ->maxLength(30)
             ->validationMessages(['regex' => 'Wpisz 9 cyfr albo numer z „+” i kierunkowym kraju.']);
     }
@@ -96,7 +103,8 @@ class CompanySettingsForm
     {
         return TextInput::make($name)
             ->placeholder('https://')
+            ->trim()
             ->rule('url:http,https')
-            ->maxLength(255);
+            ->maxLength(2048);
     }
 }

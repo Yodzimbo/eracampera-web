@@ -40,7 +40,7 @@ Wszystkie pola mogą być puste. Puste znaczy „jeszcze nie ustalone”.
 | Pole | Kolumna | Sprawdzanie |
 |---|---|---|
 | Nazwa, forma prawna, adres siedziby | `legal_name`, `legal_form`, `registered_address` | długość |
-| NIP, REGON | `nip`, `regon` | 10 cyfr (z myślnikami lub bez); 9 albo 14 cyfr |
+| NIP, REGON | `nip`, `regon` | 10 cyfr (myślniki i odstępy dowolnie); 9 albo 14 cyfr |
 | Adres odbioru i zwrotu | `pickup_address` | długość |
 | Telefon, telefon awaryjny | `phone`, `emergency_phone` | 9 cyfr albo numer z `+` i kierunkowym |
 | Telefon awaryjny całodobowy | `emergency_phone_is_24h` | tak/nie, domyślnie nie |

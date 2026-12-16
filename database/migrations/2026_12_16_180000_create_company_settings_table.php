@@ -29,10 +29,10 @@ return new class extends Migration
             $table->string('response_time')->nullable();
             $table->text('directions')->nullable();
             $table->text('customer_parking')->nullable();
-            $table->string('map_url')->nullable();
-            $table->string('instagram_url')->nullable();
-            $table->string('facebook_url')->nullable();
-            $table->string('google_reviews_url')->nullable();
+            $table->text('map_url')->nullable();
+            $table->text('instagram_url')->nullable();
+            $table->text('facebook_url')->nullable();
+            $table->text('google_reviews_url')->nullable();
             $table->text('inquiry_privacy_notice')->nullable();
             $table->timestamps();
         });
