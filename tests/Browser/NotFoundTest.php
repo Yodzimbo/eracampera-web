@@ -5,7 +5,7 @@ declare(strict_types=1);
 it('s00-1, s15-1: pokazuje stronę 404 bez przewijania w bok', function (int $width, string $path) {
     $page = visit($path)->resize($width, 900);
 
-    $page->assertSee('Nie ma takiej strony')->assertSee('Zobacz cennik')->assertNoSmoke();
+    $page->assertSee('Nie ma takiej strony')->assertSee('Wróć na stronę główną')->assertNoSmoke();
 
     expect($page->script('document.documentElement.scrollWidth'))->toBeLessThanOrEqual($width)
         ->and($page->script('getComputedStyle(document.body).fontFamily'))->toContain('Albert Sans');
@@ -14,14 +14,14 @@ it('s00-1, s15-1: pokazuje stronę 404 bez przewijania w bok', function (int $wi
     'bardzo długi adres' => '/'.str_repeat('bardzodlugiadres', 15),
 ]);
 
-it('s00-4: link do cennika działa z klawiatury i ma widoczny fokus', function () {
+it('s00-4: link na stronę główną działa z klawiatury i ma widoczny fokus', function () {
     $page = visit('/strona-ktorej-nie-ma');
 
     $page->keys('#tresc', 'Tab');
 
-    expect($page->script('document.activeElement.textContent.trim()'))->toBe('Zobacz cennik')
+    expect($page->script('document.activeElement.textContent.trim()'))->toBe('Wróć na stronę główną')
         ->and($page->script('getComputedStyle(document.activeElement).outlineStyle'))->toBe('solid')
         ->and($page->script('getComputedStyle(document.activeElement).outlineWidth'))->toBe('2px');
 
-    $page->keys('.tlink', 'Enter')->assertPathIs('/cennik')->assertSee('Cennik wynajmu kampera');
+    $page->keys('.tlink', 'Enter')->assertPathIs('/');
 });

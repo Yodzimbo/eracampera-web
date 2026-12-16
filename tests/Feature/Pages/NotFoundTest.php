@@ -9,7 +9,7 @@ it('s15-1, s15-2: nieznany adres ma status 404 i wskazuje dalszą drogę', funct
         ->assertSeeTextInOrder([
             'Nie ma takiej strony',
             'Pod adresem /strona-ktorej-nie-ma nic nie ma. Adres mógł się zmienić albo ma literówkę.',
-            'Zobacz cennik',
+            'Wróć na stronę główną',
         ]);
 });
 
@@ -17,7 +17,7 @@ it('ma jeden link i nie prowadzi on do kolejnego 404', function () {
     $html = (string) $this->get('/strona-ktorej-nie-ma')->getContent();
     preg_match_all('/<a\s[^>]*href="([^"]*)"/', $html, $links);
 
-    expect($links[1])->toBe([route('pricing')]);
+    expect($links[1])->toBe([route('home')]);
     $this->get($links[1][0])->assertOk();
 });
 
