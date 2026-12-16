@@ -44,8 +44,10 @@ it('s00-8: ma jeden H1 oraz własny tytuł i opis dla wyszukiwarki', function ()
         ->and($html)->toContain('<meta name="description" content="Kampery czekają w Kamieńcu Wrocławskim, tuż pod Wrocławiem. Na weekend, wakacje albo dłuższą podróż.">');
 });
 
-it('strona bez opisu nie ma pustego znacznika opisu', function () {
-    $this->get('/cennik')->assertOk()->assertDontSee('name="description"', escape: false);
+it('układ strony bez opisu nie dodaje pustego znacznika opisu', function () {
+    $this->blade('<x-layout title="Przykład">Treść</x-layout>')
+        ->assertSee('<title>Przykład', escape: false)
+        ->assertDontSee('name="description"', escape: false);
 });
 
 it('żaden link nie prowadzi do 404', function () {
