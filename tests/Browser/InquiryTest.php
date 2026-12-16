@@ -37,7 +37,12 @@ it('s00-4: zapytanie o kampera z karty da się wysłać samą klawiaturą', func
     $page = visit('/kampery/baron-573');
     $page->keys('main a.btn >> nth=0', 'Enter')->assertPathIs('/zapytanie')->assertValue('#pole-camper', 'baron-573');
 
-    $page->fill('#pole-pickup_date', $this->pickup)->fill('#pole-return_date', $this->return);
+    // Daty też z klawiatury. Kolejność dnia i miesiąca zależy od języka przeglądarki, a oba są tu równe „10”.
+    $page->keys('#pole-camper', 'Tab');
+    expect($page->script('document.activeElement.id'))->toBe('pole-pickup_date');
+    $year = now()->addYear()->year;
+    $page->typeSlowly('#pole-pickup_date', "1010{$year}")->typeSlowly('#pole-return_date', "1111{$year}")
+        ->assertValue('#pole-pickup_date', "{$year}-10-10")->assertValue('#pole-return_date', "{$year}-11-11");
     $page->keys('#pole-name', ['A', 'n', 'n', 'a', 'Tab']);
     expect($page->script('document.activeElement.id'))->toBe('pole-email');
     $page->keys('#pole-email', ['a', '@', 'e', 'x', '.', 'p', 'l', 'Tab'])->keys('#pole-phone', 'Tab')->keys('#pole-message', 'Tab');
@@ -83,6 +88,32 @@ it('s03-11, s05-6: dwa szybkie kliknięcia i odświeżenie to jedno zapytanie, a
     expect(Inquiry::query()->count())->toBe(1);
 
     $page->back()->assertPathIs('/zapytanie')->wait(1)->assertValue('#pole-name', '')->assertValue('#pole-email', '');
+});
+
+it('„wstecz” bez wysłania przywraca wpisane dane i można je wysłać', function () {
+    $page = fillInquiry(visit('/zapytanie?kamper=baron-573'), $this->pickup, $this->return);
+    $page->select('#pole-people', '5')->assertSee('Baron 573 ma 4 miejsca')->click('a:text("Zobacz Baron 65")')->assertPathIs('/kampery/baron-65');
+
+    $page->back()->assertPathIs('/zapytanie')->assertSee('Baron 573 ma 4 miejsca')
+        ->assertValue('#pole-name', 'Anna Przykładowa')->assertValue('#pole-people', '5')->assertChecked('#pole-consent')
+        ->click('button[type=submit]')->assertSee('Dziękujemy, zapytanie dotarło.');
+    expect(Inquiry::query()->sole()->people)->toBe(5);
+});
+
+it('s05-6: „wstecz” po wysłaniu czyści formularz także pod adresem z „#”', function () {
+    $page = visit('/zapytanie#tresc')->assertSee('Co będzie dalej');
+    fillInquiry($page, $this->pickup, $this->return)->click('button[type=submit]')->assertSee('Dziękujemy, zapytanie dotarło.');
+
+    $page->back()->assertPathIs('/zapytanie')->wait(1)->assertValue('#pole-name', '')->assertNotChecked('#pole-consent');
+});
+
+it('wygasła sesja odświeża formularz, zostawia dane i pozwala wysłać', function () {
+    $page = fillInquiry(visit('/zapytanie'), $this->pickup, $this->return)->wait(1);
+    $page->script('window.fetch = () => Promise.resolve(new Response("", { status: 419 })); null;');
+
+    $page->click('button[type=submit]')->assertSee('Formularz był otwarty zbyt długo')->assertValue('#pole-name', 'Anna Przykładowa')
+        ->click('button[type=submit]')->assertSee('Dziękujemy, zapytanie dotarło.');
+    expect(Inquiry::query()->count())->toBe(1);
 });
 
 it('s03-13: awaria zapisu pokazuje telefon, zostawia dane i pozwala wysłać ponownie', function () {

@@ -40,7 +40,7 @@ it('srv-2: zapisuje zapytanie ze wszystkimi polami i prowadzi do potwierdzenia',
         ->call('submit')
         ->assertHasNoErrors()
         ->assertReturned(true)
-        ->assertRedirect(route('inquiries.sent'));
+        ->assertRedirectContains('/zapytanie/wyslano?expires=');
 
     $inquiry = Inquiry::query()->sole();
 
@@ -101,6 +101,8 @@ it('srv-1, srv-9: serwer odrzuca złe wartości, także wysłane z pominięciem 
     'za długa wiadomość' => [['message' => str_repeat('a', 5001)], 'message', 'najwyżej 5000 znaków'],
     'nieznany kamper' => [['camper' => 'baron-999'], 'camper', 'Tego kampera nie ma już na stronie.'],
     'dni spoza listy' => [['flexible_days' => '30'], 'flexible_days', 'Wybierz z listy'],
+    'pusta liczba osób' => [['people' => ' '], 'people', 'Wybierz liczbę osób z listy.'],
+    'puste dni' => [['flexible_days' => ''], 'flexible_days', 'Wybierz z listy'],
     'za dużo osób' => [['people' => '6'], 'people', 'Wybierz liczbę osób z listy.'],
     'bez zgody' => [['consent' => false], 'consent', 'Zaznacz zgodę'],
 ]);
@@ -116,11 +118,26 @@ it('s03-6: rozpoznaje numery telefonów', function (string $phone, bool $valid) 
     ['48600100200', true],
     ['+49 (30) 1234567', true],
     ['0049301234567', true],
+    'twarde spacje' => ["600\u{00A0}100\u{00A0}200", true],
+    'półpauzy' => ['600–100–200', true],
+    'znaki kierunku' => ["\u{202D}600100200\u{202C}", true],
     ['60010020', false],
     ['+48 600 100 20', false],
     ['+48 600 100 2000', false],
     ['zadzwoń', false],
 ]);
+
+it('czyści niewidoczne znaki, zanim zapisze dane', function () {
+    filledForm(['name' => "Anna\0 Przykładowa\u{00A0}", 'email' => "anna@example.com\u{00A0}", 'phone' => "600\u{00A0}100–200", 'message' => "Góry\nalbo\0 morze", 'camper' => ' baron-573 '])
+        ->call('submit')->assertHasNoErrors();
+
+    expect(Inquiry::query()->sole())
+        ->name->toBe('Anna Przykładowa')
+        ->email->toBe('anna@example.com')
+        ->phone->toBe('600 100-200')
+        ->message->toBe("Góry\nalbo morze")
+        ->camper_class->toBe('baron-573');
+});
 
 it('s03-7: „dziś” liczy się w czasie polskim', function () {
     $this->travelTo('2027-07-09 22:30:00');
@@ -133,8 +150,9 @@ it('s03-4: przed wysłaniem pokazuje tylko błędy pól, z których klient już 
     $form = livewire(InquiryForm::class)->assertDontSee('Popraw zaznaczone pola');
 
     $form->call('leave', 'name')->assertSee('Podaj imię i nazwisko.')->assertDontSee('Podaj datę odbioru.')->assertDontSee('Popraw zaznaczone pola');
-    $form->call('leave', 'email')->assertDontSee('Podaj e-mail albo telefon.');
-    $form->call('leave', 'phone')->assertSee('Podaj e-mail albo telefon.');
+    expect($form->get('announcement'))->toBe('Podaj imię i nazwisko.');
+    $form->call('leave', 'email')->assertSet('announcement', '')->assertDontSee('Podaj e-mail albo telefon.');
+    $form->call('leave', 'phone')->assertSee('Podaj e-mail albo telefon.')->assertSet('announcement', 'Podaj e-mail albo telefon.');
     $form->set('fields.email', 'anna@example.com')->assertDontSee('Podaj e-mail albo telefon.');
     $form->set('fields.name', 'Anna Przykładowa')->assertDontSee('Podaj imię i nazwisko.');
 
@@ -192,7 +210,7 @@ it('s04-4: „Pomóżcie mi wybrać” zmienia podpowiedź przy wiadomości', fu
 });
 
 it('s03-11: ten sam formularz wysłany dwa razy tworzy jedno zapytanie', function () {
-    filledForm()->call('submit')->call('submit')->assertRedirect(route('inquiries.sent'));
+    filledForm()->call('submit')->call('submit')->assertRedirectContains('/zapytanie/wyslano?expires=');
 
     $this->assertDatabaseCount('inquiries', 1);
 });
@@ -255,14 +273,40 @@ it('szóste zapytanie z jednego adresu w 10 minut czeka, a potem przechodzi', fu
     $this->assertDatabaseCount('inquiries', 5);
 
     $this->travel(11)->minutes();
-    $form->call('submit')->assertRedirect(route('inquiries.sent'));
+    $form->call('submit')->assertRedirectContains('/zapytanie/wyslano?expires=');
     $this->assertDatabaseCount('inquiries', 6);
 });
 
-it('akcja zwraca istniejące zapytanie o tym samym numerze zgłoszenia', function () {
+it('ponowna wysyłka po utraconej odpowiedzi zapisuje poprawione dane w tym samym zapytaniu', function () {
+    filledForm()->call('submit')
+        ->set(['fields.phone' => '700 800 900', 'fields.return_date' => '2027-07-25', 'fields.message' => 'Nowy numer.'])
+        ->call('submit')->assertReturned(true);
+
+    expect(Inquiry::query()->sole()->only(['phone', 'message']))->toBe(['phone' => '700 800 900', 'message' => 'Nowy numer.'])
+        ->and(Inquiry::query()->sole()->days())->toBe(15);
+});
+
+it('nieudane próby nie zużywają limitu, a ponowienie zapisanego zapytania zawsze przechodzi', function () {
+    DB::statement('ALTER TABLE inquiries ADD CONSTRAINT awaria CHECK (people = 0)');
+    foreach (range(1, 5) as $_) {
+        filledForm()->call('submit')->assertStatus(503);
+    }
+    DB::statement('ALTER TABLE inquiries DROP CONSTRAINT awaria');
+
+    $form = filledForm()->call('submit')->assertReturned(true);
+    foreach (range(1, 4) as $_) {
+        filledForm()->call('submit')->assertReturned(true);
+    }
+
+    $form->call('submit')->assertReturned(true);
+    filledForm()->call('submit')->assertReturned(false);
+    $this->assertDatabaseCount('inquiries', 5);
+});
+
+it('akcja nie tworzy drugiego zapytania o tym samym numerze zgłoszenia', function () {
     $existing = Inquiry::factory()->create(['external_ref' => '7c9e6679-7425-40de-944b-e07fc1f90ae7']);
     $data = new InquiryData($existing->external_ref, InquirySource::InquiryPage, null, '2027-08-01', '2027-08-08', 0, 2, 'Ktoś Inny', 'inny@example.com', null, null);
 
-    expect(app(SubmitInquiry::class)->handle($data)->name)->toBe('Anna Przykładowa');
+    expect(app(SubmitInquiry::class)->handle($data)->name)->toBe('Ktoś Inny');
     $this->assertDatabaseCount('inquiries', 1);
 });

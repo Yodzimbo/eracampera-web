@@ -25,15 +25,18 @@ Na stronie nie da się dziś wysłać zapytania. Dodajemy `/zapytanie` z formula
 ## 📝 Architektura
 
 - **Formularz** to komponent Livewire `InquiryForm`. Pola i reguły są w jednej klasie `App\Livewire\Forms\InquiryFields`; użyje jej też formularz na karcie kampera (#21) i szybki formularz (#11). Serwer sprawdza wszystko od nowa przy wysłaniu.
-- **Zapis** robi akcja `SubmitInquiry` na danych `InquiryData`. Numer zgłoszenia (`external_ref`, UUID) powstaje przy otwarciu formularza, klient go nie zmieni, a baza przyjmuje go raz. Dlatego drugie wysłanie zwraca to samo zapytanie. Ten numer pójdzie potem do Vanyard (#22).
+- **Zapis** robi akcja `SubmitInquiry` na danych `InquiryData`. Numer zgłoszenia (`external_ref`, UUID) powstaje przy otwarciu formularza, klient go nie zmieni, a baza przyjmuje go raz. Dlatego drugie wysłanie nie tworzy drugiego zapytania, tylko zapisuje w nim najnowsze dane: klient, do którego nie dotarła odpowiedź, mógł je poprawić. Ten numer pójdzie potem do Vanyard; co zrobić z poprawką po wysłaniu, rozstrzyga #22.
 - **Błąd zapisu** kończy się odpowiedzią 503. Przeglądarka pokazuje wtedy komunikat z telefonem, tak samo jak przy awarii całego serwera. W logu jest tylko rodzaj błędu: treść wyjątku bazy zawierałaby dane klienta.
-- **Potwierdzenie** czyta zapytanie po identyfikatorze z sesji, nie z adresu. Ma `noindex` i zakaz zapisu w pamięci przeglądarki.
+- **Potwierdzenie** czyta zapytanie po identyfikatorze z sesji, nie z adresu. Ma `noindex` i zakaz zapisu w pamięci przeglądarki. Adres po wysłaniu ma podpis ważny 10 minut: gdy przeglądarka nie trzyma sesji, klient widzi samo podziękowanie, bez danych.
+- **Niewysłane dane** zostają przy wpisie historii karty (`history.state`), więc „wstecz” i odświeżenie je przywracają. Znikają po wysłaniu i po zamknięciu karty.
+- **Wygasła sesja** (419): formularz wczytuje się od nowa z zachowanymi danymi i prosi o ponowne wysłanie.
+- **Przed wczytaniem skryptów** formularz jest zablokowany, żeby nie przyjmował danych, które by zginęły.
 - **UTM** zapamiętuje w sesji `RememberCampaign` na stronach publicznych: adres pierwszego wejścia i pierwsze znalezione `utm_source`, `utm_medium`, `utm_campaign`. Bez nowych ciasteczek.
 
 ## 📝 Ochrona przed spamem
 
 - Ukryte pole, którego człowiek nie widzi. Wypełnione zatrzymuje wysyłkę.
-- Najwyżej 5 zapytań w 10 minut z jednego adresu IP. Adres trzymamy tylko w liczniku, jako skrót.
+- Najwyżej 5 zapisanych zapytań w 10 minut z jednego adresu IP. Nieudane próby się nie liczą. Adres trzymamy tylko w liczniku, jako skrót.
 
 W obu przypadkach widać komunikat z telefonem, a nie fałszywe potwierdzenie: prawdziwy klient, którego filtr zatrzyma przez pomyłkę, ma o tym wiedzieć.
 

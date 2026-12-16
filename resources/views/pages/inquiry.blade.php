@@ -6,7 +6,8 @@
             <div class="mt-(--space-content) grid gap-x-16 gap-y-12 lg:grid-cols-12">
                 <div class="min-w-0 rounded-lg border border-line bg-surface-raised p-(--space-panel) lg:col-span-7">
                     <noscript><x-sending-failure reason="script" :phone="$company->phone" class="mb-4" /></noscript>
-                    <livewire:inquiry-form />
+                    {{-- Formularz odblokuje się sam, gdy zacznie działać. Wcześniej wpisane dane by zginęły. --}}
+                    <div inert><livewire:inquiry-form /></div>
                     <x-call-us :phone="$company->phone" class="mt-6 border-t border-line-strong pt-4" />
                 </div>
                 <aside class="min-w-0 lg:col-span-5" aria-labelledby="dalej-h2">

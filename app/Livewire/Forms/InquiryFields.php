@@ -11,6 +11,7 @@ use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Livewire\Form;
 
@@ -70,14 +71,14 @@ class InquiryFields extends Form
      */
     public function problems(Collection $campers): array
     {
-        $values = $this->trimmed();
+        $values = $this->cleaned();
         $values['contact'] = $values['email'].$values['phone'];
 
         $messages = Validator::make($values, [
             'camper' => [Rule::in(['', ...$campers->pluck('slug')])],
             ...self::dateRules($values['pickup_date']),
-            'flexible_days' => [Rule::in(self::FLEXIBLE_DAYS)],
-            'people' => [Rule::in(self::peopleOptions($campers))],
+            'flexible_days' => ['required', Rule::in(self::FLEXIBLE_DAYS)],
+            'people' => ['required', Rule::in(self::peopleOptions($campers))],
             'name' => ['bail', 'required', 'regex:/\p{L}.*\p{L}/u', 'max:200'],
             'contact' => ['required'],
             'email' => ['bail', 'nullable', 'max:255', 'email', 'regex:/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/'],
@@ -103,7 +104,7 @@ class InquiryFields extends Form
      */
     public function toData(string $externalRef, InquirySource $source, ?Camper $camper, ?string $landingPage, array $utm): InquiryData
     {
-        $values = $this->trimmed();
+        $values = $this->cleaned();
 
         return new InquiryData(
             externalRef: $externalRef,
@@ -122,10 +123,22 @@ class InquiryFields extends Form
         );
     }
 
-    /** @return array<string, mixed> */
-    private function trimmed(): array
+    /**
+     * Wartości bez odstępów na końcach i bez znaków sterujących, których baza nie przyjmie.
+     *
+     * @return array<string, mixed>
+     */
+    private function cleaned(): array
     {
-        return array_map(fn (mixed $value): mixed => is_string($value) ? trim($value) : $value, $this->all());
+        $values = array_map(fn (mixed $value): mixed => is_string($value)
+            ? Str::trim((string) preg_replace('/[\x00-\x08\x0B-\x1F\x7F]/', '', $value))
+            : $value, $this->all());
+
+        // Numer i adres wklejone ze strony mają czasem niewidoczne znaki, twarde spacje i półpauzy.
+        $values['email'] = (string) preg_replace('/\p{Cf}/u', '', $values['email']);
+        $values['phone'] = (string) preg_replace(['/\p{Cf}/u', '/\p{Z}/u', '/\p{Pd}/u'], ['', ' ', '-'], $values['phone']);
+
+        return $values;
     }
 
     /** 9 cyfr, także z +48, albo numer zagraniczny z „+” lub „00” (D81). */

@@ -12,3 +12,7 @@ Błąd zapisu to odpowiedź 503 bez danych klienta w logu; komunikat z telefonem
 Czeka na inne zadania: status i wysyłka do Vanyard (#22), maile, zdanie o mailu i usuwanie danych po 90 dniach (#23), link do polityki prywatności (#27), strona bez sieci (#29).
 Przed wdrożeniem: ustawić zaufany serwer pośredni, bo limit zapytań liczy się z adresu IP.
 Zostaje przegląd kodu i odbiór przez właściciela.
+
+2026-12-17. Po przeglądzie PR #39 (1 blocker, 5 major, 7 minor, wszystkie poprawione z testami): ponowna wysyłka zapisuje najnowsze dane, „wstecz” przywraca niewysłane pola, wygasła sesja i brak ciasteczek nie gubią zapytania, numery z twardą spacją przechodzą, nieudane próby nie zużywają limitu.
+Przy okazji: data wpisywana z klawiatury nie kasuje się, gdy w tym czasie odpowie serwer.
+Do ustalenia w #22: poprawka danych po tym, jak zapytanie poszło już do Vanyard.

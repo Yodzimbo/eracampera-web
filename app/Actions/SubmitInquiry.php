@@ -8,13 +8,14 @@ use App\Data\InquiryData;
 use App\Models\Inquiry;
 
 /**
- * Zapisuje zapytanie w bazie. Ten sam numer zgłoszenia wysłany drugi raz zwraca zapytanie, które już jest.
+ * Zapisuje zapytanie w bazie. Ten sam numer zgłoszenia to zawsze jedno zapytanie, z danymi z ostatniej wysyłki:
+ * klient, do którego nie dotarła odpowiedź, mógł je przed ponowną próbą poprawić.
  */
 class SubmitInquiry
 {
     public function handle(InquiryData $data): Inquiry
     {
-        return Inquiry::query()->createOrFirst(['external_ref' => $data->externalRef], [
+        return Inquiry::query()->updateOrCreate(['external_ref' => $data->externalRef], [
             'source' => $data->source,
             'camper_name' => $data->camper?->name,
             'camper_class' => $data->camper?->class_key,

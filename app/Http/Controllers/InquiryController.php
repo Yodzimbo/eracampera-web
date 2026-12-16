@@ -9,6 +9,7 @@ use App\Models\CompanySettings;
 use App\Models\Inquiry;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
 class InquiryController extends Controller
@@ -18,12 +19,15 @@ class InquiryController extends Controller
         return view('pages.inquiry', ['company' => CompanySettings::current()]);
     }
 
-    /** Dane klienta: tylko dla sesji, która wysłała zapytanie, i bez zapisu w pamięci przeglądarki. */
-    public function sent(): Response|RedirectResponse
+    /**
+     * Dane klienta widzi tylko sesja, która wysłała zapytanie, i przeglądarka ich nie zapamiętuje.
+     * Podpisany adres bez sesji pokazuje samo podziękowanie.
+     */
+    public function sent(Request $request): Response|RedirectResponse
     {
         $inquiry = Inquiry::query()->find(session(InquiryForm::SENT_INQUIRY));
 
-        if ($inquiry === null) {
+        if ($inquiry === null && ! $request->hasValidRelativeSignature()) {
             return redirect()->route('inquiries.create');
         }
 

@@ -10,12 +10,14 @@ use App\Http\Middleware\RememberCampaign;
 use App\Livewire\Forms\InquiryFields;
 use App\Models\Camper;
 use App\Models\CompanySettings;
+use App\Models\Inquiry;
 use App\Models\Season;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Computed;
@@ -58,6 +60,10 @@ class InquiryForm extends Component
     #[Locked]
     public bool $blocked = false;
 
+    /** Błąd pola, z którego klient właśnie wyszedł, dla czytnika ekranu. */
+    #[Locked]
+    public string $announcement = '';
+
     #[Locked]
     public bool $needsAdvice = false;
 
@@ -81,12 +87,16 @@ class InquiryForm extends Component
     public function leave(string $field): void
     {
         $this->left = array_values(array_unique([...$this->left, $field]));
-        $this->showProblems();
+        $problems = $this->showProblems();
+
+        $contact = in_array($field, ['email', 'phone'], true) ? $problems['contact'] ?? '' : '';
+        $this->announcement = $problems[$field] ?? $contact;
     }
 
     /** Wybór z listy działa od razu. */
     public function updatedFields(): void
     {
+        $this->announcement = '';
         $this->showProblems();
     }
 
@@ -104,13 +114,11 @@ class InquiryForm extends Component
 
         $limiterKey = 'inquiry:'.sha1((string) request()->ip());
 
-        if ($this->website !== '' || RateLimiter::tooManyAttempts($limiterKey, self::MAX_ATTEMPTS)) {
+        if ($this->website !== '' || (RateLimiter::tooManyAttempts($limiterKey, self::MAX_ATTEMPTS) && ! $this->isSaved())) {
             $this->blocked = true;
 
             return false;
         }
-
-        RateLimiter::hit($limiterKey, self::ATTEMPTS_WINDOW);
 
         try {
             $inquiry = $submitInquiry->handle($this->fields->toData(
@@ -127,8 +135,13 @@ class InquiryForm extends Component
             throw new ServiceUnavailableHttpException;
         }
 
+        // Liczą się tylko zapisane zapytania: po awarii klient ma móc spróbować znowu.
+        RateLimiter::hit($limiterKey, self::ATTEMPTS_WINDOW);
+
         session()->put(self::SENT_INQUIRY, $inquiry->id);
-        $this->redirectRoute('inquiries.sent');
+
+        // Podpis pozwala podziękować także wtedy, gdy przeglądarka nie trzyma sesji. Danych klienta w adresie nie ma.
+        $this->redirect(URL::temporarySignedRoute('inquiries.sent', now()->addMinutes(10), absolute: false));
 
         return true;
     }
@@ -184,9 +197,15 @@ class InquiryForm extends Component
         };
     }
 
+    /** Odpowiedź na poprzednią próbę mogła nie dotrzeć do klienta. */
+    private function isSaved(): bool
+    {
+        return Inquiry::query()->where('external_ref', $this->externalRef)->exists();
+    }
+
     private function camper(): ?Camper
     {
-        return $this->campers->firstWhere('slug', $this->fields->camper);
+        return $this->campers->firstWhere('slug', trim($this->fields->camper));
     }
 
     /** Wybrany kamper, gdy osób jest więcej niż miejsc (L07). */
