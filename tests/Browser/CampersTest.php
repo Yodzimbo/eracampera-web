@@ -10,7 +10,6 @@ use Database\Seeders\SeasonSeeder;
 const PLAN_OPEN = 'document.querySelector("[data-floor-plan-dialog]").open';
 const PLAN_WIDTH = 'document.querySelector("[data-floor-plan-dialog] img").getBoundingClientRect().width';
 const PLAN_AREA = 'document.querySelector("[data-area]").clientWidth';
-const COUNTER = 'document.querySelector("[data-current]").parentElement.textContent.trim()';
 
 beforeEach(function () {
     // Pliki trafiają na prawdziwy dysk, bo przeglądarka wczytuje je spod /storage; są to obrazki z repozytorium.
@@ -37,9 +36,8 @@ it('s00-2: w treści są trzy rozmiary pisma', function (int $width) {
 })->with([390, 1440]);
 
 it('D48: na telefonie kafle przewijają się strzałkami i klawiszami, a licznik mówi, który widać', function () {
-    $page = visit('/kampery')->resize(390, 844);
-    expect($page->script(COUNTER))->toBe('1 z 2')
-        ->and($page->script('document.querySelector("[data-previous]").disabled'))->toBeTrue();
+    // assertSee czeka, aż strona przeliczy licznik po zmianie szerokości okna.
+    $page = visit('/kampery')->resize(390, 844)->assertSee('1 z 2')->assertDisabled('[data-previous]');
 
     $page->click('[data-next]')->assertSee('2 z 2')->assertDisabled('[data-next]');
     // Wyłączona strzałka oddaje fokus drugiej.
