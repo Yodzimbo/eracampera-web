@@ -2,6 +2,7 @@
 
 Jedna linia na wniosek, najnowsze na górze: data, co się stało, jak tego uniknąć. Szczegóły w `.ai/lessons/`.
 
+- 2026-12-16: w testach przeglądarki `keys('body', …)` i `keys('a', …)` czeka do limitu czasu, bo samą nazwę znacznika Pest traktuje jak tekst. Podaj selektor z `#`, `.` albo `[`, np. `#tresc`.
 - 2026-12-16: Composer zamienia `@php` na ścieżkę do PHP tylko na początku wiersza skryptu. Po `||` pisz zwykłe `php`, inaczej polecenie się nie uruchomi.
 - 2026-12-16: po instalacji skilli CSS strony urósł o 3 kB, bo Tailwind czytał `.agents/` i `.claude/`. Oba katalogi i pliki `*.md` z głównego katalogu są wykluczone. Porównując rozmiar CSS, najpierw uruchom `php artisan view:clear`, bo widoki z pamięci podręcznej też się liczą.
 - 2026-12-16: Playwright 1.66 wyłącza się zaraz po starcie, gdy uruchamia go wtyczka Pest (pestphp/pest#2125). Wersja jest przypięta do 1.65.2; podnieś ją dopiero po poprawce wtyczki.
