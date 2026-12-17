@@ -37,4 +37,11 @@ return [
         ],
     ],
 
+    // Adres i klucz podpisu są tylko w `.env` serwera. Poza produkcją wysyłki mają oznaczenie testu.
+    'vanyard' => [
+        'endpoint' => env('VANYARD_ENDPOINT'),
+        'secret' => env('VANYARD_SECRET'),
+        'test' => env('VANYARD_TEST', env('APP_ENV') !== 'production'),
+    ],
+
 ];

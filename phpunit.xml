@@ -31,9 +31,12 @@
         <env name="DB_DATABASE" value="eracampera_testing"/>
         <env name="DB_URL" value=""/>
         <env name="MAIL_MAILER" value="array"/>
-        <env name="QUEUE_CONNECTION" value="sync"/>
+        <env name="QUEUE_CONNECTION" value="database"/>
         <env name="SESSION_DRIVER" value="array"/>
         <env name="PULSE_ENABLED" value="false"/>
+        <env name="VANYARD_ENDPOINT" value=""/>
+        <env name="VANYARD_SECRET" value=""/>
+        <env name="VANYARD_TEST" value="true"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
     </php>

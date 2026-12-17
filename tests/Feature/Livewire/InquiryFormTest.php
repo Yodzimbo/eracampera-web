@@ -5,6 +5,9 @@ declare(strict_types=1);
 use App\Actions\SubmitInquiry;
 use App\Data\InquiryData;
 use App\Enums\InquirySource;
+use App\Enums\InquiryStatus;
+use App\Integrations\Vanyard\EnquiryPayload;
+use App\Jobs\SendInquiryToVanyard;
 use App\Livewire\InquiryForm;
 use App\Models\Camper;
 use App\Models\CompanySettings;
@@ -12,7 +15,9 @@ use App\Models\Inquiry;
 use App\Models\Season;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Queue;
 use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
@@ -285,6 +290,95 @@ it('ponowna wysyłka po utraconej odpowiedzi zapisuje poprawione dane w tym samy
 
     expect(Inquiry::query()->sole()->only(['phone', 'message']))->toBe(['phone' => '700 800 900', 'message' => 'Nowy numer.'])
         ->and(Inquiry::query()->sole()->days())->toBe(15);
+});
+
+/** Zapytanie zaczęło iść do Vanyard, więc jego treść jest już ustalona. */
+function handedOver(): void
+{
+    Inquiry::query()->update(['vanyard_payload' => '{}']);
+}
+
+it('srv-2: zapis dodaje jedną wysyłkę do kolejki, a ponowienie nie dodaje drugiej', function () {
+    Queue::fake();
+    $form = filledForm()->call('submit');
+    $form->call('submit')->assertReturned(true);
+    handedOver();
+    $form->call('submit')->assertReturned(true);
+
+    $inquiry = Inquiry::query()->sole();
+    Queue::assertPushed(SendInquiryToVanyard::class, 1);
+    Queue::assertPushed(fn (SendInquiryToVanyard $job): bool => $job->inquiry->is($inquiry));
+});
+
+it('zapytanie i wysyłka zapisują się razem albo wcale', function () {
+    DB::statement('ALTER TABLE jobs ADD CONSTRAINT awaria CHECK (attempts > 99)');
+
+    filledForm()->call('submit')->assertStatus(503);
+
+    $this->assertDatabaseCount('inquiries', 0);
+});
+
+it('poprawka po rozpoczęciu wysyłki to nowe zapytanie ze źródłem i numerem poprzedniego', function () {
+    Queue::fake();
+    $this->get('/?utm_source=google');
+    $form = filledForm()->call('submit');
+    $token = $form->get('token');
+    handedOver();
+    session()->flush();
+
+    $form->set('fields.phone', '700 800 900')->call('submit', $token)->assertReturned(true);
+    [$first, $second] = Inquiry::query()->orderBy('id')->get()->all();
+
+    expect($first)->phone->toBe('600 100 200')->corrected_ref->toBeNull()
+        ->and($second)->phone->toBe('700 800 900')->corrected_ref->toBe($first->external_ref)->utm->toBe(['source' => 'google'])->landing_page->toBe('/')
+        ->and(EnquiryPayload::json($second, true))->toContain("Klient poprawił zapytanie. To zastępuje numer {$first->external_ref}.");
+    Queue::assertPushed(SendInquiryToVanyard::class, 2);
+
+    // Odpowiedź znów zginęła: te same dane nic nie zmieniają, a powrót do pierwszej wersji to kolejna poprawka.
+    $form->call('submit', $token)->assertReturned(true);
+    $this->assertDatabaseCount('inquiries', 2);
+    handedOver();
+    $form->set('fields.phone', '600 100 200')->call('submit', $token)->assertReturned(true);
+
+    expect(Inquiry::query()->latest('id')->first())->phone->toBe('600 100 200')->corrected_ref->toBe($second->external_ref);
+    $this->assertDatabaseCount('inquiries', 3);
+});
+
+it('nowe zapytanie po potwierdzeniu nie jest poprawką poprzedniego', function () {
+    $form = filledForm()->call('submit');
+    $token = $form->get('token');
+    $this->get($form->effects['redirect'])->assertOk();
+
+    filledForm(['name' => 'Inny Termin'])->call('submit', $token);
+
+    expect(Inquiry::query()->latest('id')->first())->name->toBe('Inny Termin')->corrected_ref->toBeNull();
+});
+
+it('poprawki wysłanego zapytania liczą się do limitu', function () {
+    $form = filledForm();
+    foreach (range(1, 5) as $number) {
+        $form->set('fields.message', "Wersja {$number}")->call('submit')->assertReturned(true);
+        handedOver();
+    }
+
+    $form->set('fields.message', 'Wersja 6')->call('submit')->assertReturned(false)->assertSee('Spróbuj ponownie za kilka minut.');
+    $this->assertDatabaseCount('inquiries', 5);
+});
+
+it('s03-12, s05-3: awaria Vanyard nie zmienia tego, co widzi klient', function () {
+    config(['queue.default' => 'sync', 'services.vanyard.endpoint' => 'https://vanyard.example.com', 'services.vanyard.secret' => 'whsec_YWJj']);
+    Http::fakeSequence('vanyard.example.com*')->push(['id' => 'enq_1'], 201)->push(status: 503)->push(status: 401)->pushFailedConnection();
+
+    $pages = array_map(function (): string {
+        $form = filledForm()->call('submit')->assertReturned(true);
+
+        return (string) preg_replace('/(csrf-token" content|_token" value|data-csrf)="[^"]*"/', '', (string) $this->get($form->effects['redirect'])->assertOk()->getContent());
+    }, range(1, 4));
+
+    expect(Inquiry::query()->orderBy('id')->pluck('vanyard_status')->all())
+        ->toBe([InquiryStatus::Sent, InquiryStatus::Retrying, InquiryStatus::Failed, InquiryStatus::Retrying])
+        ->and($pages[0])->toContain('Dziękujemy')
+        ->and(array_unique($pages))->toHaveCount(1);
 });
 
 it('nieudane próby nie zużywają limitu, a ponowienie zapisanego zapytania zawsze przechodzi', function () {

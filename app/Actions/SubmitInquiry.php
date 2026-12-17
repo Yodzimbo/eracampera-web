@@ -5,39 +5,48 @@ declare(strict_types=1);
 namespace App\Actions;
 
 use App\Data\InquiryData;
+use App\Jobs\SendInquiryToVanyard;
 use App\Models\Inquiry;
+use Illuminate\Support\Facades\DB;
 
 /**
- * Zapisuje zapytanie w bazie. Ten sam numer zgłoszenia to zawsze jedno zapytanie, z danymi z ostatniej wysyłki:
- * klient, do którego nie dotarła odpowiedź, mógł je przed ponowną próbą poprawić.
+ * Zapisuje zapytanie w bazie i w tej samej transakcji dodaje jego wysyłkę do kolejki.
+ * Ponowna wysyłka z tym samym numerem zgłoszenia nie tworzy drugiego zapytania, ale klient, do którego nie dotarła
+ * odpowiedź, mógł poprawić dane. Poprawka zmienia zapytanie, dopóki nie zaczęło ono iść do Vanyard.
  */
 class SubmitInquiry
 {
     public function handle(InquiryData $data): Inquiry
     {
-        $details = [
-            'camper_name' => $data->camper?->name,
-            'camper_class' => $data->camper?->class_key,
-            'pickup_date' => $data->pickupDate,
-            'return_date' => $data->returnDate,
-            'flexible_days' => $data->flexibleDays,
-            'people' => $data->people,
-            'name' => $data->name,
-            'email' => $data->email,
-            'phone' => $data->phone,
-            'message' => $data->message,
-            'consented_at' => now(),
-        ];
+        return DB::transaction(fn (): Inquiry => $this->save($data->externalRef, $data));
+    }
 
-        // Źródło zapytania zostaje z pierwszej wysyłki: do drugiej sesja mogła już wygasnąć.
-        $inquiry = Inquiry::query()->createOrFirst(['external_ref' => $data->externalRef], [
+    private function save(string $externalRef, InquiryData $data, ?Inquiry $corrected = null): Inquiry
+    {
+        $details = [...$data->details(), 'consented_at' => now()];
+
+        // Źródło zapytania zostaje z pierwszej wysyłki: do następnej sesja mogła już wygasnąć.
+        $inquiry = Inquiry::query()->firstOrCreate(['external_ref' => $externalRef], [
             ...$details,
-            'source' => $data->source,
-            'landing_page' => $data->landingPage,
-            'utm' => $data->utm,
+            'source' => $corrected->source ?? $data->source,
+            'landing_page' => $corrected === null ? $data->landingPage : $corrected->landing_page,
+            'utm' => $corrected->utm ?? $data->utm,
+            'corrected_ref' => $corrected?->external_ref,
         ]);
 
-        if (! $inquiry->wasRecentlyCreated) {
+        if ($inquiry->wasRecentlyCreated) {
+            SendInquiryToVanyard::dispatch($inquiry);
+
+            return $inquiry;
+        }
+
+        $inquiry = Inquiry::query()->lockForUpdate()->findOrFail($inquiry->id);
+
+        if ($inquiry->isClosedFor($data)) {
+            return $this->save($inquiry->nextRef(), $data, $inquiry->confirmed_at === null ? $inquiry : null);
+        }
+
+        if ($inquiry->vanyard_payload === null) {
             $inquiry->update($details);
         }
 

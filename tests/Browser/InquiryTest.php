@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use App\Enums\InquirySource;
+use App\Enums\InquiryStatus;
+use App\Integrations\Vanyard\EnquiryPayload;
 use App\Models\Camper;
 use App\Models\Inquiry;
 use App\Models\User;
@@ -205,6 +207,21 @@ it('obsługa czyta wysłane zapytanie w panelu', function () {
     visit('/admin/inquiries')->assertSee('Anna Przykładowa')->assertSee('Elnagh Baron 65');
     visit('/admin/inquiries/'.Inquiry::query()->sole()->id)->assertSee('Jedziemy w góry.')->assertSee('anna@example.com')->assertNoJavaScriptErrors();
 });
+
+it('srv-4: obsługa widzi błąd wysyłki i wysyła zapytanie ponownie', function (int $width) {
+    $this->actingAs(User::factory()->staff()->create());
+    $inquiry = Inquiry::factory()->create([
+        'vanyard_status' => InquiryStatus::Failed, 'vanyard_code' => 401, 'vanyard_attempts' => 1, 'vanyard_message' => 'integration_unauthorized',
+        'message' => 'Czy można zabrać psa?',
+    ]);
+    $inquiry->update(['vanyard_payload' => EnquiryPayload::json($inquiry, true)]);
+
+    $page = visit("/admin/inquiries/{$inquiry->id}")->resize($width, 900)->assertSee('Błąd do sprawdzenia');
+    expect($page->script('document.documentElement.scrollWidth <= window.innerWidth'))->toBeTrue();
+
+    $page->press('Wyślij ponownie')->assertSee('Zapytanie czeka na wysłanie.')->assertSee('Oczekuje')->assertDontSee('Błąd do sprawdzenia')->assertNoJavaScriptErrors();
+    visit('/admin/inquiries')->resize($width, 900)->assertSee('Oczekuje')->assertDontSee('Wyślij ponownie');
+})->with([390, 1440]);
 
 it('s00-1, s03-1: formularz na karcie mieści się w oknie, a cena stoi z lewej albo nad nim', function (int $width, string $slug) {
     $page = visit("/kampery/{$slug}")->resize($width, 900)->assertSee('Cena za dobę')->assertNoSmoke();

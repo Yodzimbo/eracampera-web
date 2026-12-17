@@ -101,6 +101,12 @@ return [
     ],
     'other_term' => 'Jeśli termin będzie zajęty, zaproponujemy inny albo drugi kamper.',
 
+    // Dopiski do wiadomości dla obsługi w Vanyard.
+    'vanyard' => [
+        'correction' => 'Klient poprawił zapytanie. To zastępuje numer :ref.',
+        'flexible' => 'Termin elastyczny: ±:days.',
+    ],
+
     'sent' => [
         'title' => 'Dziękujemy, zapytanie dotarło.',
         'step' => 'Krok :number',

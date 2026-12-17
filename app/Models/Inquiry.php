@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Data\InquiryData;
 use App\Enums\InquirySource;
+use App\Enums\InquiryStatus;
 use Carbon\CarbonImmutable;
 use Database\Factories\InquiryFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -32,28 +34,55 @@ use Ramsey\Uuid\Uuid;
  * @property ?CarbonImmutable $confirmed_at kiedy klient zobaczył potwierdzenie; od tej chwili zapytania nie zmienia kolejna wysyłka
  * @property ?string $landing_page
  * @property array<string, string> $utm
+ * @property InquiryStatus $vanyard_status
+ * @property int $vanyard_attempts
+ * @property ?CarbonImmutable $vanyard_attempted_at
+ * @property ?int $vanyard_code kod ostatniej odpowiedzi
+ * @property ?string $vanyard_message komunikat techniczny dla obsługi
+ * @property ?string $vanyard_id
+ * @property ?string $vanyard_payload treść ostatniej wysyłki, z danymi osobowymi; null, dopóki żadna się nie zaczęła
+ * @property bool $is_test
+ * @property ?string $corrected_ref numer wysłanego już zapytania, które to poprawia
  * @property CarbonImmutable $created_at
  */
 #[Fillable([
     'external_ref', 'source', 'camper_name', 'camper_class', 'pickup_date', 'return_date', 'flexible_days', 'people',
     'name', 'email', 'phone', 'message', 'consented_at', 'confirmed_at', 'landing_page', 'utm',
+    'vanyard_status', 'vanyard_attempts', 'vanyard_attempted_at', 'vanyard_code', 'vanyard_message', 'vanyard_id', 'vanyard_payload',
+    'is_test', 'corrected_ref',
 ])]
 class Inquiry extends Model
 {
     /** @use HasFactory<InquiryFactory> */
     use HasFactory;
 
-    /**
-     * Numer dla wysyłki z formularza. Gdy klient widział już potwierdzenie (np. wysyła z powielonej karty),
-     * to nowe zapytanie. Następny numer wynika z poprzedniego, więc ponowiona wysyłka dostaje ten sam.
-     */
-    public static function openRef(string $externalRef): string
+    /** Numer, pod którym zapisze się wysyłka z formularza. */
+    public static function openRef(InquiryData $data): string
     {
-        while (self::query()->where('external_ref', $externalRef)->whereNotNull('confirmed_at')->exists()) {
-            $externalRef = Uuid::uuid5($externalRef, 'next')->toString();
+        $externalRef = $data->externalRef;
+
+        while (($inquiry = self::query()->where('external_ref', $externalRef)->first())?->isClosedFor($data)) {
+            $externalRef = $inquiry->nextRef();
         }
 
         return $externalRef;
+    }
+
+    /**
+     * Czy ta wysyłka to już następne zapytanie. Tak jest, gdy klient widział potwierdzenie (np. wysyła z powielonej karty),
+     * gdy poprawił dane, które zaczęły iść do Vanyard, i gdy taka poprawka już istnieje.
+     */
+    public function isClosedFor(InquiryData $data): bool
+    {
+        return $this->confirmed_at !== null
+            || ($this->vanyard_payload !== null && (clone $this)->fill($data->details())->isDirty())
+            || self::query()->where('external_ref', $this->nextRef())->exists();
+    }
+
+    /** Następny numer wynika z poprzedniego, więc ponowiona wysyłka dostaje ten sam. */
+    public function nextRef(): string
+    {
+        return Uuid::uuid5($this->external_ref, 'next')->toString();
     }
 
     public function days(): int
@@ -96,6 +125,11 @@ class Inquiry extends Model
             'consented_at' => 'immutable_datetime',
             'confirmed_at' => 'immutable_datetime',
             'utm' => 'array',
+            'vanyard_status' => InquiryStatus::class,
+            'vanyard_attempts' => 'integer',
+            'vanyard_attempted_at' => 'immutable_datetime',
+            'vanyard_code' => 'integer',
+            'is_test' => 'boolean',
             'created_at' => 'immutable_datetime',
         ];
     }

@@ -2,15 +2,22 @@
 
 declare(strict_types=1);
 
+use App\Actions\ResendInquiry;
+use App\Enums\InquiryStatus;
+use App\Filament\Resources\Inquiries\InquiryResource;
 use App\Filament\Resources\Inquiries\Pages\ListInquiries;
+use App\Filament\Resources\Inquiries\Pages\ViewInquiry;
+use App\Jobs\SendInquiryToVanyard;
 use App\Models\Inquiry;
 use App\Models\User;
+use Filament\Actions\Testing\TestAction;
+use Illuminate\Support\Facades\Queue;
 
 use function Pest\Laravel\actingAs;
 use function Pest\Livewire\livewire;
 
 it('nie wpuszcza nikogo spoza obsługi', function () {
-    $inquiry = Inquiry::factory()->create();
+    $inquiry = Inquiry::factory()->create(['vanyard_status' => InquiryStatus::Failed]);
 
     foreach (['/admin/inquiries', "/admin/inquiries/{$inquiry->id}"] as $url) {
         $this->get($url)->assertRedirect('/admin/login');
@@ -23,12 +30,12 @@ it('nie wpuszcza nikogo spoza obsługi', function () {
     foreach (['viewAny', 'create', 'deleteAny', 'reorder'] as $ability) {
         expect($user->can($ability, Inquiry::class))->toBeFalse();
     }
-    foreach (['view', 'update', 'delete'] as $ability) {
+    foreach (['view', 'update', 'delete', 'resend'] as $ability) {
         expect($user->can($ability, $inquiry))->toBeFalse();
     }
 });
 
-it('obsługa tylko czyta zapytania', function () {
+it('obsługa nie tworzy, nie zmienia i nie usuwa zapytań', function () {
     $inquiry = Inquiry::factory()->create();
     $staff = User::factory()->staff()->create();
 
@@ -57,3 +64,47 @@ it('obsługa widzi najnowsze zapytanie na górze i wszystkie jego dane', functio
         '04.02.2027 00:30', 'Strona zapytania', '/kampery', 'google / cpc', $inquiry->external_ref,
     ]);
 });
+
+it('obsługa widzi stan wysyłki, powód błędu i dokładną treść', function () {
+    actingAs(User::factory()->staff()->create());
+    $inquiry = Inquiry::factory()->create([
+        'vanyard_status' => InquiryStatus::Failed, 'vanyard_attempts' => 7, 'vanyard_attempted_at' => '2027-02-03 12:00:00', 'vanyard_code' => 401,
+        'vanyard_message' => 'integration_unauthorized', 'vanyard_payload' => '{"party_size":2}', 'is_test' => true,
+        'corrected_ref' => '7c9e6679-7425-40de-944b-e07fc1f90ae7',
+    ]);
+
+    $this->get("/admin/inquiries/{$inquiry->id}")->assertOk()->assertSeeInOrder([
+        '7c9e6679-7425-40de-944b-e07fc1f90ae7', 'Błąd do sprawdzenia', 'Test', '7', '03.02.2027 13:00', '401', 'integration_unauthorized', '{"party_size":2}',
+    ]);
+    $this->get('/admin/inquiries/'.Inquiry::factory()->create()->id)->assertOk()->assertSee('Oczekuje')->assertDontSee(['Poprawia zapytanie', 'Prawdziwe']);
+});
+
+it('lista ma filtr po stanie wysyłki, a menu liczbę błędów', function () {
+    actingAs(User::factory()->staff()->create());
+    $inquiries = array_map(fn (InquiryStatus $status): Inquiry => Inquiry::factory()->create(['vanyard_status' => $status]), InquiryStatus::cases());
+    $failed = array_pop($inquiries);
+
+    livewire(ListInquiries::class)
+        ->assertSeeInOrder(['Błąd do sprawdzenia', 'Ponawianie', 'Duplikat', 'Wysłane', 'Oczekuje'])
+        ->filterTable('vanyard_status', InquiryStatus::Failed->value)
+        ->assertCanSeeTableRecords([$failed])->assertCanNotSeeTableRecords($inquiries);
+
+    expect(InquiryResource::getNavigationBadge())->toBe('1');
+    $failed->update(['vanyard_status' => InquiryStatus::Sent]);
+    expect(InquiryResource::getNavigationBadge())->toBeNull();
+});
+
+it('srv-4: „Wyślij ponownie” działa tylko po błędzie i dodaje jedną wysyłkę', function (string $page) {
+    Queue::fake();
+    actingAs(User::factory()->staff()->create());
+    $inquiry = Inquiry::factory()->create(['vanyard_status' => InquiryStatus::Failed]);
+
+    $component = $page === ListInquiries::class ? livewire($page) : livewire($page, ['record' => $inquiry->id]);
+    $action = $page === ListInquiries::class ? TestAction::make('resend')->table($inquiry) : 'resend';
+
+    $component->assertActionVisible($action)->callAction($action)->assertNotified()->assertActionHidden($action);
+
+    expect($inquiry->refresh()->vanyard_status)->toBe(InquiryStatus::Pending)
+        ->and(app(ResendInquiry::class)->handle($inquiry))->toBeFalse();
+    Queue::assertPushed(SendInquiryToVanyard::class, 1);
+})->with([ListInquiries::class, ViewInquiry::class]);

@@ -10,4 +10,9 @@ use Filament\Resources\Pages\ViewRecord;
 class ViewInquiry extends ViewRecord
 {
     protected static string $resource = InquiryResource::class;
+
+    protected function getHeaderActions(): array
+    {
+        return [InquiryResource::resendAction()];
+    }
 }

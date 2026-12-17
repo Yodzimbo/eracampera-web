@@ -7,11 +7,15 @@ use App\Models\Camper;
 use Dom\Element;
 use Dom\HTMLDocument;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 // Testy funkcji nie wymagają zbudowanych stylów.
 pest()->extend(TestCase::class)->use(RefreshDatabase::class)
-    ->beforeEach(fn () => $this->withoutVite())
+    ->beforeEach(function () {
+        $this->withoutVite();
+        Http::preventStrayRequests();
+    })
     ->in('Feature');
 
 // Testy w przeglądarce sprawdzają prawdziwy wygląd, więc wymagają `npm run build`.
