@@ -1,5 +1,6 @@
 import './carousel';
 import './camper-type';
+import './compare';
 import './floor-plan';
 import './inquiry-fallback';
 import './parallax';

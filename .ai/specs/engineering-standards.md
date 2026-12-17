@@ -67,7 +67,7 @@ Komponenty Livewire zapisujemy jako klasy, nie w jednym pliku z widokiem: Larast
 
 - Kontroler, Livewire i Filament wołają akcje. Akcje wołają modele i integracje. Nigdy odwrotnie.
 - Ta sama operacja z formularza i z panelu to ta sama akcja.
-- Livewire tylko tam, gdzie strona musi reagować: formularze zapytania i porównanie kamperów. Reszta to zwykły Blade, żeby strona była lekka.
+- Livewire tylko tam, gdzie strona musi reagować: formularze zapytania. Reszta to zwykły Blade, żeby strona była lekka. Porównanie kamperów składa serwer z adresu `?modele=`, a `compare.js` tylko pamięta wybór.
 - Widok nie pyta bazy. Dane przygotowuje kontroler albo komponent.
 
 ### Jedno źródło liczb
@@ -76,6 +76,7 @@ Komponenty Livewire zapisujemy jako klasy, nie w jednym pliku z widokiem: Larast
 - Kwoty trzymamy w groszach jako liczby całkowite (`price_per_day_grosze`). Formatuje je jeden wspólny komponent (`<x-price>`), a w panelu wpisuje jedno pole (`MoneyInput`).
 - Dane firmy i warunki najmu czytamy przez `CompanySettings::current()` i `RentalTerms::current()`. Pole może być puste (`null`): strona nie pokazuje wtedy ani wartości, ani etykiety.
 - Liczby w tekstach z panelu to zmienne (`ContentVariables`). Pola z tekstem dają `VariableFields` (reguła `KnownVariables`), odpowiedź z edytora pokazuje `ContentVariables::html()`, a dokumenty na odbiór są tylko w `RentalTerms::$pickup_documents`.
+- Pola kampera w kolejności z karty daje `CamperFields`. Korzystają z niego karta i porównanie, więc nowe pole dopisujemy raz.
 - Numer telefonu pokazuje tylko `<x-phone-link>`.
 - Treść ze statusem (`PublicationStatus`) strona czyta zawsze przez zakres `published()`. Szkicu nie widzi nikt poza panelem.
 - Dokumenty prawne (`LegalDocument`) są wyjątkiem od zmiennych: tekst zatwierdzony przez prawnika nie zmienia się sam. Linki do nich daje tylko `LegalLinks`, które pomija projekty.

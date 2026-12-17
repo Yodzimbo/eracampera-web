@@ -1,4 +1,3 @@
-{{-- „Dodaj do porównania” i pasek porównania dojdą w #28. --}}
 <x-layout :title="__('campers.title')" :description="__('campers.fleet.text')">
     <section @class(['pt-(--space-section)', 'pb-(--space-section)' => $campers->isEmpty()]) aria-labelledby="kampery-h1">
         <div class="wrap">
@@ -26,9 +25,12 @@
             <div class="wrap">
                 <h2 id="flota-h2" class="text-h2 font-normal tracking-display">{{ __('campers.fleet.title') }}</h2>
                 <p class="mt-4 text-body text-ink-muted">{{ __('campers.fleet.text') }}</p>
-                <x-camper-fleet :campers="$campers" :price-from="$priceFrom" />
+                <x-camper-fleet :campers="$campers" :price-from="$priceFrom" :comparable="$campers->count() > 1" />
             </div>
         </section>
         <x-floor-plan-dialog />
+        @if ($campers->count() > 1)
+            <x-compare-tray :campers="$campers" />
+        @endif
     @endif
 </x-layout>

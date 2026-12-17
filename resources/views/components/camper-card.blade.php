@@ -1,7 +1,8 @@
 {{--
     Kafel kampera. Zdjęcie i nazwa prowadzą tam, gdzie „Zobacz kampera” (D49).
+    `comparable`: „Dodaj do porównania”, tylko na liście kamperów (D79).
 --}}
-@props(['camper', 'priceFrom' => null])
+@props(['camper', 'priceFrom' => null, 'comparable' => false])
 @php
     $url = route('campers.show', $camper->slug);
 @endphp
@@ -31,4 +32,7 @@
         <a href="{{ $url }}" class="tlink">{{ __('campers.card.link') }} <x-arrow /></a>
         <a href="{{ route('inquiries.create', ['kamper' => $camper->slug]) }}" class="tlink font-medium decoration-line-strong decoration-1">{{ __('campers.card.inquiry') }}</a>
     </div>
+    @if ($comparable)
+        <x-compare-toggle :camper="$camper" class="mt-3 w-full border-t border-line pt-1" />
+    @endif
 </article>

@@ -1,6 +1,5 @@
 {{--
     Karta kampera według docs/design/standard-karty-kampera.md, jeden układ dla każdego modelu.
-    „Dodaj do porównania” w #28.
 --}}
 @php
     $priceFrom = $page->priceFrom();
@@ -53,6 +52,16 @@
             <p class="border-t border-line-strong pt-3"><span class="text-small text-ink-muted">{{ __('camper.best_for') }}</span> <strong class="font-semibold">{{ implode(' · ', $camper->best_for) }}</strong></p>
             @if ($camper->alternative)
                 <p class="mt-2 flex flex-wrap items-center gap-x-2"><span class="text-ink-muted">{{ $camper->alternative_question }}</span> <a href="{{ route('campers.show', $camper->alternative->slug) }}" class="tlink">{{ __('campers.see', ['name' => $camper->alternative->model_name]) }} <x-arrow /></a></p>
+            @endif
+            @if ($comparable->count() > 1)
+                <div class="mt-2 flex flex-wrap items-center gap-x-6 noscript:hidden" data-compare="{{ $comparable->pluck('model_name', 'slug')->toJson() }}" data-max="{{ \App\View\CamperComparison::MAX_CAMPERS }}">
+                    <x-compare-toggle :camper="$camper" />
+                    <div aria-live="polite">
+                        <p class="text-small text-ink-muted" data-compare-one hidden>{{ __('compare.one_on_card') }}</p>
+                        <p class="text-small text-ink-muted" data-compare-full hidden>{{ __('compare.full', ['max' => \App\View\CamperComparison::MAX_CAMPERS]) }}</p>
+                        <a href="{{ route('campers.compare') }}" class="tlink" data-compare-link hidden><span>{{ __('compare.link_on_card') }} (<span data-compare-count></span>)</span> <x-arrow /></a>
+                    </div>
+                </div>
             @endif
         </section>
     </div>
