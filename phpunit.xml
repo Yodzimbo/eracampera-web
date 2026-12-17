@@ -38,6 +38,7 @@
         <env name="VANYARD_SECRET" value=""/>
         <env name="VANYARD_TEST" value="true"/>
         <env name="SERVICE_WORKER" value="false"/>
+        <env name="SEARCH_INDEXING" value="true"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
     </php>

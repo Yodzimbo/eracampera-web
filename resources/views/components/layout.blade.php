@@ -10,6 +10,9 @@
     @endif
     @if ($noindex)
         <meta name="robots" content="noindex">
+    @else
+        {{-- Bez parametrów: /kampery?typ=… i /zapytanie?kamper=… to dla wyszukiwarki ta sama strona. --}}
+        <link rel="canonical" href="{{ url()->current() }}">
     @endif
     {{-- Kolor paska przeglądarki to tło nagłówka: --krem-100 z tokens.css. --}}
     <meta name="theme-color" content="#F6F1EA">
