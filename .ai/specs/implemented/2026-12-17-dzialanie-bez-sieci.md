@@ -26,7 +26,7 @@ Po pierwszej wizycie telefon ma w pamięci Księgę, kontakt i stronę „Jeste�
 - **Adres z parametrami** (`?od=`, `utm_*`) nie jest zapamiętywany, tylko ta sama strona bez nich.
 - **Zdjęcia** zostają te, które klient widział, najwyżej 80. Zdjęcia strony kontaktu zawsze.
 - **Po wdrożeniu nowej wersji** przeglądarka pobiera zapamiętane strony od nowa i usuwa stare pliki.
-- **Wyłącznik:** `SERVICE_WORKER=false` wyrejestrowuje skrypt i czyści pamięć przy następnej wizycie. Poza produkcją jest wyłączony, bo pod `127.0.0.1` przejąłby inne projekty.
+- **Wyłącznik:** `SERVICE_WORKER=false` podaje pod `/sw.js` skrypt, który usuwa pamięć i się wyrejestrowuje. Przeglądarka sprawdza ten adres przy każdym wejściu, także gdy stronę ma z pamięci. Poza produkcją jest wyłączony, bo pod `127.0.0.1` przejąłby inne projekty.
 
 ## 📝 Ikona
 

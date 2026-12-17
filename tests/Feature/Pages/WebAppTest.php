@@ -47,6 +47,8 @@ it('skrypt działania bez sieci ma wersję, która zmienia się razem z plikami'
     config(['pwa.service_worker' => true]);
     $public = sys_get_temp_dir().'/eracampera-'.uniqid();
     File::ensureDirectoryExists("{$public}/build");
+    File::ensureDirectoryExists("{$public}/images");
+    File::put("{$public}/images/logo-badge.png", 'pierwsze logo');
     $this->app->usePublicPath($public);
 
     $build = function (string $style) use ($public): string {
@@ -62,10 +64,13 @@ it('skrypt działania bez sieci ma wersję, która zmienia się razem z plikami'
     };
     $first = $build('app-1.css');
     $second = $build('app-2.css');
+    File::put("{$public}/images/logo-badge.png", 'nowe logo');
+    $third = $build('app-2.css');
     File::deleteDirectory($public);
 
     expect($first)->toContain('"/build/assets/app-1.css","/build/assets/kroj.woff2","/images/logo-badge.png"')->not->toContain('kroj.woff"')
-        ->and(strtok($first, "\n"))->toStartWith("const VERSION = '")->not->toBe(strtok($second, "\n"));
+        ->and(strtok($first, "\n"))->toStartWith("const VERSION = '")->not->toBe(strtok($second, "\n"))
+        ->and(strtok($second, "\n"))->not->toBe(strtok($third, "\n"));
 });
 
 it('bez zbudowanych plików zapamiętuje same strony i logo', function () {
@@ -76,7 +81,7 @@ it('bez zbudowanych plików zapamiętuje same strony i logo', function () {
 
 it('wyłącznik zatrzymuje działanie bez sieci', function () {
     config(['pwa.service_worker' => false]);
-    $this->get('/sw.js')->assertNotFound();
+    $this->get('/sw.js')->assertOk()->assertHeader('Cache-Control', 'no-cache, private')->assertSee('registration.unregister()', escape: false)->assertDontSee('SETTINGS');
     $this->get('/')->assertDontSee('data-service-worker', escape: false);
 
     config(['pwa.service_worker' => true]);

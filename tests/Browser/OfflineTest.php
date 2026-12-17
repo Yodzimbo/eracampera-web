@@ -91,7 +91,7 @@ it('s04-7, s05-7: zapytanie, potwierdzenie i porównanie bez sieci to strona off
     $page->offline()->navigate($path)->assertSee('Jesteś offline');
     $aboutInquiry ? $page->assertSee('Zapytanie wyślesz, gdy wróci sieć') : $page->assertDontSee('Zapytanie wyślesz');
     $page->online();
-})->with([['/zapytanie', true], ['/zapytanie/wyslano', true], ['/kampery/porownaj?modele=baron-573,baron-65', false]]);
+})->with([['/zapytanie', true], ['/zapytanie/wyslano', false], ['/kampery/porownaj?modele=baron-573,baron-65', false]]);
 
 it('s16-2: „Spróbuj ponownie” mówi o braku sieci, a po jej powrocie otwiera stronę, na którą klient chciał wejść', function () {
     $page = visit('/');
@@ -114,6 +114,15 @@ it('panel, formularz i adresy z parametrami nie trafiają do pamięci', function
 
     $saved = savedPaths($page);
     $withQuery = $page->script('(async () => (await Promise.all((await caches.keys()).map(async (name) => (await (await caches.open(name)).keys()).map(({ url }) => new URL(url))))).flat().filter(({ pathname, search }) => search && !pathname.endsWith(".js")).length)()');
+
+    // Strona z adresu z parametrami jest pobrana od nowa bez nich, a nie zapisana pod krótszym adresem.
+    expect($page->script('caches.match("/cennik").then((saved) => new URL(saved.url).search)'))->toBe('');
+
+    // Zdjęcie oglądane w panelu też nie trafia do pamięci, a to samo zdjęcie na stronie trafia.
+    $page->script('fetch("/storage/campers/baron65-rzut.svg", { referrer: "/admin/login" })');
+    $page->script('fetch("/storage/campers/baron573-rzut.svg")');
+    waitForSaved($page, '/storage/campers/baron573-rzut.svg');
+    expect(savedPaths($page))->not->toContain('/storage/campers/baron65-rzut.svg');
 
     expect(array_filter($saved, fn (string $path): bool => preg_match('#^/(admin|zapytanie|kampery/porownaj|nie-ma|filament|js|css)#', $path) === 1))->toBe([])
         ->and($withQuery)->toBe(0);
@@ -193,11 +202,55 @@ it('po wdrożeniu nowej wersji zapamiętane strony są pobrane od nowa, a stara 
     $page->online();
 });
 
+it('Księga i kontakt odświeżają się w tle, gdy klient ogląda inne strony', function () {
+    $page = visit('/kampery/baron-573')->assertSee('Parametry techniczne');
+    waitForSaved($page, '/kontakt', '/offline');
+
+    // Zapis sprzed dwóch godzin.
+    $page->script('(async () => {
+        const name = (await caches.keys()).find((cache) => cache.startsWith("eracampera-strony-"));
+        const cache = await caches.open(name);
+        const saved = await cache.match("/kontakt");
+        const headers = new Headers(saved.headers);
+        headers.set("Date", new Date(Date.now() - 2 * 60 * 60 * 1000).toUTCString());
+        await cache.put("/kontakt", new Response(await saved.text(), { headers }));
+    })()');
+    CompanySettings::current()->update(['phone' => '+48 611 222 333']);
+
+    $page->navigate('/cennik')->assertSee('Cennik');
+    $fresh = $page->script('(async () => {
+        for (let attempt = 0; attempt < 100; attempt++) {
+            if ((await (await caches.match("/kontakt")).text()).includes("+48 611 222 333")) { return true; }
+            await new Promise((resolve) => setTimeout(resolve, 100));
+        }
+        return false;
+    })()');
+
+    expect($fresh)->toBeTrue();
+    $page->offline()->navigate('/kontakt')->assertSee('+48 611 222 333');
+    $page->online();
+});
+
+it('świeży zapis Księgi nie jest pobierany drugi raz', function () {
+    $downloads = 0;
+    Event::listen(RequestHandled::class, function (RequestHandled $event) use (&$downloads): void {
+        $downloads += $event->request->getPathInfo() === '/kontakt' ? 1 : 0;
+    });
+
+    $page = visit('/cennik');
+    waitForSaved($page, '/kontakt');
+    $page->navigate('/faq')->assertSee('Kaucja')->navigate('/o-nas')->assertSee('O nas');
+
+    expect($downloads)->toBe(1);
+});
+
 it('wyłącznik wyrejestrowuje skrypt i czyści pamięć', function () {
     $page = visit('/cennik');
     waitForSaved($page, '/offline', '/cennik');
 
     config(['pwa.service_worker' => false]);
+    // Pamięć założona od nowa przez zapis, który trwał w chwili wyłączenia.
+    $page->script('caches.open("eracampera-strony-po-wylaczeniu")');
     $page->navigate('/faq')->assertSee('Kaucja');
 
     $left = $page->script('(async () => {

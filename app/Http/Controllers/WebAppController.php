@@ -21,16 +21,27 @@ class WebAppController extends Controller
         return view('pages.offline', ['company' => CompanySettings::current()]);
     }
 
-    /** Skrypt musi być pod „/”, bo obejmuje strony tylko ze swojego katalogu i głębiej. */
+    /**
+     * Skrypt musi być pod „/”, bo obejmuje strony tylko ze swojego katalogu i głębiej. Wyłączony to skrypt,
+     * który sprząta po poprzednim: zwykłe 404 zostawiłoby u klienta stary skrypt i jego pamięć.
+     */
     public function serviceWorker(): Response
     {
-        abort_unless((bool) config('pwa.service_worker'), 404);
+        if (! config('pwa.service_worker')) {
+            return $this->script(File::get(resource_path('js/service-worker-off.js')));
+        }
 
         $settings = json_encode(OfflinePages::settings(), JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
         $script = File::get(resource_path('js/service-worker.js'));
-        $version = substr(hash('sha256', $settings.$script), 0, 12);
+        // Logo nie ma skrótu w nazwie, więc jego podmiana też musi zmienić wersję.
+        $version = substr(hash('sha256', $settings.$script.File::hash(public_path('images/logo-badge.png'))), 0, 12);
 
-        return response("const VERSION = '{$version}';\nconst SETTINGS = {$settings};\n\n{$script}", headers: [
+        return $this->script("const VERSION = '{$version}';\nconst SETTINGS = {$settings};\n\n{$script}");
+    }
+
+    private function script(string $script): Response
+    {
+        return response($script, headers: [
             'Content-Type' => 'text/javascript; charset=utf-8',
             'Cache-Control' => 'no-cache',
         ]);

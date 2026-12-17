@@ -12,15 +12,17 @@ const turnOn = async () => {
     }
 };
 
-// Wyłącznik (SERVICE_WORKER=false): sprząta po skrypcie, który klient ma z wcześniejszej wizyty.
+// Wyłącznik (SERVICE_WORKER=false): sprząta po skrypcie z wcześniejszej wizyty. Pamięć usuwa zawsze,
+// bo zapis w tle trwający w chwili wyłączenia mógł ją założyć od nowa już po wyrejestrowaniu.
 const turnOff = async () => {
     const registration = await navigator.serviceWorker.getRegistration();
 
     if (new URL(registration?.active?.scriptURL ?? location.href).pathname === '/sw.js') {
         await registration.unregister();
-        const ours = (await caches.keys()).filter((name) => name.startsWith('eracampera-'));
-        await Promise.all(ours.map((name) => caches.delete(name)));
     }
+
+    const ours = (await caches.keys()).filter((name) => name.startsWith('eracampera-'));
+    await Promise.all(ours.map((name) => caches.delete(name)));
 };
 
 // Po wczytaniu strony, żeby pobieranie w tle nie opóźniało tego, co klient ogląda. Bez HTTPS przeglądarka tego nie ma.
@@ -35,7 +37,8 @@ if (retry) {
     const own = retry.dataset.retry;
     const message = document.querySelector('[data-still-offline]');
     const inquiry = document.querySelector('[data-offline-inquiry]');
-    inquiry.hidden = !location.pathname.startsWith(inquiry.dataset.offlineInquiry);
+    // Pod adresem potwierdzenia zapytanie już jest wysłane, więc nie namawiamy do drugiego.
+    inquiry.hidden = location.pathname !== inquiry.dataset.offlineInquiry;
 
     retry.addEventListener('click', async () => {
         message.hidden = true;
