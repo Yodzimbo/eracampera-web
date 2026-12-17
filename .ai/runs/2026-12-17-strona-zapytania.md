@@ -23,3 +23,6 @@ Do #22 i #23: ponowienie zapisanego zapytania nie może drugi raz uruchamiać wy
 
 2026-12-17. Po trzecim sprawdzeniu PR #39: numer zgłoszenia idzie razem z `submit(token)`, bez osobnego żądania, które mogło się nie udać. Zapytanie z obejrzanym potwierdzeniem (`confirmed_at`) jest zamknięte, a kopia formularza dostaje numer wyliczony z poprzedniego. Dane wracają tylko pod tym samym adresem.
 Zostaje: wysyłki dokładnie w tej samej chwili mogą nieco przekroczyć limit 5 (8 z 10 w próbie). Zwykłemu klientowi to nie szkodzi.
+
+2026-12-17. Sprawdzenie końcowe PR #39 bez uwag blokujących. Numer zgłoszenia z przeglądarki musi być UUID, inaczej spreparowana wartość dawała błąd 500 i identyfikator sesji w logu.
+Przyjęte bez zmian, bardzo mało prawdopodobne: pierwsza wysyłka, która utknie w sieci dłużej niż cała druga, tworzy duplikat; kopia karty wysłana po „Brak sieci” zastępuje niepotwierdzone zapytanie.

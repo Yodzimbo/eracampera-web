@@ -214,10 +214,13 @@ class InquiryForm extends Component
     private function refFrom(string $token): string
     {
         try {
-            return $token === '' ? $this->externalRef : Crypt::decryptString($token);
+            $externalRef = Crypt::decryptString($token);
         } catch (DecryptException) {
             return $this->externalRef;
         }
+
+        // Tym samym kluczem zaszyfrowane są ciasteczka, więc sam odczyt nie dowodzi, że to numer zgłoszenia.
+        return Str::isUuid($externalRef) ? $externalRef : $this->externalRef;
     }
 
     /** Odpowiedź na poprzednią próbę mogła nie dotrzeć do klienta. */

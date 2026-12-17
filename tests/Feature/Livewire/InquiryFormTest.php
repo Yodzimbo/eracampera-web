@@ -10,6 +10,7 @@ use App\Models\Camper;
 use App\Models\CompanySettings;
 use App\Models\Inquiry;
 use App\Models\Season;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
@@ -310,7 +311,8 @@ it('po odświeżeniu numer z przeglądarki daje jedno zapytanie, a podrobiony je
     expect(Inquiry::query()->sole()->name)->toBe('Anna Nowa');
 
     filledForm()->call('submit', 'podrobiony')->assertReturned(true);
-    $this->assertDatabaseCount('inquiries', 2);
+    filledForm()->call('submit', Crypt::encryptString('identyfikator-sesji'))->assertReturned(true);
+    $this->assertDatabaseCount('inquiries', 3);
 });
 
 it('powielone karty nie nadpisują potwierdzonych zapytań, a ponowiona wysyłka z kopii nie tworzy drugiego', function (bool $hasSession) {
