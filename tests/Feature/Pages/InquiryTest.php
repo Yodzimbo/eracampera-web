@@ -57,6 +57,15 @@ it('s05-1, s05-2, s05-5, s05-8: potwierdzenie ma trzy kroki i podsumowanie, bez 
     expect($response->headers->get('Cache-Control'))->toContain('no-store');
 });
 
+it('s05-4: zdanie o mailu jest tylko wtedy, gdy klient podał e-mail', function () {
+    $sentence = 'Podsumowanie zapytania i te kroki wysyłamy też na adres';
+    $withEmail = Inquiry::factory()->create();
+    $withoutEmail = Inquiry::factory()->create(['email' => null, 'phone' => '600 100 200']);
+
+    $this->withSession([InquiryForm::SENT_INQUIRY => $withEmail->id])->get('/zapytanie/wyslano')->assertSeeText("{$sentence} anna@example.com.");
+    $this->withSession([InquiryForm::SENT_INQUIRY => $withoutEmail->id])->get('/zapytanie/wyslano')->assertOk()->assertDontSeeText($sentence);
+});
+
 it('s05-6: potwierdzenie bez wysłanego zapytania prowadzi do formularza', function () {
     Inquiry::factory()->create();
 

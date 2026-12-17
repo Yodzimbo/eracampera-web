@@ -86,12 +86,12 @@ it('s04-2: po szybkim formularzu kursor stoi na pustym polu, a wyjście z niego 
     $page->keys('#pole-name', 'Tab')->wait(1)->assertDontSee('Podaj imię i nazwisko.');
 });
 
-it('s03-11, s05-6: dwa szybkie kliknięcia i odświeżenie to jedno zapytanie, a „wstecz” pokazuje pusty formularz', function () {
+it('s03-11, s05-4, s05-6: dwa szybkie kliknięcia i odświeżenie to jedno zapytanie, a „wstecz” pokazuje pusty formularz', function () {
     $page = fillInquiry(visit('/zapytanie'), $this->pickup, $this->return);
     $page->script('const button = document.querySelector("button[type=submit]"); button.click(); button.click();');
     $page->assertSee('Dziękujemy, zapytanie dotarło.');
 
-    $page->refresh()->assertSee('Dziękujemy, zapytanie dotarło.')->assertSee('anna@example.com');
+    $page->refresh()->assertSee('Dziękujemy, zapytanie dotarło.')->assertSee('wysyłamy też na adres anna@example.com.');
     expect(Inquiry::query()->count())->toBe(1);
 
     $page->back()->assertPathIs('/zapytanie')->wait(1)->assertValue('#pole-name', '')->assertValue('#pole-email', '');

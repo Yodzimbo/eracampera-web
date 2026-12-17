@@ -28,7 +28,7 @@ use Ramsey\Uuid\Uuid;
  * @property CarbonImmutable $return_date
  * @property int $flexible_days o tyle dni klient może przesunąć termin
  * @property int $people
- * @property string $name
+ * @property ?string $name null tylko po usunięciu danych osobowych
  * @property ?string $email
  * @property ?string $phone
  * @property ?string $message
@@ -45,6 +45,8 @@ use Ramsey\Uuid\Uuid;
  * @property ?string $vanyard_payload treść ostatniej wysyłki, z danymi osobowymi; null, dopóki żadna się nie zaczęła
  * @property bool $is_test
  * @property ?string $corrected_ref numer wysłanego już zapytania, które to poprawia
+ * @property ?CarbonImmutable $mails_started_at kiedy ruszył pierwszy mail o tym zapytaniu
+ * @property ?CarbonImmutable $anonymized_at kiedy usunięto dane osobowe
  * @property CarbonImmutable $created_at
  * @property CarbonImmutable $updated_at
  */
@@ -52,7 +54,7 @@ use Ramsey\Uuid\Uuid;
     'external_ref', 'source', 'camper_name', 'camper_class', 'pickup_date', 'return_date', 'flexible_days', 'people',
     'name', 'email', 'phone', 'message', 'consented_at', 'confirmed_at', 'landing_page', 'utm',
     'vanyard_status', 'vanyard_attempts', 'vanyard_attempted_at', 'vanyard_code', 'vanyard_message', 'vanyard_id', 'vanyard_payload',
-    'is_test', 'corrected_ref',
+    'is_test', 'corrected_ref', 'mails_started_at', 'anonymized_at',
 ])]
 class Inquiry extends Model
 {
@@ -75,13 +77,19 @@ class Inquiry extends Model
 
     /**
      * Czy ta wysyłka to już następne zapytanie. Tak jest, gdy klient widział potwierdzenie (np. wysyła z powielonej karty),
-     * gdy poprawił dane, które zaczęły iść do Vanyard, i gdy taka poprawka już istnieje.
+     * gdy poprawił dane, które zaczęły już iść do Vanyard albo mailem, i gdy taka poprawka już istnieje.
      */
     public function isClosedFor(InquiryData $data): bool
     {
         return $this->confirmed_at !== null
-            || ($this->vanyard_payload !== null && (clone $this)->fill($data->details())->isDirty())
+            || ($this->isLocked() && (clone $this)->fill($data->details())->isDirty())
             || self::query()->where('external_ref', $this->nextRef())->exists();
+    }
+
+    /** Czy dane wyszły już do Vanyard albo mailem, albo zostały usunięte. Takiego zapytania nie zmieniamy. */
+    public function isLocked(): bool
+    {
+        return $this->vanyard_payload !== null || $this->mails_started_at !== null || $this->anonymized_at !== null;
     }
 
     /** Następny numer wynika z poprzedniego, więc ponowiona wysyłka dostaje ten sam. */
@@ -93,14 +101,14 @@ class Inquiry extends Model
     /**
      * Zapytania, którymi musi się zająć obsługa: z błędem albo bez żadnej zmiany od dwóch dób. Najdłuższa przerwa między
      * próbami to doba, więc coś tu utknęło. Gdy stała cała kolejka, dawne zadanie jeszcze czeka, ale drugie nie szkodzi:
-     * zadanie pomija dostarczone zapytanie, a numer zgłoszenia jest ten sam. Ten sam warunek ma needsResend().
+     * zadanie pomija dostarczone zapytanie, a numer zgłoszenia jest ten sam. Po usunięciu danych nie ma już czego wysłać. Ten sam warunek ma needsResend().
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
     protected function undelivered(Builder $query): void
     {
-        $query->where(fn (Builder $query) => $query
+        $query->whereNull('anonymized_at')->where(fn (Builder $query) => $query
             ->where('vanyard_status', InquiryStatus::Failed)
             ->orWhere(fn (Builder $query) => $query
                 ->whereIn('vanyard_status', [InquiryStatus::Pending, InquiryStatus::Retrying])
@@ -109,8 +117,8 @@ class Inquiry extends Model
 
     public function needsResend(): bool
     {
-        return $this->vanyard_status === InquiryStatus::Failed
-            || (! $this->vanyard_status->isDelivered() && $this->updated_at->lt(now()->subDays(self::STUCK_AFTER_DAYS)));
+        return $this->anonymized_at === null && ($this->vanyard_status === InquiryStatus::Failed
+            || (! $this->vanyard_status->isDelivered() && $this->updated_at->lt(now()->subDays(self::STUCK_AFTER_DAYS))));
     }
 
     public function days(): int
@@ -158,6 +166,8 @@ class Inquiry extends Model
             'vanyard_attempted_at' => 'immutable_datetime',
             'vanyard_code' => 'integer',
             'is_test' => 'boolean',
+            'mails_started_at' => 'immutable_datetime',
+            'anonymized_at' => 'immutable_datetime',
             'created_at' => 'immutable_datetime',
             'updated_at' => 'immutable_datetime',
         ];

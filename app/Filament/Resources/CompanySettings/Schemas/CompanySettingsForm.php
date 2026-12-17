@@ -23,7 +23,7 @@ class CompanySettingsForm
                     ->columns(2)
                     ->components([
                         self::phone('phone')->label('Telefon'),
-                        TextInput::make('email')->label('E-mail')->trim()->email()->maxLength(255),
+                        TextInput::make('email')->label('E-mail')->helperText('Widać go na stronie. Tu przychodzi też kopia każdego zapytania.')->trim()->email()->maxLength(255),
                         TextInput::make('pickup_address')
                             ->label('Adres odbioru i zwrotu')
                             ->columnSpanFull()

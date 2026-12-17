@@ -56,7 +56,9 @@ class InquiryResource extends Resource
                     TextEntry::make('message')->label('Wiadomość')->placeholder('brak')->extraAttributes(['style' => 'white-space: pre-line'])->columnSpanFull(),
                 ]),
                 Section::make('Kontakt')->columns(2)->components([
-                    TextEntry::make('name')->label('Imię i nazwisko')->columnSpanFull(),
+                    TextEntry::make('anonymized_at')->label('Dane osobowe')->state(fn (Inquiry $record): string => "Usunięte {$record->anonymized_at?->timezone(self::TIMEZONE)->format('d.m.Y')}, 90 dni po przyjęciu zapytania.")
+                        ->columnSpanFull()->visible(fn (Inquiry $record): bool => $record->anonymized_at !== null),
+                    TextEntry::make('name')->label('Imię i nazwisko')->placeholder('brak')->columnSpanFull(),
                     TextEntry::make('email')->label('E-mail')->placeholder('brak')->copyable(),
                     TextEntry::make('phone')->label('Telefon')->placeholder('brak')->copyable(),
                 ]),
@@ -87,7 +89,7 @@ class InquiryResource extends Resource
         return $table
             ->columns([
                 TextColumn::make('created_at')->label('Przyjęte')->dateTime('d.m.Y H:i')->timezone(self::TIMEZONE),
-                TextColumn::make('name')->label('Klient')->searchable()->wrap(),
+                TextColumn::make('name')->label('Klient')->placeholder('Dane usunięte')->searchable()->wrap(),
                 TextColumn::make('camper_name')->label('Kamper')->state(fn (Inquiry $record): string => $record->camperLabel()),
                 TextColumn::make('pickup_date')->label('Termin')->state(fn (Inquiry $record): string => $record->term())->wrap(),
                 TextColumn::make('people')->label('Osoby'),
