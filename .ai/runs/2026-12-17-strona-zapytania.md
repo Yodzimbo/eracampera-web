@@ -1,9 +1,9 @@
 # Strona zapytania i potwierdzenie
 
 - **Cele:** formularz `/zapytanie`, potwierdzenie `/zapytanie/wyslano`, zapis w bazie, podgląd w panelu (zgłoszenie #20; kryteria s04-1 do s04-6, s05-1 do s05-3, s05-5, s05-6, s05-8, srv-1, srv-2, srv-6, srv-9).
-- **Specyfikacja:** `.ai/specs/2026-12-17-strona-zapytania.md`
+- **Specyfikacja:** `.ai/specs/implemented/2026-12-17-strona-zapytania.md`
 
-Status: in-progress
+Status: done
 
 ## Wpisy
 
@@ -26,3 +26,5 @@ Zostaje: wysyłki dokładnie w tej samej chwili mogą nieco przekroczyć limit 5
 
 2026-12-17. Sprawdzenie końcowe PR #39 bez uwag blokujących. Numer zgłoszenia z przeglądarki musi być UUID, inaczej spreparowana wartość dawała błąd 500 i identyfikator sesji w logu.
 Przyjęte bez zmian, bardzo mało prawdopodobne: pierwsza wysyłka, która utknie w sieci dłużej niż cała druga, tworzy duplikat; kopia karty wysłana po „Brak sieci” zastępuje niepotwierdzone zapytanie.
+
+2026-12-17. Wygląd odebrany przez właściciela, zgoda na scalenie PR #39. Specyfikacja przeniesiona do `implemented/`. Dalej: #21, ten sam `InquiryForm` na karcie kampera.
