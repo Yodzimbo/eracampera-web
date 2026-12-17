@@ -1,25 +1,28 @@
 {{-- Zwykły formularz z adresem /zapytanie: bez skryptu i przy awarii klient i tak tam trafi, a daty sprawdzi pełny formularz. --}}
 @php($label = 'block text-small font-medium')
-<form action="{{ route('inquiries.create') }}" method="get" novalidate aria-label="{{ __('home.inquiry.label') }}" x-data="quickInquiry" x-on:submit.prevent="send" x-bind:aria-busy="sending"
-    @class(['grid grid-cols-2 gap-3 max-[24rem]:grid-cols-1', 'md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,12rem)_auto] md:items-start lg:gap-5' => $row])>
-    {{-- Bez wire:model: odpowiedź serwera kasowałaby datę wpisaną z klawiatury do połowy. --}}
-    @foreach (['pickup_date' => 'od', 'return_date' => 'do'] as $field => $name)
-        <div class="min-w-0">
-            <label for="{{ $place }}-{{ $name }}" class="{{ $label }}">{{ __("home.inquiry.{$field}") }}</label>
-            <input id="{{ $place }}-{{ $name }}" name="{{ $name }}" type="date" min="{{ $earliest[$field] }}" class="field mt-1 min-h-12" x-ref="{{ $field }}" x-on:change="chosen('{{ $field }}')" x-on:blur="left('{{ $field }}')" aria-required="true" aria-invalid="{{ $errors->has($field) ? 'true' : 'false' }}" aria-describedby="{{ $place }}-blad-{{ $name }}">
-            <div aria-live="polite"><x-field-error :field="$field" :id="$place.'-blad-'.$name" /></div>
+{{-- Układ zależy od szerokości karty, a nie okna: pole daty węższe niż 146 px ucina rok. --}}
+<div class="@container">
+    <form action="{{ route('inquiries.create') }}" method="get" novalidate aria-label="{{ __('home.inquiry.label') }}" x-data="quickInquiry" x-on:submit.prevent="send" x-bind:aria-busy="sending"
+        @class(['grid gap-3 @min-[19rem]:grid-cols-2', '@min-[49rem]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,12rem)_auto] @min-[49rem]:items-start @min-[49rem]:gap-5' => $row])>
+        {{-- Bez wire:model: odpowiedź serwera kasowałaby datę wpisaną z klawiatury do połowy. --}}
+        @foreach (['pickup_date' => 'od', 'return_date' => 'do'] as $field => $name)
+            <div class="min-w-0">
+                <label for="{{ $place }}-{{ $name }}" class="{{ $label }}">{{ __("home.inquiry.{$field}") }}</label>
+                <input id="{{ $place }}-{{ $name }}" name="{{ $name }}" type="date" min="{{ $earliest[$field] }}" class="field mt-1 min-h-12" x-ref="{{ $field }}" x-on:change="chosen('{{ $field }}')" x-on:blur="left('{{ $field }}')" aria-required="true" aria-invalid="{{ $errors->has($field) ? 'true' : 'false' }}" aria-describedby="{{ $place }}-blad-{{ $name }}">
+                <div aria-live="polite"><x-field-error :field="$field" :id="$place.'-blad-'.$name" /></div>
+            </div>
+        @endforeach
+        <div @class(['col-span-full min-w-0', '@min-[49rem]:col-span-1' => $row])>
+            <label for="{{ $place }}-osoby" class="{{ $label }}">{{ __('home.inquiry.people') }}</label>
+            <select id="{{ $place }}-osoby" name="osoby" class="field mt-1 min-h-12">
+                @foreach ($peopleOptions as $people)
+                    <option value="{{ $people }}" @selected($people === 2)>{{ $people }}</option>
+                @endforeach
+            </select>
         </div>
-    @endforeach
-    <div @class(['col-span-full min-w-0', 'md:col-span-1' => $row])>
-        <label for="{{ $place }}-osoby" class="{{ $label }}">{{ __('home.inquiry.people') }}</label>
-        <select id="{{ $place }}-osoby" name="osoby" class="field mt-1 min-h-12">
-            @foreach ($peopleOptions as $people)
-                <option value="{{ $people }}" @selected($people === 2)>{{ $people }}</option>
-            @endforeach
-        </select>
-    </div>
-    <button type="submit" @class(['btn col-span-full', 'md:col-span-1 md:mt-7' => $row]) x-bind:disabled="sending">{{ __('navigation.links.inquiry') }}</button>
-</form>
+        <button type="submit" @class(['btn col-span-full', '@min-[49rem]:col-span-1 @min-[49rem]:mt-7' => $row]) x-bind:disabled="sending">{{ __('navigation.links.inquiry') }}</button>
+    </form>
+</div>
 
 @script
 <script>
@@ -40,8 +43,13 @@
         },
 
         check() {
-            this.sync();
-            this.$wire.check().catch(() => {});
+            // Chwila zwłoki: błąd przesuwa układ, a dotknięty w tym momencie przycisk nie może uciec spod palca.
+            setTimeout(() => {
+                if (! this.sending) {
+                    this.sync();
+                    this.$wire.check().catch(() => {});
+                }
+            }, 200);
         },
 
         // Rok w trakcie wpisywania z klawiatury (0002, 0202) to jeszcze nie data.
@@ -62,9 +70,9 @@
 
         left(field) {
             const { value } = this.$refs[field];
-            const corrects = this.$refs[field].getAttribute('aria-invalid') === 'true';
 
-            if (value < '2000' && (value !== '' || corrects)) {
+            // Skasowana data odbioru może unieważnić błąd przy zwrocie.
+            if (value < '2000' && (value !== '' || this.$root.querySelector('[aria-invalid="true"]'))) {
                 this.check();
             }
         },
@@ -78,14 +86,17 @@
             this.sync();
 
             try {
-                if (! await this.$wire.submit()) {
+                // Gdy odpowiedź nie przychodzi, klient nie czeka dłużej niż 8 sekund.
+                const timeout = new Promise((resolve, reject) => setTimeout(reject, 8000));
+
+                if (! await Promise.race([this.$wire.submit(), timeout])) {
                     this.sending = false;
                     this.$nextTick(() => this.$root.querySelector('[aria-invalid="true"]')?.focus());
 
                     return;
                 }
             } catch {
-                // Wygasła sesja albo awaria: daty sprawdzi strona zapytania.
+                // Wygasła sesja, awaria albo brak odpowiedzi: daty sprawdzi strona zapytania.
             }
 
             this.$root.submit();

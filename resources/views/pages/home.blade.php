@@ -28,11 +28,11 @@
                 <div class="text-center">
                     <h1 id="wstep-h1" class="kicker">{{ __('home.title') }}</h1>
                     <p class="mt-3 {{ $title }} text-balance lg:mt-4">{{ $page->text('intro_title') }}</p>
-                    <p class="mt-4 text-ink-muted">{{ $variables->text($page->text('intro_text')) }}</p>
+                    <x-optional-text :text="$variables->text($page->text('intro_text'))" class="mt-4" />
                 </div>
                 <div class="{{ $card }} mt-(--space-content)">
                     <h2 class="text-body font-semibold leading-snug">{{ __('home.inquiry.title') }}</h2>
-                    <p class="mt-1 text-ink-muted">{{ $variables->text($page->text('inquiry_text')) }}</p>
+                    <x-optional-text :text="$variables->text($page->text('inquiry_text'))" class="mt-1" />
                     <div class="mt-5"><livewire:quick-inquiry place="wstep" row /></div>
                     <div class="mt-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
                         <p class="text-small text-ink-muted">{{ __('home.inquiry.not_booking') }} {{ $responseTime ? __('home.inquiry.response', ['time' => $responseTime]) : '' }}</p>
@@ -55,7 +55,7 @@
 
         <div class="wrap">
             <x-page-section id="ceny-h2" :title="__('home.pricing')">
-                <p class="mt-4 text-ink-muted">{{ $variables->text($page->text('pricing_text')) }}</p>
+                <x-optional-text :text="$variables->text($page->text('pricing_text'))" class="mt-4" />
                 @if ($seasons->isEmpty())
                     <p class="mt-(--space-content)">{{ __('pricing.empty') }}</p>
                 @else
@@ -89,9 +89,10 @@
             <div @class(['wrap', 'pt-10 lg:max-w-[40rem] lg:px-16 lg:py-24' => $firstPhoto])>
                 <p class="kicker">{{ __('home.first_time.kicker') }}</p>
                 <h2 id="pierwszy-h2" class="mt-3 {{ $title }}">{{ $page->text('first_title') }}</h2>
-                <p class="mt-4 text-ink-muted">{{ $variables->text($page->text('first_text')) }}</p>
+                <x-optional-text :text="$variables->text($page->text('first_text'))" class="mt-4" />
                 @if ($firstItems)
-                    <ul class="dot-list mt-3 flex flex-wrap gap-x-2 text-ink-muted">
+                    <p class="mt-3 text-ink-muted">{{ __('home.first_time.items') }}</p>
+                    <ul class="dot-list flex flex-wrap gap-x-2 text-ink-muted">
                         @foreach ($firstItems as $item)
                             <li class="min-w-0">{{ $item }}</li>
                         @endforeach
@@ -115,7 +116,7 @@
                 </div>
                 <div class="{{ $card }} min-w-0 lg:col-span-5">
                     <h3 class="text-body font-semibold leading-snug">{{ __('home.inquiry.title') }}</h3>
-                    <p class="mt-1 text-ink-muted">{{ $variables->text($page->text('final_text')) }}</p>
+                    <x-optional-text :text="$variables->text($page->text('final_text'))" class="mt-1" />
                     <div class="mt-5"><livewire:quick-inquiry place="final" /></div>
                     <p class="mt-3 text-small text-ink-muted">{{ __('home.inquiry.not_booking') }}</p>
                 </div>

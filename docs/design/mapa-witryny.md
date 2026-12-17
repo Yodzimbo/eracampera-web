@@ -156,7 +156,7 @@ Strona nie przechowuje dostępności ani rezerwacji (D1).
 
 ### 4.6 Strony i sekcje
 
-Wdrożone w #24 dla stron „Jak to działa”, „O nas” i „Kontakt” (panel: „Strony”). Układ sekcji jest stały, bez klocków i statusu: pusta sekcja znika. Liczby w tekstach to zmienne, np. `{kaucja}`. Opisuje to `.ai/specs/implemented/2026-12-17-strony-z-trescia.md`. Strona główna doszła w #11: hasło, tytuły sekcji, kroki i cztery zdjęcia (`.ai/specs/2026-12-17-strona-glowna.md`). Dalszy opis to pierwotna propozycja.
+Wdrożone w #24 dla stron „Jak to działa”, „O nas” i „Kontakt” (panel: „Strony”). Układ sekcji jest stały, bez klocków i statusu: pusta sekcja znika. Liczby w tekstach to zmienne, np. `{kaucja}`. Opisuje to `.ai/specs/implemented/2026-12-17-strony-z-trescia.md`. Strona główna doszła w #11: hasło, tytuły sekcji, kroki i cztery zdjęcia (`.ai/specs/implemented/2026-12-17-strona-glowna.md`). Dalszy opis to pierwotna propozycja.
 
 Każda strona: tytuł, slug, H1, tytuł SEO, opis meta, fraza kluczowa (pole wewnętrzne, dla redakcji), status, **lista sekcji**. Sekcja to blok z ograniczonego zestawu (Filament Builder). Każdy blok to komponent Blade z makiet, a S12 i inne sekcje warunkowe mają przełącznik „widoczna”. **[PROPOZYCJA]**
 

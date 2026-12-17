@@ -20,6 +20,7 @@ return [
     'pricing' => 'Ile kosztuje wynajem?',
     'first_time' => [
         'kicker' => 'Pierwszy raz kamperem?',
+        'items' => 'Pokażemy Ci m.in., jak:',
         'handbook' => 'Twoja Księga Pokładowa jedzie z Tobą.',
         'link' => 'Poznaj Księgę Pokładową',
     ],

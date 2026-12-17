@@ -75,7 +75,7 @@ class PageForm
                 VariableFields::plain('content.first_title')->label('Tytuł')->required()->maxLength(80),
                 self::text('content.first_text')->label('Tekst'),
                 self::tags('content.first_items', 'not_regex:/[{}]/')
-                    ->label('Co pokazujemy')
+                    ->label('Pokażemy Ci m.in., jak…')
                     ->helperText('Każdą pozycję zatwierdź klawiszem Enter. Zmienne tu nie działają.')
                     ->validationMessages(['*.not_regex' => 'W tej liście zmienne nie działają. Wpisz zwykły tekst.']),
                 self::photo('content.first_photo', 'Zdjęcie'),

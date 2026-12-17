@@ -61,11 +61,14 @@ it('układ strony bez opisu nie dodaje pustego znacznika opisu', function () {
 
 it('żaden link nie prowadzi do 404', function () {
     $this->seed(DatabaseSeeder::class);
-    preg_match_all('/<a\s[^>]*href="([^"]*)"/', (string) $this->get('/')->getContent(), $links);
+    $html = (string) $this->get('/')->getContent();
+    preg_match_all('/<a\s[^>]*href="([^"]*)"/', $html, $links);
 
     expect($links[1])->not->toBeEmpty();
     foreach ($links[1] as $link) {
-        if (str_starts_with($link, 'http') || str_starts_with($link, '/')) {
+        if (str_starts_with($link, '#')) {
+            expect($html)->toContain('id="'.substr($link, 1).'"');
+        } elseif (str_starts_with($link, 'http') || str_starts_with($link, '/')) {
             $this->get($link)->assertOk();
         }
     }
@@ -96,11 +99,11 @@ it('s01-2, s00-6: karty zapytania i kroki biorą czas odpowiedzi i kaucję z pan
 it('s00-7: bez czasu odpowiedzi, kaucji, kamperów i zdjęć nie zostają puste miejsca', function () {
     Season::factory()->create();
     $page = Page::for(PageKey::Home);
-    $page->update(['content' => [...$page->content, 'steps' => [], 'first_items' => [], 'final_kicker' => null]]);
+    $page->update(['content' => [...$page->content, 'steps' => [], 'first_items' => [], 'final_kicker' => null, 'intro_text' => null, 'inquiry_text' => null, 'pricing_text' => null, 'first_text' => null]]);
 
     $html = (string) $this->get('/')->assertOk()
         ->assertDontSeeText('Odpowiemy')->assertDontSeeText('Kaucja')->assertDontSeeText('Nasze kampery')->assertDontSeeText('Najpierw zobacz kampery')
-        ->assertDontSeeText('Cztery kroki')->assertDontSeeText('Prosto. Jasno.')->assertDontSeeText('{kaucja}')->assertDontSeeText('{czas_odpowiedzi}')->getContent();
+        ->assertDontSeeText('Cztery kroki')->assertDontSeeText('Prosto. Jasno.')->assertDontSeeText('m.in., jak')->assertDontSeeText('{kaucja}')->assertDontSeeText('{czas_odpowiedzi}')->getContent();
 
-    expect($html)->not->toContain('<figure');
+    expect($html)->not->toContain('<figure')->not->toMatch('~<p class="mt-\d text-ink-muted">\s*</p>~');
 });

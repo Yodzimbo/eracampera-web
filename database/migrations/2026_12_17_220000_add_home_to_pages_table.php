@@ -40,7 +40,7 @@ return new class extends Migration
                 ['title' => 'Ruszasz', 'text' => "Odbierasz kampera i Księgę Pokładową.\nKamper gotowy. Ty przygotowany. Teraz trasa należy do Ciebie."],
             ],
             'first_title' => 'Wszystko Ci pokażemy.',
-            'first_text' => "Przy odbiorze pokażemy Ci samochód krok po kroku, wyjaśnimy jego obsługę i odpowiemy na pytania.\nPokażemy Ci m.in., jak:",
+            'first_text' => 'Przy odbiorze pokażemy Ci samochód krok po kroku, wyjaśnimy jego obsługę i odpowiemy na pytania.',
             'first_items' => ['korzystać z wody', 'podłączyć kampera do 230 V', 'uruchomić ogrzewanie i ciepłą wodę', 'korzystać z lodówki', 'obsługiwać toaletę', 'bezpiecznie korzystać z markizy'],
             'final_kicker' => 'Prosto. Jasno. Po ludzku.',
             'final_title' => 'Gotowy kamper. Gotowy Ty. Czas ruszać.',

@@ -59,31 +59,72 @@ it('s01-3, s01-4: daty sprawdza od razu, a poprawne przenosi do zapytania', func
         ->assertValue('#pole-pickup_date', $this->pickup)->assertValue('#pole-return_date', $this->return)->assertValue('#pole-people', '4');
 })->with(['wstep', 'final']);
 
-it('s00-4: szybki formularz da się wypełnić i wysłać samą klawiaturą', function () {
-    $page = visit('/')->fill('#wstep-od', $this->pickup)->fill('#wstep-do', $this->return);
+it('s00-4: szybki formularz da się wypełnić i wysłać samą klawiaturą, także przy wolnym serwerze', function () {
+    $page = visit('/')->assertVisible('#wstep-od');
+    // Odpowiedź po pierwszej dacie przychodzi w trakcie wpisywania drugiej i nie może jej skasować ani pokazać błędu za wcześnie.
+    $page->script(<<<'JS'
+        const realFetch = window.fetch;
+        window.fetch = (...request) => new Promise((done) => setTimeout(() => done(realFetch(...request)), 300));
+        new MutationObserver(() => { window.sawError ||= document.querySelector('main .err') !== null; }).observe(document.querySelector('main'), { childList: true, subtree: true });
+        null;
+        JS);
+
+    // Kolejność dnia i miesiąca zależy od języka przeglądarki, a oba są tu równe.
+    $year = now()->addYear()->year;
+    $page->typeSlowly('#wstep-od', "1010{$year}")->typeSlowly('#wstep-do', "1111{$year}")->wait(1)
+        ->assertValue('#wstep-od', "{$year}-10-10")->assertValue('#wstep-do', "{$year}-11-11");
+    expect($page->script('window.sawError === true'))->toBeFalse();
 
     $page->keys('#wstep-osoby', 'Tab');
     expect($page->script('document.activeElement.textContent.trim()'))->toBe('Sprawdź wolny termin')
         ->and($page->script('getComputedStyle(document.activeElement).outlineStyle'))->toBe('solid')
         ->and($page->script('getComputedStyle(document.activeElement).outlineWidth'))->toBe('2px');
 
-    $page->keys('form:has(#wstep-od) button', 'Enter')->assertPathIs('/zapytanie')->assertValue('#pole-pickup_date', $this->pickup);
+    $page->keys('form:has(#wstep-od) button', 'Enter')->assertPathIs('/zapytanie')->assertValue('#pole-pickup_date', "{$year}-10-10");
 });
 
-it('po „Wstecz” przycisk dalej działa', function () {
-    $page = visit('/')->fill('#wstep-od', $this->pickup)->fill('#wstep-do', $this->return)
-        ->click('form:has(#wstep-od) button')->assertPathIs('/zapytanie');
+it('skasowana data odbioru zdejmuje błąd z daty zwrotu', function () {
+    $page = visit('/')->fill('#wstep-od', $this->return)->fill('#wstep-do', $this->pickup)->assertSee('Data zwrotu musi być późniejsza niż data odbioru.');
 
-    $page->back()->assertPathIs('/')->assertEnabled('form:has(#wstep-od) button')
-        ->fill('#wstep-od', $this->pickup)->fill('#wstep-do', $this->return)
-        ->click('form:has(#wstep-od) button')->assertPathIs('/zapytanie')->assertValue('#pole-return_date', $this->return);
+    $page->click('#wstep-od')->fill('#wstep-od', '')->script('document.activeElement.blur()');
+    $page->assertDontSee('Data zwrotu musi być późniejsza niż data odbioru.');
 });
 
-it('po wygaśnięciu sesji daty i tak trafiają do zapytania', function () {
-    $page = visit('/')->fill('#wstep-od', $this->pickup)->fill('#wstep-do', $this->return)->assertSee('Nasze kampery');
-    $page->script('window.fetch = () => Promise.resolve(new Response("", { status: 419 })); null');
+it('strona przywrócona przyciskiem „Wstecz” ma odblokowany przycisk', function () {
+    $page = visit('/')->fill('#wstep-od', $this->pickup)->fill('#wstep-do', $this->return)->wait(1);
+    $page->script('window.fetch = () => new Promise(() => {}); null');
+    $page->click('form:has(#wstep-od) button')->assertDisabled('form:has(#wstep-od) button');
+
+    $page->script('window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })); null');
+    $page->assertEnabled('form:has(#wstep-od) button');
+});
+
+it('przy awarii daty i tak trafiają do zapytania, bez okienka Livewire', function (string $response) {
+    $page = visit('/')->fill('#wstep-od', $this->pickup)->fill('#wstep-do', $this->return)->wait(1);
+    $page->script("window.confirm = () => { sessionStorage.setItem('livewire-dialog', '1'); return false; }; window.fetch = () => {$response}; null");
 
     $page->click('form:has(#wstep-od) button')->assertPathIs('/zapytanie')->assertValue('#pole-pickup_date', $this->pickup);
+    expect($page->script('sessionStorage.getItem("livewire-dialog")'))->toBeNull();
+})->with([
+    'wygasła sesja' => ['Promise.resolve(new Response("", { status: 419 }))'],
+    'brak odpowiedzi' => ['new Promise(() => {})'],
+]);
+
+it('na każdej szerokości pole daty mieści cały rok', function (int $width) {
+    $page = visit('/')->resize($width, 900)->assertVisible('#wstep-od');
+
+    expect($page->script('Math.min(...[...document.querySelectorAll("main input[type=date]")].map((input) => input.offsetWidth))'))->toBeGreaterThanOrEqual(145);
+})->with([320, 390, 768, 840, 900, 1024, 1100, 1440]);
+
+it('s01-6: menu na telefonie otwiera się z każdego miejsca strony głównej', function () {
+    $page = visit('/')->resize(390, 844);
+
+    foreach (['#kampery', '#ceny-h2', '#final-h2'] as $selector) {
+        $page->script("document.querySelector('{$selector}').scrollIntoView({ behavior: 'instant' })");
+        $page->click('[data-menu-toggle]')->assertVisible('#menu-mobile');
+        expect($page->script('document.querySelector("#menu-mobile a").getBoundingClientRect().top'))->toBeBetween(0, 844);
+        $page->click('[data-menu-toggle]');
+    }
 });
 
 it('s01-5: na telefonie kampery przewijają się w bok, na komputerze stoją obok siebie', function () {
