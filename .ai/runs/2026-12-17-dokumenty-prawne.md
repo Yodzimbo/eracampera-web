@@ -3,7 +3,7 @@
 - **Cele:** klient widzi tylko dokumenty zatwierdzone przez prawnika, a obsługa prowadzi je w panelu (zgłoszenie #27; kryteria s14-1 do s14-4, s17-5, s09-5, s03-17).
 - **Specyfikacja:** `.ai/specs/implemented/2026-12-17-dokumenty-prawne.md`
 
-Status: in-progress
+Status: done
 
 ## Wpisy
 
@@ -17,3 +17,6 @@ Zostaje przegląd kodu, odbiór wyglądu i zgoda na scalenie. Mapa witryny bez p
 2026-12-17. Po przeglądzie (bez blokujących, 1 major, 5 minor, 2 nit): nieudany zapis PDF nie kasuje już starego pliku (`StoreLegalFile`), brak pliku daje 404 i wpis w logu, puste pole nie kasuje dodanego PDF, a kontrola przed zatwierdzeniem obejmuje tytuł i zapis, którego strona nie pokaże.
 Bez testu zostają `DB::afterCommit` przy kasowaniu pliku i `Gate::authorize` w podglądzie: to drugie zabezpieczenie, pierwsze ma test.
 Zostaje odbiór wyglądu i zgoda właściciela na scalenie.
+
+2026-12-17. Właściciel odebrał wygląd i zgodził się na scalenie PR 48. Zadanie zamknięte.
+Przed publikacją zostają teksty zatwierdzone przez prawnika, wklejone w panelu.
