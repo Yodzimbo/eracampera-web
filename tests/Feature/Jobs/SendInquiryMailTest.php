@@ -35,9 +35,10 @@ function inquiryData(array $changes = []): InquiryData
     ]);
 }
 
+/** Limit pamięci dotyczy całego procesu testów, a ten z pomiarem pokrycia przekracza domyślne 128 MB. */
 function workQueue(): void
 {
-    test()->artisan('queue:work', ['--stop-when-empty' => true, '--sleep' => 0])->assertSuccessful();
+    test()->artisan('queue:work', ['--stop-when-empty' => true, '--sleep' => 0, '--memory' => 1024])->assertSuccessful();
 }
 
 /** @return list<Email> maile, które naprawdę przeszły przez wysyłkę */

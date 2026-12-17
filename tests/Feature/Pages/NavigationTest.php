@@ -6,19 +6,7 @@ use App\View\Navigation;
 use Illuminate\Routing\RouteCollection;
 use Illuminate\Support\Facades\Route;
 
-dataset('strony', ['/', '/kampery', '/cennik', '/jak-to-dziala', '/faq', '/o-nas', '/kontakt', '/strona-ktorej-nie-ma']);
-
-/** Trasy stron, które dopiero powstaną. Nazwy muszą zgadzać się z App\View\Navigation. */
-function addFuturePages(): void
-{
-    foreach ([
-        'handbook.index' => '/ksiega-pokladowa',
-    ] as $name => $path) {
-        Route::get($path, fn (): string => 'ok')->name($name);
-    }
-
-    Route::getRoutes()->refreshNameLookups();
-}
+dataset('strony', ['/', '/kampery', '/cennik', '/jak-to-dziala', '/faq', '/ksiega-pokladowa', '/o-nas', '/kontakt', '/strona-ktorej-nie-ma']);
 
 it('s17-1, s17-2, s17-4: każda strona ma tylko pozycje, które dokądś prowadzą', function (string $path) {
     $html = (string) $this->get($path)->getContent();
@@ -38,6 +26,7 @@ it('s17-1, s17-2, s17-4: każda strona ma tylko pozycje, które dokądś prowadz
         ['FAQ', route('faq')],
         ['O nas', route('about')],
         ['Kontakt', route('contact')],
+        ['Księga Pokładowa', route('handbook.index')],
     ])->and(linksIn($html, 'footer'))->toBe([
         ['Nasza flota', route('campers.index')],
         ['Cennik', route('pricing')],
@@ -45,6 +34,7 @@ it('s17-1, s17-2, s17-4: każda strona ma tylko pozycje, które dokądś prowadz
         ['Sprawdź wolny termin', route('inquiries.create')],
         ['Jak to działa', route('how-it-works')],
         ['FAQ', route('faq')],
+        ['Księga Pokładowa', route('handbook.index')],
         ['O nas', route('about')],
     ]);
 })->with('strony');
@@ -57,9 +47,7 @@ it('żaden link w nagłówku, menu i stopce nie prowadzi do 404', function (stri
     }
 })->with('strony');
 
-it('s17-1, s17-2: pozycje pojawiają się razem ze swoimi stronami, w kolejności z prototypu', function () {
-    addFuturePages();
-
+it('s17-1, s17-2: pozycje są w kolejności z prototypu, a Księga tylko w menu na telefonie', function () {
     $html = (string) $this->get('/')->getContent();
     $labels = ['Kampery', 'Cennik', 'Jak to działa', 'FAQ', 'O nas', 'Kontakt'];
 
@@ -67,9 +55,7 @@ it('s17-1, s17-2: pozycje pojawiają się razem ze swoimi stronami, w kolejnośc
         ->and(array_column(linksIn($html, '#menu-mobile'), 0))->toBe([...$labels, 'Księga Pokładowa']);
 });
 
-it('s17-4: kolumny stopki wypełniają się razem ze stronami, a pusta kolumna jest ukryta', function () {
-    addFuturePages();
-
+it('s17-4: kolumny stopki mają pozycje w kolejności z mapy witryny, a pusta kolumna jest ukryta', function () {
     $html = (string) $this->get('/')->assertSeeTextInOrder(['Przed podróżą', 'Warunki'])->getContent();
 
     expect(array_column(linksIn($html, 'footer [aria-labelledby="stopka-campers"]'), 0))
