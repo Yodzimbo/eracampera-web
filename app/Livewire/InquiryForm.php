@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Livewire;
 
 use App\Actions\SubmitInquiry;
+use App\Data\InquiryData;
 use App\Enums\InquirySource;
 use App\Http\Middleware\RememberCampaign;
 use App\Livewire\Forms\InquiryFields;
@@ -134,22 +135,22 @@ class InquiryForm extends Component
 
         $limiterKey = 'inquiry:'.sha1((string) request()->ip());
 
-        $this->externalRef = Inquiry::openRef($this->refFrom($token));
+        $data = $this->fields->toData(
+            $this->refFrom($token),
+            $this->camperName === null ? InquirySource::InquiryPage : InquirySource::CamperPage,
+            $this->camper(),
+            session(RememberCampaign::LANDING_PAGE),
+            session(RememberCampaign::UTM, []),
+        );
 
-        if ($this->website !== '' || (RateLimiter::hit($limiterKey, self::ATTEMPTS_WINDOW) > self::MAX_ATTEMPTS && ! $this->isSaved())) {
+        if ($this->website !== '' || (RateLimiter::hit($limiterKey, self::ATTEMPTS_WINDOW) > self::MAX_ATTEMPTS && ! $this->isSaved($data))) {
             $this->blocked = true;
 
             return false;
         }
 
         try {
-            $inquiry = $submitInquiry->handle($this->fields->toData(
-                $this->externalRef,
-                $this->camperName === null ? InquirySource::InquiryPage : InquirySource::CamperPage,
-                $this->camper(),
-                session(RememberCampaign::LANDING_PAGE),
-                session(RememberCampaign::UTM, []),
-            ));
+            $inquiry = $submitInquiry->handle($data);
         } catch (Throwable $exception) {
             RateLimiter::decrement($limiterKey, self::ATTEMPTS_WINDOW);
 
@@ -164,6 +165,7 @@ class InquiryForm extends Component
             RateLimiter::decrement($limiterKey, self::ATTEMPTS_WINDOW);
         }
 
+        $this->externalRef = $inquiry->external_ref;
         session()->put(self::SENT_INQUIRY, $inquiry->id);
 
         // Podpis pozwala podziękować także wtedy, gdy przeglądarka nie trzyma sesji. Danych klienta w adresie nie ma.
@@ -242,9 +244,9 @@ class InquiryForm extends Component
     }
 
     /** Odpowiedź na poprzednią próbę mogła nie dotrzeć do klienta. */
-    private function isSaved(): bool
+    private function isSaved(InquiryData $data): bool
     {
-        return Inquiry::query()->where('external_ref', $this->externalRef)->exists();
+        return Inquiry::query()->where('external_ref', Inquiry::openRef($data))->exists();
     }
 
     private function camper(): ?Camper

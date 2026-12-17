@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Database\Factories;
 
 use App\Enums\InquirySource;
+use App\Enums\InquiryStatus;
 use App\Models\Inquiry;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -29,6 +30,7 @@ class InquiryFactory extends Factory
             'email' => 'anna@example.com',
             'consented_at' => now(),
             'utm' => [],
+            'vanyard_status' => InquiryStatus::Pending,
         ];
     }
 }

@@ -47,6 +47,7 @@ composer dev
 
 - Zdjęcia z panelu są w `storage/app/public`. Link do nich tworzy `composer setup`; w starszej kopii projektu uruchom raz `php artisan storage:link`.
 - Serwer musi przyjmować pliki do 10 MB: `upload_max_filesize` co najmniej `10M`, `post_max_size` co najmniej `12M`, `memory_limit` co najmniej `256M`. Lokalnie zwykle wystarcza domyślne 2 MB, bo panel zmniejsza zdjęcia przed wysłaniem.
+- Zapytania idą do Vanyard z kolejki. Lokalnie kolejkę uruchamia `composer dev`, na serwerze musi stale działać `php artisan queue:work`. Adres i klucz są w `.env` (`VANYARD_ENDPOINT`, `VANYARD_SECRET`); `VANYARD_TEST=true` oznacza wysyłki jako testowe, więc na produkcji ustaw `false`. Po zmianie kodu albo klucza uruchom `php artisan queue:restart`. Bez adresu i klucza zapytanie zostaje w panelu jako „Błąd do sprawdzenia”.
 
 Jeśli port 5432 jest zajęty, zmień `DB_PORT` w `.env` i uruchom bazę ponownie. `docker compose down` zatrzymuje bazę i zostawia dane.
 
