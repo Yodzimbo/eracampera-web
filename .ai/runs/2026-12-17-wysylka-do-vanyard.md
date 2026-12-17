@@ -1,9 +1,9 @@
 # Wysyłka zapytań do Vanyard
 
 - **Cele:** zapisane zapytanie trafia z kolejki do Vanyard i nie ginie przy awarii; stan i „Wyślij ponownie” w panelu (zgłoszenie #22; kryteria srv-3, srv-4, srv-7, srv-8, srv-11, s03-12, s05-3).
-- **Specyfikacja:** `.ai/specs/2026-12-17-wysylka-do-vanyard.md`
+- **Specyfikacja:** `.ai/specs/implemented/2026-12-17-wysylka-do-vanyard.md`
 
-Status: in-progress
+Status: done
 
 ## Wpisy
 
@@ -19,3 +19,5 @@ Zostaje odbiór przez właściciela.
 
 2026-12-17. Drugie sprawdzenie PR #41 bez uwag blokujących. Trzy drobne poprawione: filtr „Do wysłania ponownie” pokazuje to, co liczy menu, testy pilnują progu dwóch dób i domyślnego stanu w bazie, komentarz mówi prawdę o zatrzymanej kolejce.
 Zostaje odbiór przez właściciela.
+
+2026-12-17. Wygląd i zasada poprawki po wysłaniu (nowe zgłoszenie z numerem poprzedniego) odebrane przez właściciela, zgoda na scalenie PR #41. Specyfikacja przeniesiona do `implemented/`. Dalej: #23, maile i usuwanie danych po 90 dniach.
