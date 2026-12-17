@@ -75,7 +75,7 @@ Komponenty Livewire zapisujemy jako klasy, nie w jednym pliku z widokiem: Larast
 - Każda liczba używana w kilku miejscach (kaucja, zadatek, wiek kierowcy, ceny sezonów) jest jednym polem w panelu. Nie wpisujemy jej w widoku ani w kodzie.
 - Kwoty trzymamy w groszach jako liczby całkowite (`price_per_day_grosze`). Formatuje je jeden wspólny komponent (`<x-price>`), a w panelu wpisuje jedno pole (`MoneyInput`).
 - Dane firmy i warunki najmu czytamy przez `CompanySettings::current()` i `RentalTerms::current()`. Pole może być puste (`null`): strona nie pokazuje wtedy ani wartości, ani etykiety.
-- Liczby w tekstach z panelu to zmienne (`ContentVariables`). Pole z tekstem ma regułę `KnownVariables`, a dokumenty na odbiór są tylko w `RentalTerms::$pickup_documents`.
+- Liczby w tekstach z panelu to zmienne (`ContentVariables`). Pola z tekstem dają `VariableFields` (reguła `KnownVariables`), odpowiedź z edytora pokazuje `ContentVariables::html()`, a dokumenty na odbiór są tylko w `RentalTerms::$pickup_documents`.
 - Numer telefonu pokazuje tylko `<x-phone-link>`.
 - Treść ze statusem (`PublicationStatus`) strona czyta zawsze przez zakres `published()`. Szkicu nie widzi nikt poza panelem.
 - Kolejność ustawianą w panelu daje cecha `HasPosition`. Sezon dla daty podaje `Season::forDate()`.

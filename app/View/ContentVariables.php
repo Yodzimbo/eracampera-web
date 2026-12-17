@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace App\View;
 
+use App\Models\Addon;
 use App\Models\Camper;
 use App\Models\CompanySettings;
-use App\Models\RentalTerms;
+use App\Models\Season;
 use App\View\Components\Price;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Blade;
@@ -27,7 +28,8 @@ readonly class ContentVariables
     public static function current(): self
     {
         $company = CompanySettings::current();
-        $terms = RentalTerms::current();
+        $pricing = PricingPage::current();
+        $terms = $pricing->terms;
         $advance = $terms->advance_percent;
         $campers = Camper::query()->published()->pluck('units_count');
 
@@ -46,6 +48,23 @@ readonly class ContentVariables
             'termin_zadatku' => self::count('units.within_days', $terms->advance_due_days),
             'doplata' => $advance === null || $advance === 100 ? null : (100 - $advance).'%',
             'termin_doplaty' => self::count('units.calendar_days', $terms->balance_due_days),
+            'forma_kaucji' => $terms->deposit_method,
+            'progi_rezygnacji' => $pricing->cancellationTiers(),
+            'udzial_wlasny' => $terms->damage_excess_grosze ? Price::format($terms->damage_excess_grosze) : null,
+            'oplata_serwisowa' => match ($terms->service_fee_grosze) {
+                null => null,
+                0 => (string) __('pricing.service_fee.free'),
+                default => Price::format($terms->service_fee_grosze),
+            },
+            'oplaty_dodatkowe' => self::pairs(Arr::map($pricing->extraCharges(), fn (array $amounts, string $name): array => [$name, implode(' / ', $amounts)])),
+            'limit_km' => $terms->mileage_limit,
+            'zwierzeta' => $pricing->pets() === null ? null : Str::lcfirst($pricing->pets()),
+            'kraje_wylaczone' => implode(', ', $terms->excluded_countries) ?: null,
+            'ceny_sezonow' => self::pairs($pricing->seasons->map(fn (Season $season): array => [$season->name, Price::format($season->price_per_day_grosze)])),
+            'minimalny_najem' => self::pairs($pricing->seasons->map(fn (Season $season): array => [$season->name, trans_choice('units.days', $season->min_days)])),
+            'ceny_dodatkow' => self::pairs($pricing->addons->whereNotNull('price_grosze')->map(fn (Addon $addon): array => [$addon->name, $pricing->addonPrice($addon)])),
+            'adres_odbioru' => $company->pickup_address,
+            'parking' => $company->customer_parking,
             'liczba_aut' => self::count('units.vehicles', (int) $campers->sum()),
             'liczba_modeli' => self::count('units.models', $campers->count()),
         ]);
@@ -71,7 +90,7 @@ readonly class ContentVariables
             fn (string $line): bool => $line !== '' && $this->isComplete($line),
         );
 
-        return new HtmlString(Str::ucfirst(implode(' ', array_map(fn (string $line): string => $this->fill(e($line), linkPhone: true), $lines))));
+        return new HtmlString(Str::ucfirst(implode(' ', array_map(fn (string $line): string => $this->fill(e($line)), $lines))));
     }
 
     /**
@@ -87,14 +106,23 @@ readonly class ContentVariables
         return array_values(array_filter($filled, fn (array $box): bool => $box['text']->isNotEmpty()));
     }
 
-    /** Tekst z edytora. Brak wartości usuwa cały akapit, także wklejony nagłówek albo komórkę tabeli. Wynik pokazuje <x-rich-text>, który go oczyszcza. */
-    public function html(?string $html): ?string
+    /**
+     * Tekst z edytora, oczyszczony i gotowy dla <x-rich-text>. Brak wartości usuwa cały akapit,
+     * także wklejony nagłówek, blok kodu albo komórkę tabeli.
+     */
+    public function html(?string $html): ?HtmlString
     {
-        $complete = preg_replace_callback('~<(p|h[1-6]|td|th)\b[^>]*>.*?</\1>~su', fn (array $match): string => $this->isComplete($match[0]) ? $match[0] : '', (string) $html);
-        $withoutEmptyItems = preg_replace(['~<li\b[^>]*>\s*</li>~u', '~<(ul|ol)\b[^>]*>\s*</\1>~u'], '', (string) $complete);
-        $filled = $this->fill((string) $withoutEmptyItems, linkPhone: false);
+        $html = (string) preg_replace_callback('~<(p|h[1-6]|pre|td|th|summary)\b[^>]*>.*?</\1>~su', fn (array $match): string => $this->isComplete($match[0]) ? $match[0] : '', (string) $html);
 
-        return blank(strip_tags($filled)) ? null : $filled;
+        // Lista w liście: po pustej liście pusty zostaje też punkt nad nią.
+        do {
+            $html = (string) preg_replace('~<(li|ul|ol)\b[^>]*>\s*</\1>~u', '', $html, count: $removed);
+        } while ($removed > 0);
+
+        // Wartości wchodzą po oczyszczaniu, bo ono usunęłoby link z numerem telefonu.
+        $filled = $this->fill((string) EditorHtml::clean($html));
+
+        return blank(strip_tags($filled)) ? null : new HtmlString($filled);
     }
 
     /** @return list<string> */
@@ -110,11 +138,21 @@ readonly class ContentVariables
         return array_all($this->namesIn($text), fn (string $name): bool => isset($this->values[$name]));
     }
 
-    private function fill(string $html, bool $linkPhone): string
+    private function fill(string $html): string
     {
-        return (string) preg_replace_callback(self::PATTERN, fn (array $match): string => $linkPhone && $match[1] === 'telefon_awaryjny'
+        return (string) preg_replace_callback(self::PATTERN, fn (array $match): string => $match[1] === 'telefon_awaryjny'
             ? trim(Blade::render('<x-phone-link :phone="$phone" class="whitespace-nowrap underline decoration-line-strong underline-offset-4 hover:decoration-action" />', ['phone' => $this->values[$match[1]]]))
             : e($this->values[$match[1]] ?? ''), $html);
+    }
+
+    /**
+     * Np. „sezon niski – 400 zł, sezon średni – 550 zł”.
+     *
+     * @param  iterable<array{string, ?string}>  $pairs
+     */
+    private static function pairs(iterable $pairs): ?string
+    {
+        return collect($pairs)->map(fn (array $pair): string => Str::lcfirst($pair[0])."\u{00A0}– {$pair[1]}")->implode(', ') ?: null;
     }
 
     /** Zero znaczy tu „nie ma czego napisać”: „0 dni przed odbiorem” nic nie mówi klientowi. */

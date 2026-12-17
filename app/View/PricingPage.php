@@ -30,6 +30,16 @@ readonly class PricingPage
         public RentalTerms $terms,
     ) {}
 
+    public static function current(): self
+    {
+        return new self(
+            Season::query()->ordered()->get(),
+            IncludedItem::query()->ordered()->get(),
+            Addon::query()->published()->ordered()->get(),
+            RentalTerms::current(),
+        );
+    }
+
     public function customQuote(): ?string
     {
         $days = $this->terms->custom_quote_after_days;
@@ -119,8 +129,15 @@ readonly class PricingPage
         ]);
     }
 
-    /** Progi od najdłuższego. Każdy sięga do dnia przed poprzednim, więc razem obejmują każdy dzień (D83). */
     public function cancellation(): ?string
+    {
+        $tiers = $this->cancellationTiers();
+
+        return $tiers === null ? null : __('pricing.cancellation.text', ['tiers' => $tiers]);
+    }
+
+    /** Progi od najdłuższego. Każdy sięga do dnia przed poprzednim, więc razem obejmują każdy dzień (D83). */
+    public function cancellationTiers(): ?string
     {
         $tiers = [];
         $latest = null;
@@ -138,7 +155,7 @@ readonly class PricingPage
             $latest = $tier['days_before'] - 1;
         }
 
-        return $tiers === [] ? null : __('pricing.cancellation.text', ['tiers' => implode('; ', $tiers)]);
+        return implode('; ', $tiers) ?: null;
     }
 
     /** @return array<string, list<string>> za co => kwoty z jednostką; jedna nazwa może mieć kilka stawek */
