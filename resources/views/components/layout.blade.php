@@ -19,7 +19,10 @@
     <link rel="manifest" href="{{ route('manifest', absolute: false) }}">
     <link rel="icon" href="/icons/icon-192.png" type="image/png">
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
-    @fonts
+    {{-- Krój tekstu, zanim przeglądarka dojdzie do CSS. Pozostałe grubości pobiera dopiero, gdy są na ekranie. --}}
+    @foreach (['latin', 'latin-ext'] as $subset)
+        <link rel="preload" href="{{ Vite::asset("resources/fonts/albert-sans/albert-sans-400-{$subset}.woff2") }}" as="font" type="font/woff2" crossorigin>
+    @endforeach
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="flex min-h-svh flex-col">
