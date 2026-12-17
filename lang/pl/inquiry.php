@@ -13,6 +13,8 @@ return [
     'required_hint' => 'Pola oznaczone * są wymagane.',
     'term' => 'Termin',
     'any_camper' => 'Bez znaczenia',
+    'change_camper' => 'zmień',
+    'change_camper_label' => 'zmień kamper',
     'flexible_term' => 'termin elastyczny ±:days',
     'not_flexible' => 'nie',
 

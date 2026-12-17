@@ -360,3 +360,53 @@ it('akcja nie tworzy drugiego zapytania o tym samym numerze zgłoszenia', functi
     expect(app(SubmitInquiry::class)->handle($data)->name)->toBe('Ktoś Inny');
     $this->assertDatabaseCount('inquiries', 1);
 });
+
+/** @param array<string, mixed> $fields */
+function camperPageForm(string $slug, array $fields = []): Testable
+{
+    $form = livewire(InquiryForm::class, ['camper' => Camper::query()->where('slug', $slug)->sole()]);
+
+    return $form->set(collect($fields)->mapWithKeys(fn (mixed $value, string $field): array => ["fields.{$field}" => $value])->all());
+}
+
+const CAMPER_PAGE_FIELDS = ['pickup_date' => '2027-07-10', 'return_date' => '2027-07-17', 'name' => 'Anna Przykładowa', 'email' => 'anna@example.com', 'consent' => true];
+
+it('s03-1: zapytanie z karty ma jej model i źródło „Karta kampera”', function () {
+    camperPageForm('baron-65', CAMPER_PAGE_FIELDS)->assertSee('Elnagh Baron 65')->assertDontSee('Bez znaczenia')
+        ->call('submit')->assertHasNoErrors()->assertRedirectContains('/zapytanie/wyslano?expires=');
+
+    $inquiry = Inquiry::query()->sole();
+
+    expect($inquiry->source)->toBe(InquirySource::CamperPage)->and($inquiry->camper_class)->toBe('baron-65');
+});
+
+it('s03-1: adres karty nie zmienia modelu ani pól formularza', function () {
+    Livewire::withQueryParams(['kamper' => 'baron-65', 'od' => '2027-07-10', 'do' => '2027-07-17', 'pomoc' => '1'])
+        ->test(InquiryForm::class, ['camper' => Camper::query()->where('slug', 'baron-573')->sole()])
+        ->assertSet('fields.camper', 'baron-573')->assertSet('fields.pickup_date', '')->assertSet('startsAtName', false)->assertSee('Dokąd jedziecie?');
+});
+
+it('s03-2: data odbioru wskazuje sezon na karcie, a pusta, dawna albo spoza sezonów żadnego', function () {
+    $season = Season::factory()->create(['periods' => [['from' => '07-01', 'to' => '08-31'], ['from' => '01-01', 'to' => '01-31']]]);
+
+    camperPageForm('baron-573')
+        ->set('fields.pickup_date', '2027-07-10')->assertDispatched('season-chosen', season: $season->id)
+        ->set('fields.pickup_date', '2027-06-10')->assertDispatched('season-chosen', season: null)
+        ->set('fields.pickup_date', '2027-01-10')->assertDispatched('season-chosen', season: null)
+        ->set('fields.pickup_date', '')->assertDispatched('season-chosen', season: null);
+
+    livewire(InquiryForm::class)->set('fields.pickup_date', '2027-07-10')->assertNotDispatched('season-chosen');
+});
+
+it('s03-9, s07-2: przy 5 osobach Baron 573 podpowiada Baron 65, a karta Baron 65 nie podpowiada nic', function () {
+    camperPageForm('baron-573', ['people' => '5'])->assertSee('Baron 573 ma 4 miejsca, Baron 65 ma 5 miejsc.');
+    camperPageForm('baron-65', ['people' => '5'])->assertDontSee('ma 5 miejsc');
+});
+
+it('kamper zdjęty ze strony w trakcie wypełniania: błąd prowadzi do „zmień”, a nic się nie zapisuje', function () {
+    $form = camperPageForm('baron-573', CAMPER_PAGE_FIELDS);
+    Camper::query()->where('slug', 'baron-573')->update(['status' => 'draft']);
+
+    $form->call('submit')->assertHasErrors('camper')->assertSee('Tego kampera nie ma już na stronie.')->assertSeeHtml('href="#zmien-kamper"');
+    $this->assertDatabaseCount('inquiries', 0);
+});

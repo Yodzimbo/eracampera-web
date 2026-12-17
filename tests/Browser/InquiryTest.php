@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Enums\InquirySource;
+use App\Models\Camper;
 use App\Models\Inquiry;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
@@ -35,10 +37,13 @@ it('s00-1: formularz, błędy i potwierdzenie nie przewijają się w bok', funct
 
 it('s00-4: zapytanie o kampera z karty da się wysłać samą klawiaturą', function () {
     $page = visit('/kampery/baron-573');
-    $page->keys('main a.btn >> nth=0', 'Enter')->assertPathIs('/zapytanie')->assertValue('#pole-camper', 'baron-573');
+    $page->keys('main a.btn >> nth=0', 'Enter')->assertFragmentIs('zapytanie')->assertPathIs('/kampery/baron-573');
 
+    // Po przejściu do formularza Tab prowadzi do „zmień”, a potem do pól.
+    $page->keys('#zapytanie', 'Tab');
+    expect($page->script('document.activeElement.id'))->toBe('zmien-kamper');
+    $page->keys('#zmien-kamper', 'Tab');
     // Daty też z klawiatury. Kolejność dnia i miesiąca zależy od języka przeglądarki, a oba są tu równe „10”.
-    $page->keys('#pole-camper', 'Tab');
     expect($page->script('document.activeElement.id'))->toBe('pole-pickup_date');
     $year = now()->addYear()->year;
     $page->typeSlowly('#pole-pickup_date', "1010{$year}")->typeSlowly('#pole-return_date', "1111{$year}")
@@ -50,7 +55,7 @@ it('s00-4: zapytanie o kampera z karty da się wysłać samą klawiaturą', func
         ->and($page->script('getComputedStyle(document.activeElement).outlineStyle'))->toBe('solid');
     $page->keys('#pole-consent', ['Space', 'Tab'])->keys('button[type=submit]', 'Enter')->assertSee('Dziękujemy, zapytanie dotarło.')->assertSee('Elnagh Baron 573');
 
-    expect(Inquiry::query()->sole()->name)->toBe('Anna');
+    expect(Inquiry::query()->sole())->name->toBe('Anna')->source->toBe(InquirySource::CamperPage);
 });
 
 it('s03-4: błąd pojawia się po wyjściu z pola i znika po poprawce', function () {
@@ -199,4 +204,119 @@ it('obsługa czyta wysłane zapytanie w panelu', function () {
     $this->actingAs(User::query()->sole());
     visit('/admin/inquiries')->assertSee('Anna Przykładowa')->assertSee('Elnagh Baron 65');
     visit('/admin/inquiries/'.Inquiry::query()->sole()->id)->assertSee('Jedziemy w góry.')->assertSee('anna@example.com')->assertNoJavaScriptErrors();
+});
+
+it('s00-1, s03-1: formularz na karcie mieści się w oknie, a cena stoi z lewej albo nad nim', function (int $width, string $slug) {
+    $page = visit("/kampery/{$slug}")->resize($width, 900)->assertSee('Cena za dobę')->assertNoSmoke();
+    $page->click('#zapytanie button[type=submit]')->assertSee('Popraw zaznaczone pola (5).');
+
+    expect($page->script('document.documentElement.scrollWidth'))->toBeLessThanOrEqual($width);
+
+    [$price, $form] = $page->script('[document.querySelector("#zapytanie").previousElementSibling, document.querySelector("#zapytanie")].map((box) => { const { left, top, right, bottom } = box.getBoundingClientRect(); return { left, top, right, bottom }; })');
+    $width >= 1024
+        ? expect($price['top'])->toEqual($form['top'])->and($price['right'])->toBeLessThanOrEqual($form['left'])
+        : expect($price['bottom'])->toBeLessThan($form['top'])->and($price['left'])->toEqual($form['left']);
+})->with([320, 360, 390, 1440])->with(['baron-573', 'baron-65']);
+
+it('s03-2: po wyborze odbioru sezon ma oznaczenie „Twój termin”, także dla czytnika ekranu', function () {
+    $year = now()->addYear()->year;
+    $marked = '[...document.querySelectorAll("#cena-h2 ~ div dl > [data-active]")].map((row) => row.innerText.replace(/\\s+/g, " ")).join("|")';
+    $page = visit('/kampery/baron-573')->assertDontSee('Twój termin');
+
+    $page->fill('#pole-pickup_date', "{$year}-07-10")->assertSee('· Twój termin');
+    expect($page->script($marked))->toBe('Sezon wysoki · Twój termin 15 czerwca – 31 sierpnia, 1–3 maja 695 zł')
+        ->and($page->script('document.querySelector("#cena-h2 ~ div p[aria-live]").innerText.replace(/\\s+/g, " ").trim()'))->toBe('Twój termin: Sezon wysoki, 695 zł za dobę.');
+
+    $page->fill('#pole-pickup_date', "{$year}-12-10")->assertSeeIn('[data-active]', 'Sezon niski');
+});
+
+it('s03-15: „zmień” przenosi wszystkie dane i numer zgłoszenia, a „wstecz” oddaje je karcie', function () {
+    $page = fillInquiry(visit('/kampery/baron-573'), $this->pickup, $this->return)
+        ->select('#pole-flexible_days', '3')->select('#pole-people', '4')->fill('#pole-phone', '600 100 200')->fill('#pole-message', 'Jedziemy w góry')->wait(1);
+    // Serwer zapisuje, ale odpowiedź nie dociera: po „zmień” to dalej to samo zapytanie.
+    $page->script('const realFetch = window.fetch; window.fetch = (...request) => realFetch(...request).then(() => Promise.reject(new TypeError("Failed to fetch"))); null;');
+    $page->click('#zapytanie button[type=submit]')->assertSee('Brak sieci. Zadzwoń:');
+
+    $page->click('#zmien-kamper')->assertPathIs('/zapytanie')->assertValue('#pole-camper', 'baron-573')
+        ->assertValue('#pole-pickup_date', $this->pickup)->assertValue('#pole-return_date', $this->return)->assertValue('#pole-flexible_days', '3')->assertValue('#pole-people', '4')
+        ->assertValue('#pole-name', 'Anna Przykładowa')->assertValue('#pole-email', 'anna@example.com')->assertValue('#pole-phone', '600 100 200')
+        ->assertValue('#pole-message', 'Jedziemy w góry')->assertChecked('#pole-consent');
+
+    $page->select('#pole-camper', 'baron-65')->fill('#pole-message', 'Jedziemy nad morze')->wait(1)
+        ->back()->assertPathIs('/kampery/baron-573')->assertValue('#pole-message', 'Jedziemy nad morze')->assertSeeIn('#zapytanie', 'Elnagh Baron 573');
+
+    $page->forward()->assertPathIs('/zapytanie')->assertValue('#pole-name', 'Anna Przykładowa')->assertValue('#pole-camper', 'baron-65')
+        ->click('main button[type=submit]')->assertSee('Dziękujemy, zapytanie dotarło.');
+    expect(Inquiry::query()->sole())->camper_name->toBe('Elnagh Baron 65')->message->toBe('Jedziemy nad morze');
+
+    $page->script('history.go(-2); null;');
+    $page->assertPathIs('/kampery/baron-573')->wait(1)->assertValue('#pole-name', '');
+});
+
+it('s03-15: nowe wejście na stronę zapytania po „zmień” zaczyna od pustego formularza', function () {
+    $page = fillInquiry(visit('/kampery/baron-573'), $this->pickup, $this->return)->click('#zmien-kamper')->assertPathIs('/zapytanie')->assertValue('#pole-name', 'Anna Przykładowa');
+
+    $page->navigate('/kampery/baron-573')->assertSee('Cena za dobę')->wait(1)->assertValue('#pole-name', '')
+        ->navigate('/zapytanie?kamper=baron-573')->assertSee('Co będzie dalej')->wait(1)->assertValue('#pole-name', '');
+});
+
+it('s03-15: kamper zdjęty ze strony po „zmień” staje się „Bez znaczenia”, a dane zostają', function () {
+    $page = fillInquiry(visit('/kampery/baron-573'), $this->pickup, $this->return);
+    Camper::query()->where('slug', 'baron-573')->update(['status' => 'draft']);
+
+    $page->click('#zapytanie button[type=submit]')->assertSee('Tego kampera nie ma już na stronie.')->click('a[href="#zmien-kamper"]');
+    expect($page->script('document.activeElement.id'))->toBe('zmien-kamper');
+
+    $page->keys('#zmien-kamper', 'Enter')->assertPathIs('/zapytanie')->assertValue('#pole-name', 'Anna Przykładowa')->assertValue('#pole-camper', '')
+        ->click('main button[type=submit]')->assertSee('Dziękujemy, zapytanie dotarło.');
+});
+
+it('s05-6: karta przywrócona z pamięci przeglądarki nie pokazuje danych wysłanych gdzie indziej', function () {
+    $page = fillInquiry(visit('/kampery/baron-573'), $this->pickup, $this->return)->wait(1);
+    $page->script('sessionStorage.clear(); window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })); null;');
+
+    $page->wait(2)->assertPathIs('/kampery/baron-573')->assertValue('#pole-name', '')->assertNotChecked('#pole-consent');
+});
+
+it('s03-13, s03-14: na karcie awaria i brak sieci pokazują telefon, zostawiają dane i pozwalają wysłać ponownie', function (string $response, string $message) {
+    $page = fillInquiry(visit('/kampery/baron-65'), $this->pickup, $this->return)->wait(1);
+    $page->script("window.realFetch = window.fetch; window.fetch = () => {$response}; null;");
+    $page->click('#zapytanie button[type=submit]')->assertSee($message)->assertVisible('#zapytanie .msg a[href^="tel:"]')->assertValue('#pole-name', 'Anna Przykładowa');
+
+    $page->script('window.fetch = window.realFetch; null;');
+    $page->wait(1);
+    expect(Inquiry::query()->count())->toBe(0);
+
+    $page->click('#zapytanie button[type=submit]')->assertSee('Dziękujemy, zapytanie dotarło.');
+    expect(Inquiry::query()->sole()->camper_name)->toBe('Elnagh Baron 65');
+})->with([
+    'awaria' => ['Promise.resolve(new Response("", { status: 503 }))', 'Nie udało się wysłać zapytania. Zadzwoń:'],
+    'brak sieci' => ['Promise.reject(new TypeError("Failed to fetch"))', 'Brak sieci. Zadzwoń:'],
+]);
+
+it('formularz na innej karcie nie kasuje danych poprzedniego', function (string $address) {
+    $page = fillInquiry(visit($address), $this->pickup, $this->return)->select('#pole-people', '5')->click('#podpowiedz-miejsca a')->assertPathIs('/kampery/baron-65');
+    $page->fill('#pole-name', 'Ktoś Inny')->wait(1)->assertValue('#pole-email', '');
+
+    $page->back()->assertPathIs(strtok($address, '?'))->assertValue('#pole-name', 'Anna Przykładowa')->assertValue('#pole-email', 'anna@example.com')->assertValue('#pole-people', '5');
+    $page->forward()->assertPathIs('/kampery/baron-65')->assertValue('#pole-name', 'Ktoś Inny')->assertValue('#pole-email', '');
+})->with(['/kampery/baron-573', '/zapytanie?kamper=baron-573']);
+
+it('s03-11: po utraconej odpowiedzi i zajrzeniu na inną kartę to dalej jedno zapytanie', function () {
+    $page = fillInquiry(visit('/kampery/baron-573'), $this->pickup, $this->return)->select('#pole-people', '5')->wait(1);
+    $page->script('const realFetch = window.fetch; window.fetch = (...request) => realFetch(...request).then(() => Promise.reject(new TypeError("Failed to fetch"))); null;');
+    $page->click('#zapytanie button[type=submit]')->assertSee('Brak sieci. Zadzwoń:');
+
+    $page->click('#podpowiedz-miejsca a')->assertPathIs('/kampery/baron-65')->fill('#pole-message', 'Dopisek')->wait(1)
+        ->back()->assertPathIs('/kampery/baron-573')->assertValue('#pole-name', 'Anna Przykładowa')
+        ->click('#zapytanie button[type=submit]')->assertSee('Dziękujemy, zapytanie dotarło.');
+    expect(Inquiry::query()->count())->toBe(1);
+});
+
+it('„zmień” z Ctrl nie wypełnia formularza przy następnym zwykłym wejściu', function () {
+    $page = fillInquiry(visit('/kampery/baron-573'), $this->pickup, $this->return)->wait(1);
+    $page->script('const link = document.querySelector("#zmien-kamper"); document.addEventListener("click", (event) => event.preventDefault(), { once: true }); link.dispatchEvent(new MouseEvent("click", { ctrlKey: true, bubbles: true, cancelable: true })); null;');
+
+    $page->navigate('/zapytanie?kamper=baron-573')->assertSee('Co będzie dalej')->wait(1)->assertValue('#pole-name', '')
+        ->navigate('/kampery/baron-573')->assertSee('Cena za dobę')->wait(1)->assertValue('#pole-name', '');
 });
