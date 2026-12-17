@@ -12,3 +12,6 @@ Bez Livewire: tabelę składa serwer z `?modele=`, a wybór pamięta przeglądar
 Pasek jest `sticky` na końcu treści, więc na dole strony stoi nad stopką zamiast ją zasłaniać (w prototypie zasłaniał i strona dostawała odstęp).
 Najwyżej 4 modele, jak w `mapa-witryny.md`. Na telefonie trzeci model dodaje się z listy kamperów, jak w prototypie.
 Zostaje przegląd kodu, odbiór wyglądu i zgoda na scalenie. Politykę cookies warto uzupełnić o zapamiętany wybór (treść należy do prawnika).
+
+2026-12-17. Po pytaniu właściciela o 3–4 kampery: na telefonie widać dwa całe modele i brzeg następnego, a nazwa modelu stoi przy każdej wartości, bo po przewinięciu nagłówka nie widać. Przy dwóch modelach bez zmian.
+Właściciel odebrał wygląd i zgodził się na scalenie po poprawkach z przeglądu. Zostaje przegląd kodu.

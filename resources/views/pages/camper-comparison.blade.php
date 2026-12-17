@@ -36,9 +36,10 @@
                     <label class="inline-flex min-h-11 cursor-pointer items-center gap-2.5 font-medium"><input type="checkbox" id="tylko-roznice" class="check shrink-0" autocomplete="off">{{ __('compare.only_differences') }}</label>
                     <a href="{{ $comparison::url('') }}" class="{{ $quietLink }}" data-compare-save="">{{ __('compare.clear') }}</a>
                 </div>
-                {{-- Dwa modele mieszczą się na telefonie, przy trzech i czterech tabela przewija się w swojej ramce (`relative`, żeby ukryte teksty dla czytnika nie rozpychały strony). --}}
+                {{-- Dwa modele mieszczą się na telefonie. Przy trzech i czterech widać dwa i brzeg następnego, a tabela przewija się
+                    w swojej ramce (`relative`, żeby ukryte teksty dla czytnika nie rozpychały strony). --}}
                 <div class="relative mt-6 overflow-x-auto">
-                    <table @class(['w-full table-fixed border-t border-ink text-left', 'min-w-[46rem]' => $campers->count() === 3, 'min-w-[58rem]' => $campers->count() === 4])>
+                    <table @class(['w-full table-fixed border-t border-ink text-left', 'min-w-[max(135%,26rem)] sm:min-w-[46rem]' => $campers->count() === 3, 'min-w-[max(180%,34rem)] sm:min-w-[58rem]' => $campers->count() === 4])>
                         <caption class="sr-only">{{ __('compare.caption', ['names' => $campers->implode('model_name', ', ')]) }}</caption>
                         <thead>
                             <tr class="align-top">
@@ -76,6 +77,10 @@
                                         <th scope="row" class="py-3 font-normal text-ink-muted max-sm:hidden">{{ $row['label'] }}</th>
                                         @foreach ($row['values'] as $value)
                                             <td class="py-3 max-sm:pr-3 max-sm:pt-1 sm:pl-6">
+                                                {{-- Po przewinięciu w bok nagłówka nie widać, więc na telefonie nazwa modelu stoi przy wartości. --}}
+                                                @if ($campers->count() > 2)
+                                                    <span class="block text-small text-ink-muted sm:hidden" aria-hidden="true">{{ $campers[$loop->index]->model_name }}</span>
+                                                @endif
                                                 @if ($value === null)
                                                     <span aria-hidden="true" class="text-ink-muted">—</span><span class="sr-only">{{ __('compare.missing') }}</span>
                                                 @elseif ($value instanceof \App\Models\Camper)

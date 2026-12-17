@@ -33,6 +33,27 @@ it('cztery modele z długim słowem przewijają się w ramce tabeli, a nie cał�
     expect($page->script('document.documentElement.scrollWidth'))->toBeLessThanOrEqual($width);
 })->with([320, 390, 768, 1440]);
 
+it('przy czterech modelach na telefonie widać dwa całe, a po przewinięciu nazwa modelu stoi przy wartości', function (int $width) {
+    foreach (['a', 'b'] as $slug) {
+        Camper::query()->firstWhere('slug', 'baron-573')->replicate()->fill(['slug' => $slug, 'class_key' => $slug, 'model_name' => 'Model '.$slug])->save();
+    }
+
+    $seen = visit('/kampery/porownaj?modele=baron-573,baron-65,a,b')->resize($width, 900)->script(<<<'JS'
+        (() => {
+            const frame = document.querySelector('table').parentElement;
+            const whole = () => [...document.querySelectorAll('thead th')].filter((cell) => {
+                const [box, edge] = [cell.firstElementChild.getBoundingClientRect(), frame.getBoundingClientRect()];
+                return box.left >= edge.left - 1 && box.right <= edge.right + 1;
+            }).length;
+            const start = whole();
+            frame.scrollLeft = frame.scrollWidth;
+            return { start, end: whole(), last: [...document.querySelectorAll('tbody td:last-child')].find((cell) => cell.checkVisibility()).innerText.trim() };
+        })()
+        JS);
+
+    expect($seen['start'])->toBe(2)->and($seen['end'])->toBe(2)->and($seen['last'])->toStartWith('Model b');
+})->with([320, 390]);
+
 it('s00-2: w treści są trzy rozmiary pisma', function (int $width) {
     $sizes = visit(COMPARE_PAGE)->resize($width, 900)->script(<<<'JS'
         [...new Set([...document.querySelectorAll('main *')]
