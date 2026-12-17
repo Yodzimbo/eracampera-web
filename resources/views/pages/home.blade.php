@@ -15,11 +15,11 @@
     <div class="wrap-anywhere">
         <section class="relative" aria-label="{{ __('home.brand') }} {{ $page->text('tagline') }}">
             @if ($hero)
-                <x-photo-figure :photo="$hero" :illustrative="$illustrative" eager class="h-[min(76svh,46rem)] min-h-[28rem] lg:h-[calc(100svh-var(--header-h))] lg:min-h-[40rem]" image="h-full object-[34%_50%] lg:object-[40%_50%]" />
+                <x-photo-figure :photo="$hero" :illustrative="$illustrative" hero class="h-[min(76svh,46rem)] min-h-[28rem] lg:h-[calc(100svh-var(--header-h))] lg:min-h-[40rem]" image="object-[34%_50%] lg:object-[40%_50%]" />
             @endif
             {{-- Tytuł na niebie: jedyny wyjątek od zasady, że tekst nie leży na zdjęciu. --}}
             <div @class(['absolute inset-x-0 top-0' => $hero])>
-                <p class="wrap pt-8 lg:pt-14"><span class="block text-display font-light tracking-display">{{ __('home.brand') }}</span> <span class="mt-1 block max-w-[16ch] text-tagline font-light tracking-display sm:max-w-none lg:mt-3">{{ $page->text('tagline') }}</span></p>
+                <p @class(['wrap pt-8 lg:pt-14', 'hero-title' => $hero])><span class="block text-display font-light tracking-display">{{ __('home.brand') }}</span> <span class="mt-1 block max-w-[16ch] text-tagline font-light tracking-display sm:max-w-none lg:mt-3">{{ $page->text('tagline') }}</span></p>
             </div>
         </section>
 

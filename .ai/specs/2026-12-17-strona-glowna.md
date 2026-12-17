@@ -36,7 +36,7 @@ Pod `/` jest cały ekran s01 z prototypu: zdjęcie z tytułem, wstęp z kartą z
 
 | Pytanie | Przyjęte | Dlaczego |
 |---|---|---|
-| Wejście sekcji i przybliżenie zdjęcia z prototypu | bez animacji | nie ma ich też na gotowych podstronach ani w kryteriach |
+| Ruch z prototypu | zdjęcie główne przybliża się przy wejściu i zostaje w tyle przy przewijaniu, tytuł się wsuwa; sekcje niżej bez animacji | uwaga właściciela przy odbiorze, 2026-12-17 |
 | Terminy i minimum dób przy cenach | zostają | tak jest w odebranej prostej wersji (#12) i w D45 |
 
 ## 📋 Implementation Plan

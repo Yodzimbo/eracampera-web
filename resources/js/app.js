@@ -2,6 +2,7 @@ import './carousel';
 import './camper-type';
 import './floor-plan';
 import './inquiry-fallback';
+import './parallax';
 
 // Menu na telefonie (s17-2). Bez skryptu przycisk jest ukryty, a linki są w stopce.
 const toggle = document.querySelector('[data-menu-toggle]');

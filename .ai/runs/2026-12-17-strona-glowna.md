@@ -10,5 +10,7 @@ Status: in-progress
 2026-12-17. Całość z testami: rekord `home` w `pages`, szybki formularz `QuickInquiry` (dwa razy na stronie), wspólny pasek `<x-camper-fleet>`, obrazki zastępcze z `PageSeeder`.
 Szybki formularz to zwykły `<form>` z adresem `/zapytanie`; Livewire tylko sprawdza daty. Dlatego przy awarii i wygasłej sesji klient i tak przechodzi dalej.
 Odstęp pod nagłówkiem przy linkach do sekcji liczy teraz też jego linię (1 px).
-Prawdziwe zdjęcia są tylko w lokalnej bazie. Na serwerze doda je obsługa w panelu, gdy będzie licencja. Animacji z prototypu nie ma, jak na innych podstronach.
+Prawdziwe zdjęcia są tylko w lokalnej bazie. Na serwerze doda je obsługa w panelu, gdy będzie licencja.
 Zostaje przegląd kodu, odbiór wyglądu i zgoda na scalenie.
+
+2026-12-17. Właściciel odebrał wygląd i poprosił o ruch zdjęcia głównego z makiety: przybliżenie przy wejściu (CSS) i paralaksa (`parallax.js`). Przy ograniczonym ruchu w systemie zdjęcie stoi.

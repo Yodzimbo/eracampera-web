@@ -2,6 +2,7 @@
 
 Jedna linia na wniosek, najnowsze na górze: data, co się stało, jak tego uniknąć. Szczegóły w `.ai/lessons/`.
 
+- 2026-12-17: animacje zdjęcia głównego z makiety pominięte jako „brak w kryteriach”, a właściciel ich oczekiwał. Zachowanie z zatwierdzonego prototypu, także ruch, przenoś w całości albo zapytaj przed pominięciem.
 - 2026-12-17: treść Księgi w wąskiej kolumnie (`max-w-4xl`, przepisane z prototypu) zostawiała na komputerze pustkę po prawej i właściciel ją odrzucił. Nowe sekcje z tekstem rób na całą szerokość treści (`zasady-strony.md` § 5).
 - 2026-12-17: fragment z przyciskiem telefonu znikał razem z tekstem, w którym brakowało wartości zmiennej. Gdy blok ma coś poza tekstem, warunek ukrycia ma sprawdzać także to.
 - 2026-12-17: test adresu z `#` sam przewijał stronę, więc przeszedłby także przy zepsutym linku. Wtyczka Pest gubi część po `#` w `visit()`, więc używaj `visitAnchor()` i niczego nie przewijaj.
