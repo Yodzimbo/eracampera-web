@@ -25,6 +25,8 @@ class RentalTermsSeeder extends Seeder
         $terms->update([
             'min_driver_age' => 25,
             'min_license_years' => 3,
+            // Jeden czy dwa dokumenty tożsamości: czeka na decyzję (s08-2).
+            'pickup_documents' => ['prawo jazdy', 'dwa dokumenty tożsamości ze zdjęciem'],
             'deposit_grosze' => 5000_00,
             'deposit_return_days' => 7,
             'deposit_settlement_days' => 14,

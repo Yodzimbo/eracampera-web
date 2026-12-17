@@ -27,6 +27,14 @@ class RentalTermsForm
                     ->components([
                         self::number('min_driver_age', 18, 99)->label('Minimalny wiek')->suffix('lat'),
                         self::number('min_license_years', 0, 50)->label('Prawo jazdy od co najmniej')->suffix('lat'),
+                        TagsInput::make('pickup_documents')
+                            ->label('Dokumenty na odbiór')
+                            ->placeholder('Dodaj dokument')
+                            ->helperText('Małą literą, np. „prawo jazdy”. Ta sama lista jest wszędzie na stronie.')
+                            ->trim()
+                            ->reorderable()
+                            ->nestedRecursiveRules(['string', 'max:120'])
+                            ->columnSpanFull(),
                     ]),
                 Section::make('Kaucja i szkody')
                     ->columns(2)

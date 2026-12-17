@@ -2,6 +2,8 @@
 
 Jedna linia na wniosek, najnowsze na górze: data, co się stało, jak tego uniknąć. Szczegóły w `.ai/lessons/`.
 
+- 2026-12-17: reguła walidacji przy `RichEditor` dostaje dokument (tablicę), a nie HTML, i zapis kończył się błędem. Własna reguła ma obsłużyć tablicę, jak `KnownVariables`, a test ma zapisać formularz bez zmian.
+- 2026-12-17: publiczna metoda komponentu Blade zasłania w jego widoku zmienną o tej samej nazwie. Daj im różne nazwy.
 - 2026-12-17: krótki limit czasu poczty uznawał przyjęty mail za błąd i wysyłał go znowu. Limity ustawiaj po kolei: dwa limity serwera < zadanie < `retry_after`, i sprawdź wolną odpowiedź, nie tylko odmowę.
 - 2026-12-17: wynik połączenia zapisany po usunięciu danych mógł je przywrócić. Po każdym długim połączeniu odczytaj wiersz od nowa pod blokadą, zanim coś zapiszesz.
 - 2026-12-17: mail dodany wprost do kolejki (`Mail::to()->queue()`) zapisuje adres klienta w `jobs` i `failed_jobs`, a błąd serwera poczty powtarza go w logu. Wysyłaj przez własne zadanie z identyfikatorem i zgłaszaj tylko klasę i kod błędu, jak w `SendInquiryMail`.

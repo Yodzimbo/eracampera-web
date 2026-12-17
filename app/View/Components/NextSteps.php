@@ -16,7 +16,7 @@ class NextSteps extends Component
 {
     public function render(): View
     {
-        return view('components.next-steps', ['steps' => self::steps()]);
+        return view('components.next-steps', ['nextSteps' => self::steps()]);
     }
 
     /** @return array<string, string> opis kroku pod jego tytułem */

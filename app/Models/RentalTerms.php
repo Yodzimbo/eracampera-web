@@ -28,13 +28,14 @@ use Illuminate\Support\Carbon;
  * @property ?string $mileage_limit
  * @property ?PetPolicy $pet_policy
  * @property ?int $pet_fee_grosze
+ * @property list<string> $pickup_documents co kierowca zabiera na odbiór; jedno źródło dla strony, FAQ i regulaminu
  * @property list<string> $excluded_countries
  * @property list<array{days_before: int, refund_percent: int}> $cancellation_tiers
  * @property list<array{name: string, amount_grosze: int, unit: ?string}> $extra_charges
  * @property ?Carbon $updated_at pusta, dopóki nikt nie zapisał rekordu
  */
 #[Fillable([
-    'min_driver_age', 'min_license_years',
+    'min_driver_age', 'min_license_years', 'pickup_documents',
     'deposit_grosze', 'deposit_method', 'deposit_return_days', 'deposit_settlement_days', 'damage_excess_grosze',
     'advance_percent', 'advance_due_days', 'balance_due_days', 'service_fee_grosze', 'custom_quote_after_days',
     'mileage_limit', 'pet_policy', 'pet_fee_grosze', 'excluded_countries',
@@ -62,6 +63,7 @@ class RentalTerms extends Model
     {
         return [
             'pet_policy' => PetPolicy::class,
+            'pickup_documents' => 'array',
             'excluded_countries' => 'array',
             'cancellation_tiers' => 'array',
             'extra_charges' => 'array',

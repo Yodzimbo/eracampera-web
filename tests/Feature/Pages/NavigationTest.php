@@ -2,18 +2,17 @@
 
 declare(strict_types=1);
 
+use App\View\Navigation;
+use Illuminate\Routing\RouteCollection;
 use Illuminate\Support\Facades\Route;
 
-dataset('strony', ['/', '/kampery', '/cennik', '/strona-ktorej-nie-ma']);
+dataset('strony', ['/', '/kampery', '/cennik', '/jak-to-dziala', '/o-nas', '/kontakt', '/strona-ktorej-nie-ma']);
 
 /** Trasy stron, które dopiero powstaną. Nazwy muszą zgadzać się z App\View\Navigation. */
 function addFuturePages(): void
 {
     foreach ([
-        'how-it-works' => '/jak-to-dziala',
         'faq' => '/faq',
-        'about' => '/o-nas',
-        'contact' => '/kontakt',
         'handbook.index' => '/ksiega-pokladowa',
     ] as $name => $path) {
         Route::get($path, fn (): string => 'ok')->name($name);
@@ -29,14 +28,22 @@ it('s17-1, s17-2, s17-4: każda strona ma tylko pozycje, które dokądś prowadz
         ['Era Campera', route('home')],
         ['Kampery', route('campers.index')],
         ['Cennik', route('pricing')],
+        ['Jak to działa', route('how-it-works')],
+        ['O nas', route('about')],
+        ['Kontakt', route('contact')],
         ['Sprawdź wolny termin', route('inquiries.create')],
         ['Kampery', route('campers.index')],
         ['Cennik', route('pricing')],
+        ['Jak to działa', route('how-it-works')],
+        ['O nas', route('about')],
+        ['Kontakt', route('contact')],
     ])->and(linksIn($html, 'footer'))->toBe([
         ['Nasza flota', route('campers.index')],
         ['Cennik', route('pricing')],
         ['Wyposażenie', route('pricing').'#dodatki'],
         ['Sprawdź wolny termin', route('inquiries.create')],
+        ['Jak to działa', route('how-it-works')],
+        ['O nas', route('about')],
     ]);
 })->with('strony');
 
@@ -59,8 +66,6 @@ it('s17-1, s17-2: pozycje pojawiają się razem ze swoimi stronami, w kolejnośc
 });
 
 it('s17-4: kolumny stopki wypełniają się razem ze stronami, a pusta kolumna jest ukryta', function () {
-    $this->get('/')->assertDontSeeText('Przed podróżą');
-
     addFuturePages();
 
     $html = (string) $this->get('/')->assertSeeTextInOrder(['Przed podróżą', 'Warunki'])->getContent();
@@ -69,6 +74,14 @@ it('s17-4: kolumny stopki wypełniają się razem ze stronami, a pusta kolumna j
         ->toBe(['Nasza flota', 'Cennik', 'Wyposażenie', 'Sprawdź wolny termin'])
         ->and(array_column(linksIn($html, 'footer [aria-labelledby="stopka-before_trip"]'), 0))
         ->toBe(['Jak to działa', 'FAQ', 'Księga Pokładowa', 'O nas']);
+
+    Route::setRoutes(new RouteCollection);
+    foreach (['home' => '/', 'inquiries.create' => '/zapytanie', 'campers.index' => '/kampery'] as $name => $path) {
+        Route::get($path, fn (): string => 'ok')->name($name);
+    }
+    Route::getRoutes()->refreshNameLookups();
+
+    expect(array_keys(app(Navigation::class)->footer()))->toBe(['campers']);
 });
 
 it('s17-5: bez zatwierdzonych dokumentów stopka mówi, że się pojawią', function (string $path) {

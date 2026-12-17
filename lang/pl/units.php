@@ -10,6 +10,7 @@ return [
     'within_days' => ':count dnia|:count dni|:count dni',
     'within_business_days' => ':count dnia roboczego|:count dni roboczych|:count dni roboczych',
     'years' => ':count rok|:count lata|:count lat',
+    'models' => ':count model|:count modele|:count modeli',
     'vehicles' => ':count auto|:count auta|:count aut',
     'people' => ':count osoba|:count osoby|:count osób',
     'up_to_people' => 'do :count osoby|do :count osób|do :count osób',

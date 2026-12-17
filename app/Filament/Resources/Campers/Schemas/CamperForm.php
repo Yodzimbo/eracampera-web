@@ -4,30 +4,22 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources\Campers\Schemas;
 
-use App\Actions\StorePhoto;
 use App\Enums\BodyType;
 use App\Enums\Gearbox;
 use App\Enums\LicenceCategory;
 use App\Enums\PublicationStatus;
+use App\Filament\Forms\PhotoFields;
 use App\Models\Camper;
-use App\Rules\ReadablePhoto;
-use Closure;
-use Filament\Forms\Components\FileUpload;
-use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TagsInput;
-use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
-use Filament\Schemas\Components\Component;
 use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
-use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
-use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 /**
  * Sekcje idą w kolejności karty kampera (docs/design/standard-karty-kampera.md).
@@ -71,7 +63,7 @@ class CamperForm
                     ]),
                 Section::make('Zdjęcia')
                     ->components([
-                        Group::make(self::photo('Zdjęcie główne', fn (Get $get): bool => $get('../status') === PublicationStatus::Published))
+                        Group::make(PhotoFields::make('Zdjęcie główne', Camper::PHOTO_DIRECTORY, fn (Get $get): bool => $get('../status') === PublicationStatus::Published))
                             ->statePath('main_photo')
                             ->columns(2),
                         Repeater::make('gallery')
@@ -81,7 +73,7 @@ class CamperForm
                             ->defaultItems(0)
                             ->maxItems(12)
                             ->columns(2)
-                            ->schema(self::photo('Zdjęcie', fn (): bool => true)),
+                            ->schema(PhotoFields::make('Zdjęcie', Camper::PHOTO_DIRECTORY, fn (): bool => true)),
                         Toggle::make('photos_are_illustrative')
                             ->label('Zdjęcia poglądowe')
                             ->helperText('Włącz, dopóki nie ma zdjęć naszego auta. Przy zdjęciach będzie dopisek.'),
@@ -141,7 +133,7 @@ class CamperForm
                         self::zone('kitchen')->label('Kuchnia'),
                         self::zone('bathroom')->label('Łazienka'),
                         self::zone('rear')->label('Z tyłu'),
-                        Group::make(self::photo('Rzut wnętrza, przód z lewej', fn (): bool => false))
+                        Group::make(PhotoFields::make('Rzut wnętrza, przód z lewej', Camper::PHOTO_DIRECTORY, fn (): bool => false))
                             ->statePath('floor_plan')
                             ->columns(2)
                             ->columnSpanFull(),
@@ -218,67 +210,6 @@ class CamperForm
             ->maxLength(1000)
             // Pusty edytor oddaje „<p></p>”, a puste pole ma być puste także w bazie.
             ->dehydrateStateUsing(fn (?string $state): ?string => blank(strip_tags((string) $state)) ? null : $state);
-    }
-
-    /**
-     * Zdjęcie z opisem. Rozmiar wpisuje serwer po zapisaniu pliku.
-     *
-     * @param  Closure(Get): bool  $isRequired
-     * @return list<Component>
-     */
-    private static function photo(string $label, Closure $isRequired): array
-    {
-        return [
-            FileUpload::make('path')
-                ->label($label)
-                // Opis bez zdjęcia znaczy, że plik zniknął przypadkiem, np. przy upuszczeniu nowego na stary.
-                ->required(fn (Get $get): bool => ($isRequired)($get) || filled($get('alt')))
-                ->disk(Camper::PHOTO_DISK)
-                ->image()
-                ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
-                ->maxSize(10 * 1024)
-                ->rule(new ReadablePhoto)
-                ->validationMessages([
-                    'mimetypes' => 'Wybierz zdjęcie JPEG, PNG albo WebP.',
-                    'max' => 'Zdjęcie może mieć najwyżej 10 MB.',
-                    'required' => 'Dodaj zdjęcie. Jeśli ma go nie być, usuń też jego opis.',
-                ])
-                ->helperText('JPEG, PNG albo WebP, do 10 MB. Żeby podmienić zdjęcie, najpierw usuń stare krzyżykiem.')
-                // Przeglądarka wysyła od razu mniejszy plik; o wyniku i tak decyduje serwer.
-                ->automaticallyResizeImagesMode('contain')
-                ->automaticallyResizeImagesToWidth((string) StorePhoto::MAX_SIDE)
-                ->automaticallyResizeImagesToHeight((string) StorePhoto::MAX_SIDE)
-                ->automaticallyUpscaleImagesWhenResizing(false)
-                // Bez tego podmieniona ścieżka pozwoliłaby usunąć plik innego kampera.
-                ->preventFilePathTampering(allowFilePathUsing: fn (string $file, ?Camper $record): bool => in_array($file, $record?->photoPaths() ?? [], strict: true))
-                ->saveUploadedFileUsing(function (TemporaryUploadedFile $file, Set $set): string {
-                    $photo = app(StorePhoto::class)->handle($file, Camper::PHOTO_DISK, Camper::PHOTO_DIRECTORY);
-
-                    $set('width', $photo['width']);
-                    $set('height', $photo['height']);
-
-                    return $photo['path'];
-                }),
-            Textarea::make('alt')
-                ->label('Opis zdjęcia')
-                ->rows(2)
-                ->trim()
-                ->helperText('Co widać na zdjęciu. Czytają go osoby niewidome i wyszukiwarka.')
-                ->maxLength(255)
-                // Bez required(): po usunięciu zdjęcia przeglądarka dalej żądałaby opisu i blokowała zapis.
-                ->requiredWith('path')
-                ->markAsRequired(fn (Get $get): bool => filled($get('path'))),
-            self::measured('width'),
-            self::measured('height'),
-        ];
-    }
-
-    /**
-     * Rozmiar wpisany przy zapisie pliku. Filament oddałby wartość sprzed zapisu, więc czytamy bieżącą.
-     */
-    private static function measured(string $name): Hidden
-    {
-        return Hidden::make($name)->dehydrateStateUsing(fn (Hidden $component): ?int => $component->getRawState());
     }
 
     /**
