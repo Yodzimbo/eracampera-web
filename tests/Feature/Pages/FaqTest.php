@@ -42,7 +42,8 @@ it('pytania są w kolejności z panelu, bez szkiców i bez pustych grup', functi
 
 it('s00-6: odpowiedź bierze liczby z panelu, a pytanie bez odpowiedzi znika razem z grupą', function () {
     FaqItem::factory()->create(['question' => 'Ile wynosi kaucja?', 'answer' => '<p>{kaucja} – zwrotna.</p>', 'group' => FaqGroup::Deposit]);
-    $this->get('/faq')->assertOk()->assertDontSeeText('Ile wynosi kaucja?')->assertDontSee('Grupy pytań');
+    $this->get('/faq')->assertOk()->assertDontSeeText('Ile wynosi kaucja?')->assertDontSee('Grupy pytań')
+        ->assertSeeText('Pytania właśnie uzupełniamy.')->assertDontSeeText('Zebraliśmy pytania');
 
     RentalTerms::current()->update(['deposit_grosze' => 4500_00]);
     $this->get('/faq')->assertSeeTextInOrder(['Ile wynosi kaucja?', "4500\u{00A0}zł – zwrotna."]);
@@ -74,7 +75,7 @@ it('s10-4, s00-8: na końcu są oba przyciski, a strona ma własny tytuł i opis
     expect(array_slice(linksIn($html, 'main'), -2))->toBe([['Sprawdź wolny termin', route('inquiries.create')], ['Zadaj pytanie', route('contact')]]);
 });
 
-it('teksty początkowe nie mają nieznanych zmiennych ani liczb wpisanych na sztywno', function () {
+it('teksty początkowe nie mają nieznanych zmiennych ani kwot, procentów i terminów wpisanych na sztywno', function () {
     $this->seed(DatabaseSeeder::class);
     $variables = ContentVariables::current();
 
@@ -86,6 +87,15 @@ it('teksty początkowe nie mają nieznanych zmiennych ani liczb wpisanych na szt
     $html = (string) $this->get('/faq')->assertSeeText('Zabierz prawo jazdy i dwa dokumenty tożsamości ze zdjęciem.')->assertSeeText('która ma co najmniej 25 lat, a prawo jazdy kat. B co najmniej 3 lata.')
         ->assertDontSeeText('Czy jest limit kilometrów?')->assertDontSeeText('Czy mogę zabrać psa lub kota?')->getContent();
     expect((string) HTMLDocument::createFromString($html, LIBXML_NOERROR)->querySelector('main')?->textContent)->not->toContain('{');
+});
+
+it('teksty początkowe mają sens także bez wartości w panelu', function () {
+    $this->seed(FaqItemSeeder::class);
+
+    $html = (string) $this->get('/faq')->assertOk()->assertSeeText('Napisz albo zadzwoń. Zmianę terminu ustalamy')->assertDontSeeText('Opłaty za złamanie umowy')
+        ->assertDontSeeText('Twój samochód na czas najmu')->assertDontSeeText('Płatne są tylko')->getContent();
+
+    expect(linksIn($html, '#w-trasie'))->toContain(['Zobacz kontakt', route('contact')]);
 });
 
 it('seeder nie dopisuje tekstów do pytań z panelu', function () {

@@ -59,6 +59,17 @@ describe('obsługa', function () {
         $this->get('/faq')->assertSeeTextInOrder(['Zwrot kampera', 'O której oddaję kamper?', 'Rano.']);
     });
 
+    it('pytanie przeniesione do innej grupy trafia tam na koniec, a zwykła zmiana nie rusza kolejności', function () {
+        $moved = FaqItem::factory()->create();
+        $there = FaqItem::factory()->count(2)->create(['group' => FaqGroup::Returning]);
+
+        livewire(ManageFaqItems::class)->callAction(TestAction::make(EditAction::class)->table($moved), ['question' => 'Nowe?'])->assertHasNoFormErrors();
+        expect($moved->refresh()->position)->toBe(1);
+
+        livewire(ManageFaqItems::class)->callAction(TestAction::make(EditAction::class)->table($moved), ['group' => FaqGroup::Returning])->assertHasNoFormErrors();
+        expect(FaqItem::query()->where('group', FaqGroup::Returning)->ordered()->pluck('id')->all())->toBe([...$there->pluck('id'), $moved->id]);
+    });
+
     it('nie przyjmuje błędnych danych', function (array $data, string $field) {
         livewire(ManageFaqItems::class)
             ->callAction(CreateAction::class, ['question' => 'Pytanie?', 'answer' => '<p>Odpowiedź.</p>', ...$data])

@@ -70,7 +70,7 @@ class FaqItemResource extends Resource
     {
         return $table
             ->columns([
-                TextColumn::make('question')->label('Pytanie')->wrap()->searchable(),
+                TextColumn::make('question')->label('Pytanie')->wrap(),
                 TextColumn::make('status')->label('Status')->badge(),
             ])
             ->defaultSort('position')

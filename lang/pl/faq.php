@@ -8,6 +8,7 @@ return [
     'description' => 'Kaucja, ubezpieczenie, prawo jazdy, odbiór i zwrot kampera – odpowiedzi na najczęstsze pytania o wynajem w EraCampera. Nie ma Twojego? Napisz do nas.',
     'breadcrumb' => 'FAQ',
     'intro' => 'Zebraliśmy pytania, które padają najczęściej. Jeśli nie znajdziesz swojego – napisz albo zadzwoń.',
+    'empty' => 'Pytania właśnie uzupełniamy. Jeśli coś Cię ciekawi – napisz albo zadzwoń.',
     'index' => 'Grupy pytań',
     'ask' => 'Zadaj pytanie',
 

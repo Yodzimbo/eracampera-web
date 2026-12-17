@@ -54,14 +54,14 @@ class FaqItemSeeder extends Seeder
                     FaqLink::Pricing,
                 ],
                 'Czy są dodatkowe opłaty?' => [
-                    'Ubezpieczenie i pełne wyposażenie podstawowe są w cenie – nie dopłacasz za stolik, krzesła, naczynia, kable ani chemię WC. Płatne są tylko dodatki, które wybierzesz. Kaucja jest zwrotna.',
+                    'Ubezpieczenie i pełne wyposażenie podstawowe są w cenie – nie dopłacasz za stolik, krzesła, naczynia, kable ani chemię WC. Dodatkowo płacisz za dodatki, które wybierzesz. Kaucja jest zwrotna.',
                     'Opłata serwisowa: {oplata_serwisowa}.',
                     FaqLink::Addons,
                 ],
                 'Jaki jest minimalny czas najmu?' => ['Minimum zależy od sezonu: {minimalny_najem}.'],
                 'Czy mogę wynająć kamper zimą?' => ['Tak, wynajmujemy przez cały rok. Zimą obowiązuje cena sezonu niskiego.'],
                 'Jak zmienić termin albo zrezygnować?' => [
-                    'Zmianę terminu ustalamy indywidualnie – napisz albo zadzwoń.',
+                    'Napisz albo zadzwoń. Zmianę terminu ustalamy indywidualnie.',
                     'Przy rezygnacji: {progi_rezygnacji}.',
                 ],
                 'Czy wpłata przy rezerwacji jest zwrotna?' => [
@@ -71,7 +71,7 @@ class FaqItemSeeder extends Seeder
                 'Gdzie odbieram kamper?' => [
                     'Odbiór i zwrot są w Kamieńcu Wrocławskim, pod Wrocławiem.',
                     'Dokładny adres: {adres_odbioru}.',
-                    '{parking}',
+                    'Twój samochód na czas najmu: {parking}',
                     FaqLink::Directions,
                 ],
             ],
@@ -113,10 +113,11 @@ class FaqItemSeeder extends Seeder
                     'Zadzwoń pod numer: {telefon_awaryjny}.',
                     'Nie naprawiaj niczego i nie kupuj części bez naszej zgody (SMS lub e-mail) – koszty bez zgody nie są zwracane.',
                     'Przy kolizji lub wypadku zawsze wezwij policję, zrób zdjęcia i daj nam znać w ciągu 4 godzin. Pomoc drogową, holowanie i auto zastępcze lub hotel zapewnia assistance z polisy.',
+                    FaqLink::Contact,
                 ],
                 'Czego nie wolno w kamperze?' => [
                     'Palić, także e-papierosów i podgrzewaczy tytoniu. Jeździć poza drogami utwardzonymi (plaże, lasy, bezdroża). Holować przyczep lub łodzi bez naszej zgody.',
-                    'Opłaty za złamanie zasad są w cenniku.',
+                    'Opłaty za złamanie umowy: {oplaty_dodatkowe}.',
                     FaqLink::Pricing,
                 ],
                 'Co z mandatami i opłatami drogowymi?' => ['Mandaty, winiety i opłaty za autostrady w czasie najmu są po Twojej stronie – także gdy pismo przyjdzie po kilku miesiącach.'],
@@ -127,7 +128,7 @@ class FaqItemSeeder extends Seeder
                     'Z pełnym bakiem, czystym wnętrzem, opróżnioną i umytą kasetą WC oraz opróżnionym zbiornikiem wody szarej.',
                     'Gdy kamper wraca niezgodnie z umową, doliczamy opłaty: {oplaty_dodatkowe}.',
                 ],
-                'Co jeśli się spóźnię?' => ['Daj znać jak najwcześniej. Za spóźnienie bez zgłoszenia i zgody doliczamy opłatę z cennika.', FaqLink::Pricing],
+                'Co jeśli się spóźnię?' => ['Daj znać jak najwcześniej. Za spóźnienie bez zgłoszenia i zgody doliczamy opłatę.', 'Opłaty za złamanie umowy: {oplaty_dodatkowe}.', FaqLink::Pricing],
             ],
         ];
     }

@@ -39,6 +39,16 @@ class FaqItem extends Model
         $query->where('status', PublicationStatus::Published);
     }
 
+    protected static function booted(): void
+    {
+        // Pozycja ze starej grupy nic nie znaczy w nowej, więc pytanie idzie tam na koniec.
+        static::updating(function (FaqItem $item): void {
+            if ($item->isDirty('group')) {
+                $item->position = (int) self::query()->max('position') + 1;
+            }
+        });
+    }
+
     /**
      * @return array<string, string>
      */

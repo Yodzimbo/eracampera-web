@@ -2,7 +2,7 @@
 <x-layout :title="__('faq.seo_title')" :description="__('faq.description')">
     <div class="wrap pb-(--space-section) wrap-anywhere">
         <section class="pt-(--space-section)" aria-labelledby="faq-h1">
-            <x-page-header id="faq-h1" :title="__('faq.title')" :breadcrumb="__('faq.breadcrumb')">{{ __('faq.intro') }}</x-page-header>
+            <x-page-header id="faq-h1" :title="__('faq.title')" :breadcrumb="__('faq.breadcrumb')">{{ $groups ? __('faq.intro') : __('faq.empty') }}</x-page-header>
 
             @if ($groups)
                 <nav class="mt-(--space-content)" aria-label="{{ __('faq.index') }}">

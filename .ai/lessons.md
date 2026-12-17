@@ -2,6 +2,8 @@
 
 Jedna linia na wniosek, najnowsze na górze: data, co się stało, jak tego uniknąć. Szczegóły w `.ai/lessons/`.
 
+- 2026-12-17: tabela z `searchable()` i `reorderable()` naraz psuje kolejność, bo Filament numeruje od 1 tylko widoczne wiersze. W krótkiej liście nie dawaj wyszukiwania, a przeciąganie ogranicz do jednej grupy zakładką.
+- 2026-12-17: zdanie z panelu znika, gdy brakuje wartości, więc sąsiednie musi mieć sens samo („płatne są tylko dodatki” przy nieustalonej opłacie serwisowej). Teksty początkowe przeczytaj też z pustymi warunkami najmu.
 - 2026-12-17: kroki zamienione na tablicę po tytule gubiły pozycje o tym samym tytule, drugi raz ten sam błąd (opłaty, 2026-12-16). Listy z panelu przekazuj do widoku zawsze jako listę z polami `title` i `text`.
 - 2026-12-17: reguła walidacji przy `RichEditor` dostaje dokument (tablicę), a nie HTML, i zapis kończył się błędem. Własna reguła ma obsłużyć tablicę, jak `KnownVariables`, a test ma zapisać formularz bez zmian.
 - 2026-12-17: publiczna metoda komponentu Blade zasłania w jego widoku zmienną o tej samej nazwie. Daj im różne nazwy.
