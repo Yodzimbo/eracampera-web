@@ -75,7 +75,7 @@ it('s17-3: nagłówek zostaje u góry i nie zasłania sekcji otwartej z linku', 
 it('s00-4: „Przejdź do treści” stoi przed logo, a Enter przenosi do treści', function () {
     $page = visit('/');
 
-    $page->keys('header > div > [href]', 'Shift+Tab');
+    $page->keys('header > div > [href]:first-child', 'Shift+Tab');
     expect($page->script('document.activeElement.textContent'))->toBe('Przejdź do treści')
         ->and($page->script('document.activeElement.getBoundingClientRect().top'))->toBeGreaterThanOrEqual(0)
         ->and($page->script(FOCUS_OUTLINE))->toContain('2px solid');

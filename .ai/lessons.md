@@ -2,6 +2,14 @@
 
 Jedna linia na wniosek, najnowsze na górze: data, co się stało, jak tego uniknąć. Szczegóły w `.ai/lessons/`.
 
+- 2026-12-17: „ten sam numer zgłoszenia zwraca istniejący zapis” gubiło poprawki klienta, do którego nie dotarła odpowiedź. Przy ponownej wysyłce zapisuj najnowsze dane i sprawdzaj testem także zmienione dane, nie tylko te same.
+- 2026-12-17: przywracanie danych po odświeżeniu bez numeru zgłoszenia ułatwiło wysłanie zapytania dwa razy. Dane i klucz, który chroni przed duplikatem, zapamiętuj razem. Poprawkę po przeglądzie też oddaj do sprawdzenia.
+- 2026-12-17: odpowiedź Livewire ustawia wartość pól z `wire:model` i kasuje datę wpisaną z klawiatury do połowy. Pola dat wysyłają wartość przez `$wire.$set(…, false)`.
+- 2026-12-17: po „Wstecz” przeglądarka sama wpisuje dawne wartości, o których Livewire nie wie, więc formularz wyglądał na pełny, a wysyłał puste pola. Wartości po wczytaniu strony ustawia sam formularz (`showFields()`).
+- 2026-12-17: `trim()` nie usuwa twardej spacji, a wklejony numer telefonu często ją ma. Tekst od klienta czyść przez `Str::trim()` i usuń znaki sterujące: PostgreSQL ich nie przyjmuje.
+- 2026-12-17: `canBeCreatedFromFormat()` przyjmuje 30 lutego. Datę sprawdzaj regułą `date_format`.
+- 2026-12-17: `jsonb` nie zachowuje kolejności kluczy. Wartości do pokazania bierz po nazwie klucza.
+- 2026-12-17: w testach przeglądarki `keys()` za każdym razem ustawia fokus na podanym polu, więc kilka razy `Tab` trzeba wysłać z kolejnych pól. `script()` uruchamia zwróconą funkcję: po podmianie `window.fetch` dopisz `; null`.
 - 2026-12-16: lista z panelu zamieniona na tablicę po nazwie gubiła pozycje o tej samej nazwie (dwie stawki za spóźnienie). Nazwa wpisana przez obsługę nie jest kluczem, jeśli panel nie pilnuje powtórzeń.
 - 2026-12-16: link „Wyposażenie” dodany do stopki zepsuł test, który sprawdzał, że tego słowa nie ma na stronie. Brak sekcji sprawdzaj po jej `id`, nie po słowie.
 - 2026-12-16: błędu z okienka w panelu (`ManageRecords`) `assertSee()` nie widzi, bo okienko renderuje się osobno. Treść błędu bierz z `errors()`.

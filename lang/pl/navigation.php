@@ -21,6 +21,8 @@ return [
         'handbook' => 'Księga Pokładowa',
         'inquiry' => 'Sprawdź wolny termin',
     ],
+    // Na telefonie widać „Sprawdź termin”.
+    'inquiry' => ['Sprawdź', 'wolny', 'termin'],
     'footer' => [
         'claim' => ['Ty wybierasz kierunek.', 'My przygotowujemy resztę.'],
         'location' => ['Wynajem kamperów', "Kamieniec Wrocławski, tuż\u{00A0}pod\u{00A0}Wrocławiem"],

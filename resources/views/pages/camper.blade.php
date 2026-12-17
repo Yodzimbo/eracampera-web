@@ -1,10 +1,10 @@
 {{--
     Karta kampera według docs/design/standard-karty-kampera.md, jeden układ dla każdego modelu.
-    „Zapytaj o ten kamper” pojawi się ze stroną zapytania (#20), formularz w „Cena i termin” w #21,
+    Formularz w „Cena i termin” w #21,
     „Dodaj do porównania” w #28.
 --}}
 @php
-    $inquiryUrl = \App\View\Navigation::urlTo('inquiries.create', ['kamper' => $camper->slug]);
+    $inquiryUrl = route('inquiries.create', ['kamper' => $camper->slug]);
     $priceFrom = $page->priceFrom();
     $h2 = 'text-h2 font-normal tracking-display';
     $arrowButton = 'inline-flex size-11 items-center justify-center rounded-sm border border-line-strong disabled:opacity-40';
@@ -21,16 +21,12 @@
             <x-breadcrumbs :current="$camper->name" :parents="[__('campers.breadcrumb') => route('campers.index')]" />
             <h1 id="kamper-h1" class="mt-2 text-display font-light tracking-display">{{ $camper->name }}</h1>
             <p class="mt-4 text-body text-ink-muted">{{ $camper->body_type->getLabel() }} · {{ trans_choice('units.vehicles', $camper->units_count) }} {{ __('camper.in_fleet') }}</p>
-            @if ($priceFrom !== null || $inquiryUrl)
-                <div class="mt-6 flex flex-wrap items-center gap-x-8 gap-y-4">
-                    @if ($priceFrom !== null)
-                        <p class="text-ink-muted">{{ __('pricing.from') }} <strong class="font-semibold text-ink"><x-price :grosze="$priceFrom" /></strong> {{ __('pricing.per_day') }}</p>
-                    @endif
-                    @if ($inquiryUrl)
-                        <a href="{{ $inquiryUrl }}" class="btn max-sm:w-full">{{ __('camper.inquiry') }}</a>
-                    @endif
-                </div>
-            @endif
+            <div class="mt-6 flex flex-wrap items-center gap-x-8 gap-y-4">
+                @if ($priceFrom !== null)
+                    <p class="text-ink-muted">{{ __('pricing.from') }} <strong class="font-semibold text-ink"><x-price :grosze="$priceFrom" /></strong> {{ __('pricing.per_day') }}</p>
+                @endif
+                <a href="{{ $inquiryUrl }}" class="btn max-sm:w-full">{{ __('camper.inquiry') }}</a>
+            </div>
         </div>
     </section>
 
@@ -160,9 +156,7 @@
             </section>
         @endif
 
-        @if ($inquiryUrl)
-            <p class="mt-8"><a href="{{ $inquiryUrl }}" class="btn max-sm:w-full">{{ __('camper.inquiry') }}</a></p>
-        @endif
+        <p class="mt-8"><a href="{{ $inquiryUrl }}" class="btn max-sm:w-full">{{ __('camper.inquiry') }}</a></p>
     </div>
     @if ($camper->floor_plan)
         <x-floor-plan-dialog />

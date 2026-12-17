@@ -190,6 +190,8 @@ Tytuł, slug, treść (Markdown), **status: projekt / zatwierdzony przez prawnik
 
 ### 4.10 Zapytania (log wysyłek do Vanyard)
 
+Podgląd zapytań wdrożony w #20 (panel: „Zapytania”). Status wysyłki, próby i „Wyślij ponownie” dojdą w #22, usuwanie danych po 90 dniach w #23.
+
 Tylko do odczytu, z akcją „Wyślij ponownie”.
 
 | Pole | Uwagi |

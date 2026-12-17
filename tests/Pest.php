@@ -7,7 +7,6 @@ use App\Models\Camper;
 use Dom\Element;
 use Dom\HTMLDocument;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
 // Testy funkcji nie wymagają zbudowanych stylów.
@@ -40,11 +39,4 @@ function linksIn(string $html, string $selector): array
 function publishedCamper(array $attributes = []): Camper
 {
     return Camper::factory()->published()->create(['brand' => 'Elnagh', 'body_type' => BodyType::SemiIntegrated, ...$attributes]);
-}
-
-/** Trasa strony zapytania (#20), do której prowadzą linki z listy i z karty kampera. */
-function addInquiryPage(): void
-{
-    Route::get('/zapytanie', fn (): string => 'ok')->name('inquiries.create');
-    Route::getRoutes()->refreshNameLookups();
 }

@@ -1,0 +1,101 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Livewire\InquiryForm;
+use App\Models\CompanySettings;
+use App\Models\Inquiry;
+use App\Models\RentalTerms;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\URL;
+use Livewire\Livewire;
+
+it('s04-1, s04-6, s03-16: pokazuje formularz od pola „Kamper”, trzy kroki i telefon', function () {
+    publishedCamper(['model_name' => 'Baron 573', 'slug' => 'baron-573']);
+    CompanySettings::current()->update(['phone' => '600 700 800', 'response_time' => 'w ciągu 24 godzin']);
+    RentalTerms::current()->update(['advance_percent' => 30, 'advance_due_days' => 3]);
+
+    $this->get('/zapytanie')->assertOk()->assertSeeInOrder([
+        'Zapytaj o wolny termin', 'odpiszemy w ciągu 24 godzin.',
+        'Kamper', 'Bez znaczenia', 'Elnagh Baron 573', 'Data odbioru *', 'Data zwrotu *', 'Imię i nazwisko *',
+        'Podaj e-mail albo telefon (jedno wystarczy).', 'Wyślij zapytanie',
+        'To zapytanie, a nie rezerwacja. Odpowiemy w ciągu 24 godzin', 'Wolisz zadzwonić?', '600 700 800',
+        'Co będzie dalej', 'Odpowiedź w ciągu 24 godzin', 'Zadatek 30% w ciągu 3 dni od potwierdzenia', 'Odbiór w Kamieńcu Wrocławskim',
+        'Jeśli termin będzie zajęty, zaproponujemy inny albo drugi kamper.',
+    ]);
+});
+
+it('bez danych w panelu zdania układają się bez nich', function () {
+    $this->get('/zapytanie')->assertOk()
+        ->assertSeeText('sprawdzimy dostępność i odpiszemy.')
+        ->assertSeeText('Odpowiemy z potwierdzeniem')
+        ->assertSeeTextInOrder(['Krok 1', 'Odpowiedź', 'Krok 2', 'Zadatek', 'Krok 3'])
+        ->assertDontSeeText('Wolisz zadzwonić?')
+        ->assertDontSee('tel:', escape: false);
+});
+
+it('pokazuje oczyszczoną klauzulę z panelu', function () {
+    CompanySettings::current()->update(['inquiry_privacy_notice' => '<p>Administratorem jest <strong>firma</strong>.</p><script>alert(1)</script>']);
+
+    $this->get('/zapytanie')->assertSee('<strong>firma</strong>', escape: false)->assertDontSee('alert(1)', escape: false);
+});
+
+it('s05-1, s05-2, s05-5, s05-8: potwierdzenie ma trzy kroki i podsumowanie, bez numeru zgłoszenia', function () {
+    $inquiry = Inquiry::factory()->create(['camper_name' => 'Elnagh Baron 573', 'phone' => '600 100 200', 'people' => 4, 'flexible_days' => 1]);
+    CompanySettings::current()->update(['response_time' => 'w ciągu 24 godzin']);
+
+    $response = $this->withSession([InquiryForm::SENT_INQUIRY => $inquiry->id])->get('/zapytanie/wyslano')->assertOk()
+        ->assertSeeTextInOrder([
+            'Dziękujemy, zapytanie dotarło.', 'Co dalej', 'Odpowiedź w ciągu 24 godzin', 'Zadatek', 'Odbiór w Kamieńcu Wrocławskim',
+            'Jeśli termin będzie zajęty, zaproponujemy inny albo drugi kamper.',
+            'Twoje zapytanie', 'Elnagh Baron 573', '10.07.2027 – 17.07.2027 · 7 dób · termin elastyczny ±1 dzień', '4',
+            'Anna Przykładowa', 'anna@example.com', '600 100 200',
+        ])
+        ->assertDontSee($inquiry->external_ref)
+        ->assertSee('<meta name="robots" content="noindex">', escape: false);
+
+    expect($response->headers->get('Cache-Control'))->toContain('no-store');
+});
+
+it('s05-6: potwierdzenie bez wysłanego zapytania prowadzi do formularza', function () {
+    Inquiry::factory()->create();
+
+    $this->get('/zapytanie/wyslano')->assertRedirect('/zapytanie');
+    $this->withSession([InquiryForm::SENT_INQUIRY => 0])->get('/zapytanie/wyslano')->assertRedirect('/zapytanie');
+});
+
+it('bez sesji podpisany adres dziękuje, ale nie pokazuje danych klienta', function () {
+    $inquiry = Inquiry::factory()->create();
+    $url = URL::temporarySignedRoute('inquiries.sent', now()->addMinutes(10), ['zgloszenie' => Crypt::encryptString($inquiry->external_ref)], absolute: false);
+
+    $this->get($url)->assertOk()->assertSeeText('Dziękujemy, zapytanie dotarło.')->assertDontSeeText('Twoje zapytanie')->assertDontSeeText('Anna');
+    expect($inquiry->refresh()->confirmed_at)->not->toBeNull();
+    $this->get($url.'x')->assertRedirect('/zapytanie');
+    $this->travel(11)->minutes();
+    $this->get($url)->assertRedirect('/zapytanie');
+});
+
+it('s00-8: strona zapytania ma jeden H1, własny tytuł i opis, a wyszukiwarka może ją pokazać', function () {
+    $html = (string) $this->get('/zapytanie')->getContent();
+
+    expect(substr_count($html, '<h1'))->toBe(1)
+        ->and($html)->toContain('<title>Zapytaj o wolny termin – ', '<meta name="description" content="Wyślij zapytanie')
+        ->not->toContain('noindex');
+});
+
+it('s00-3: przyciski do zapytania są w nagłówku, stopce, na liście, karcie i w cenniku', function () {
+    publishedCamper(['slug' => 'baron-573']);
+
+    expect(linksIn((string) $this->get('/')->getContent(), 'header'))->toContain(['Sprawdź wolny termin', url('/zapytanie')])
+        ->and(linksIn((string) $this->get('/')->getContent(), 'footer'))->toContain(['Sprawdź wolny termin', url('/zapytanie')])
+        ->and(linksIn((string) $this->get('/kampery')->getContent(), 'main'))->toContain(['Pomóżcie mi wybrać', url('/zapytanie?pomoc=1')])
+        ->and(linksIn((string) $this->get('/kampery/baron-573')->getContent(), 'main'))->toContain(['Zapytaj o ten kamper', url('/zapytanie?kamper=baron-573')])
+        ->and(linksIn((string) $this->get('/cennik')->getContent(), '#warunki'))->toContain(['Sprawdź wolny termin', url('/zapytanie')]);
+});
+
+it('strona bez formularza nie ładuje Livewire', function () {
+    Livewire::flushState();
+
+    $this->get('/cennik')->assertDontSee('livewire', escape: false);
+    $this->get('/zapytanie')->assertSee('livewire', escape: false);
+});

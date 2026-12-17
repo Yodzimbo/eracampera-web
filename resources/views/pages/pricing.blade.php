@@ -1,6 +1,5 @@
 {{-- Cennik i warunki (s09). Linki do dokumentów w #warunki dojdą z zatwierdzonymi dokumentami (#27, s09-5). --}}
 @php
-    $inquiryUrl = \App\View\Navigation::urlTo('inquiries.create');
     $examples = $page->examples();
     $extraCharges = $page->extraCharges();
 @endphp
@@ -102,9 +101,7 @@
                 @endif
             </dl>
             <p class="mt-6 font-semibold">{{ __('pricing.rules.closing') }}</p>
-            @if ($inquiryUrl)
-                <p class="mt-8"><a href="{{ $inquiryUrl }}" class="btn max-sm:w-full">{{ __('navigation.links.inquiry') }}</a></p>
-            @endif
+            <p class="mt-8"><a href="{{ route('inquiries.create') }}" class="btn max-sm:w-full">{{ __('navigation.links.inquiry') }}</a></p>
         </x-page-section>
     </div>
 </x-layout>

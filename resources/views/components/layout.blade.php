@@ -1,4 +1,4 @@
-@props(['title', 'description' => null])
+@props(['title', 'description' => null, 'noindex' => false])
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
@@ -7,6 +7,9 @@
     <title>{{ $title }} – {{ config('app.name') }}</title>
     @if ($description)
         <meta name="description" content="{{ $description }}">
+    @endif
+    @if ($noindex)
+        <meta name="robots" content="noindex">
     @endif
     @fonts
     @vite(['resources/css/app.css', 'resources/js/app.js'])

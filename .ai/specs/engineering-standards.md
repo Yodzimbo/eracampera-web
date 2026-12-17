@@ -82,7 +82,7 @@ Komponenty Livewire zapisujemy jako klasy, nie w jednym pliku z widokiem: Larast
 
 ### Formularz i walidacja
 
-- Reguły zapytania są w jednej klasie. Używają ich obie wersje formularza (strona `/zapytanie/` i karta kampera) oraz szybki formularz na stronie głównej.
+- Reguły zapytania są w jednej klasie, `InquiryFields`. Używają ich obie wersje formularza (strona `/zapytanie/` i karta kampera) oraz szybki formularz na stronie głównej.
 - Serwer sprawdza wszystko od nowa, niezależnie od przeglądarki. Komunikaty są po polsku, przy polach.
 - Teksty błędów i przycisków są w `lang/pl`.
 
@@ -105,8 +105,8 @@ Komponenty Livewire zapisujemy jako klasy, nie w jednym pliku z widokiem: Larast
 
 - **Panel:** logowanie wymagane, dostęp tylko dla kont oznaczonych jako obsługa, także lokalnie. Bez rejestracji. Weryfikacja dwuetapowa przed uruchomieniem produkcyjnym.
 - **Uprawnienia:** każdy model w panelu ma politykę dostępu, a tryb ścisły Filamenta jest włączony. Polityki treści dziedziczą po `StaffPolicy`. Bez niego brak polityki oznacza zgodę. Własne akcje w panelu sprawdzają uprawnienia same.
-- **Formularz:** limit wysyłek z jednego adresu i ochrona przed spamem; sposób wybierzemy w specyfikacji formularza.
-- **Dane klientów:** nie trafiają do logów ani komunikatów błędów. Po 90 dniach zadanie w harmonogramie je anonimizuje.
+- **Formularz:** limit wysyłek z jednego adresu i ochrona przed spamem; ukryte pole i najwyżej 5 zapytań w 10 minut z adresu IP. Zatrzymany klient widzi numer telefonu, nie fałszywe potwierdzenie.
+- **Dane klientów:** nie trafiają do logów ani komunikatów błędów. Treść wyjątku bazy zawiera zapisywane wartości, więc logujemy tylko jego klasę i kod, jak w `InquiryForm`. Po 90 dniach zadanie w harmonogramie je anonimizuje.
 - **Treść z panelu:** HTML z edytora zawsze przechodzi przez oczyszczanie. `{!! !!}` tylko w jednym komponencie, który to robi.
 - **Pliki:** tylko obrazy dozwolonych typów, z limitem rozmiaru i wymaganym tekstem alternatywnym. Zdjęcia z panelu zapisuje akcja `StorePhoto` (WebP, do 2000 px, bez danych z aparatu). Pole pliku przyjmuje tylko nowe pliki i te, które już należą do rekordu. Wzór: `CamperForm`.
 - **Sekrety:** tylko w `.env` i na serwerze. W `.env.example` są nazwy bez wartości.
@@ -144,7 +144,7 @@ Komponenty Livewire zapisujemy jako klasy, nie w jednym pliku z widokiem: Larast
 2. Enum i obiekt danych, jeśli są potrzebne.
 3. Akcja z testem.
 4. Polityka dostępu i zasób w panelu z testem uprawnień.
-5. Trasa, kontroler albo komponent Livewire, widok z istniejących komponentów. Strona z menu lub stopki: nazwa trasy taka jak w `App\View\Navigation`, wtedy link pojawi się sam. Link spoza menu do strony, której jeszcze nie ma, bierze adres z `Navigation::urlTo()`.
+5. Trasa, kontroler albo komponent Livewire, widok z istniejących komponentów. Strona z menu lub stopki: nazwa trasy taka jak w `App\View\Navigation`, wtedy link pojawi się sam.
 6. Test strony z numerami kryteriów, potem podgląd przy 390 i 1440 px.
 
 Wzorem będzie pierwszy kompletny przykład: `Season` (sezony i ceny), dodany przy wdrażaniu tych standardów.

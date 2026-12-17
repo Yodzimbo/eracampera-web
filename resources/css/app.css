@@ -42,7 +42,28 @@
   .btn-dark:hover { background: var(--color-action-secondary-hover); }
   .btn-dark svg { transition: transform var(--duration-hover); }
   .btn-dark:hover svg { transform: translateX(3px); }
+  .btn-sm { min-height: var(--btn-sm-min-h); padding: .5rem .875rem; font-size: var(--text-small); }
   .btn-lg { min-height: var(--btn-lg-min-h); padding: 1rem 2rem; }
+
+  .btn:disabled { opacity: .6; }
+
+  /* Pola formularza (§ 7) */
+  .field { display: block; width: 100%; min-width: 0; min-height: var(--field-min-h); padding-inline: .75rem; border: 1px solid var(--color-line-strong); border-radius: var(--radius-sm); background: var(--color-surface-raised); color: var(--color-ink); font-size: var(--text-body); }
+  .check { appearance: none; display: grid; place-content: center; width: 1.5rem; height: 1.5rem; border: 1px solid var(--color-line-strong); border-radius: var(--radius-sm); background: var(--color-surface-raised); cursor: pointer; }
+  .check:checked { background: var(--color-ink); border-color: var(--color-ink); }
+  .check:checked::before { content: ""; width: .75rem; height: .4rem; border-left: 2px solid var(--color-surface); border-bottom: 2px solid var(--color-surface); transform: translateY(-2px) rotate(-45deg); }
+  .field[aria-invalid="true"], .check[aria-invalid="true"] { border: 2px solid var(--color-danger); }
+  .err { display: flex; align-items: flex-start; gap: .5rem; margin-top: .25rem; font-size: var(--text-small); line-height: var(--text-small--line-height); font-weight: 600; color: var(--color-danger); }
+  .hint { display: flex; align-items: flex-start; gap: .625rem; padding: .625rem .75rem; border-radius: var(--radius-sm); background: var(--color-surface-alt); font-size: var(--text-small); line-height: var(--text-small--line-height); }
+  .err svg, .hint svg { flex-shrink: 0; margin-top: .125rem; }
+  /* Komunikat o wysyłce: ramka z kolorową lewą krawędzią (§ 9) */
+  .msg { display: flex; align-items: flex-start; gap: .75rem; padding: 1rem; border: 1px solid var(--color-line); border-left: 4px solid var(--color-danger); border-radius: var(--radius-sm); background: var(--color-surface-raised); }
+  .msg-warning { border-left-color: var(--color-warning); }
+  .msg svg { flex-shrink: 0; margin-top: .2rem; }
+
+  /* Kropka na osi kroków */
+  .step-dot { position: absolute; left: -1.84rem; top: .45rem; width: .6rem; height: .6rem; border-radius: 9999px; background: var(--color-ink); }
+  @media (min-width: 64rem) { .step-dot { left: -2.34rem; } }
 
   /* Podpis na rogu zdjęcia, np. „zdjęcie poglądowe” */
   .credit { position: absolute; padding: .125rem .5rem; background: var(--color-surface); color: var(--color-ink-muted); font-size: var(--text-small); line-height: var(--text-small--line-height); }
