@@ -108,7 +108,7 @@ it('„wstecz” bez wysłania przywraca wpisane dane i można je wysłać', fun
 });
 
 it('s05-6: „wstecz” po wysłaniu czyści formularz także pod adresem z „#”', function () {
-    $page = visit('/zapytanie#tresc')->assertSee('Co będzie dalej');
+    $page = visitAnchor('/zapytanie#tresc')->assertFragmentIs('tresc')->assertSee('Co będzie dalej');
     fillInquiry($page, $this->pickup, $this->return)->click('button[type=submit]')->assertSee('Dziękujemy, zapytanie dotarło.');
 
     $page->back()->assertPathIs('/zapytanie')->wait(1)->assertValue('#pole-name', '')->assertNotChecked('#pole-consent');

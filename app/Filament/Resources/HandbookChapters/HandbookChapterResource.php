@@ -72,7 +72,7 @@ class HandbookChapterResource extends Resource
                                 ->selectablePlaceholder(false)
                                 ->required(),
                             VariableFields::plain('title')->label('Tytuł')->required()->maxLength(80)
-                                ->helperText('Bez dwukropka na końcu, strona doda go sama.'),
+                                ->helperText('Dwukropek na końcu strona doda sama.'),
                             Textarea::make('text')
                                 ->label('Tekst')
                                 ->rows(4)

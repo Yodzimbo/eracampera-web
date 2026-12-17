@@ -22,11 +22,10 @@ it('s00-1: Księga mieści się na ekranie i działa bez błędów', function (i
 it('s13-2: adres #awaria otwiera rozdział z telefonem awaryjnym widocznym od razu', function (int $width, int $height) {
     $this->seed(DatabaseSeeder::class);
 
-    $page = visit('/ksiega-pokladowa#awaria')->resize($width, $height);
-    $page->script('document.querySelector("#awaria").scrollIntoView()');
+    $page = visitAnchor('/ksiega-pokladowa#awaria', $width, $height)->assertFragmentIs('awaria');
     $box = fn (string $selector): array => $page->script("(() => { const box = document.querySelector('{$selector}').getBoundingClientRect(); return [box.top, box.bottom]; })()");
 
-    expect($box('#awaria-h2')[0])->toBeGreaterThanOrEqual($box('header')[1])
+    expect($box('#rozdzial-awaria-h2')[0])->toBeGreaterThanOrEqual($box('header')[1])
         ->and($box('#awaria a[href^="tel:"]')[1])->toBeLessThanOrEqual($height);
 })->with([[320, 568], [390, 844], [1440, 900]]);
 
@@ -39,5 +38,5 @@ it('s13-1, s00-4: spis działa z klawiatury, a fokus jest widoczny', function ()
         ->and($page->script('getComputedStyle(document.activeElement).outlineStyle'))->toBe('solid');
 
     $page->keys('a[href="#truma"]', 'Enter')->assertFragmentIs('truma');
-    expect($page->script('document.querySelector("#truma-h2").getBoundingClientRect().top'))->toBeLessThan(844);
+    expect($page->script('document.querySelector("#rozdzial-truma-h2").getBoundingClientRect().top'))->toBeLessThan(844);
 });

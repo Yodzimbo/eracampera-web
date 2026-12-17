@@ -2,6 +2,8 @@
 
 Jedna linia na wniosek, najnowsze na górze: data, co się stało, jak tego uniknąć. Szczegóły w `.ai/lessons/`.
 
+- 2026-12-17: fragment z przyciskiem telefonu znikał razem z tekstem, w którym brakowało wartości zmiennej. Gdy blok ma coś poza tekstem, warunek ukrycia ma sprawdzać także to.
+- 2026-12-17: test adresu z `#` sam przewijał stronę, więc przeszedłby także przy zepsutym linku. Wtyczka Pest gubi część po `#` w `visit()`, więc używaj `visitAnchor()` i niczego nie przewijaj.
 - 2026-12-17: `queue:work` w teście kończył się kodem 12, gdy cały zestaw z pokryciem przekroczył 128 MB, choć sam test przechodził. W testach podawaj `--memory`, bo limit liczy pamięć całego procesu.
 - 2026-12-17: `fillForm()` nie wstawia wartości domyślnych do pól wewnątrz `Repeater`. W teście podaj każde wymagane pole fragmentu.
 - 2026-12-17: tabela z `searchable()` i `reorderable()` naraz psuje kolejność, bo Filament numeruje od 1 tylko widoczne wiersze. W krótkiej liście nie dawaj wyszukiwania, a przeciąganie ogranicz do jednej grupy zakładką.

@@ -58,6 +58,33 @@ it('bez telefonu awaryjnego zostaje sama rada, bez pustej etykiety', function ()
     $this->get('/ksiega-pokladowa')->assertOk()->assertSeeText('Nie naprawiaj instalacji sam')->assertDontSeeText('Telefon w razie awarii')->assertDontSeeText('Działa całą dobę.');
 });
 
+it('s13-2: telefon awaryjny zostaje, gdy tekst pod nim znika z braku wartości', function () {
+    CompanySettings::current()->update(['emergency_phone' => '600 300 400', 'response_time' => null]);
+    HandbookChapter::factory()->create(['anchor' => 'awaria', 'blocks' => [handbookBlock('Oddzwonimy {czas_odpowiedzi}.', HandbookBlockType::EmergencyPhone, 'Zadzwoń')]]);
+
+    $html = (string) $this->get('/ksiega-pokladowa')->assertSeeText('Zadzwoń:')->assertDontSeeText('Oddzwonimy')->getContent();
+    expect(linksIn($html, '#awaria'))->toBe([['600 300 400', 'tel:+48600300400']]);
+
+    CompanySettings::current()->update(['emergency_phone' => null]);
+    $this->get('/ksiega-pokladowa')->assertDontSee('id="awaria"', escape: false);
+});
+
+it('tytuł fragmentu dostaje dwukropek tylko wtedy, gdy nie kończy się innym znakiem', function (string $title, string $shown) {
+    HandbookChapter::factory()->create(['blocks' => [handbookBlock('Zadzwoń.', title: $title)]]);
+
+    $this->get('/ksiega-pokladowa')->assertSeeText("{$shown} Zadzwoń.");
+})->with([['Co robić', 'Co robić:'], ['Co robić?', 'Co robić?'], ['Uwaga!', 'Uwaga!'], ['Ważne:', 'Ważne:']]);
+
+it('żadna nazwa w spisie nie powtarza adresu innej części strony', function () {
+    foreach (['Rozdziały', 'Rozdziały h2', 'Księga h1', 'Stopka campers', 'Menu mobile', 'Treść', 'Awaria', 'Awaria h2'] as $title) {
+        HandbookChapter::factory()->create(['short_title' => $title]);
+    }
+
+    $page = HTMLDocument::createFromString((string) $this->get('/ksiega-pokladowa')->getContent(), LIBXML_NOERROR);
+    $ids = array_map(fn (Element $element): string => $element->id, iterator_to_array($page->querySelectorAll('[id]')));
+    expect(array_diff_assoc($ids, array_unique($ids)))->toBe([]);
+});
+
 it('s13-4: pod wstępem jest podpowiedź dla Androida i iPhone’a', function () {
     HandbookChapter::factory()->create(['title' => 'Markiza']);
 

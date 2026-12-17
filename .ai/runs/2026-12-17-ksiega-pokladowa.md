@@ -12,3 +12,6 @@ Pułapka: `fillForm()` w teście nie wstawia wartości domyślnych do pól wewn�
 Druga: pełny zestaw testów z pokryciem przekroczył 128 MB i `queue:work` w testach maili kończył się kodem 12; testy mają teraz własny limit `--memory`.
 Podpowiedź obiecuje działanie bez zasięgu, które powstaje dopiero w #29; przed publikacją (#30) musi być gotowe. Na serwerze teksty wgrywa `php artisan db:seed --class=HandbookChapterSeeder`.
 Zostaje przegląd kodu i odbiór przez właściciela.
+
+2026-12-17. Po przeglądzie (bez uwag blokujących, 1 major, 3 minor, 1 nit), wszystkie uwagi poprawione z testami: telefon awaryjny zostaje, gdy zniknie tekst pod nim; rozdziału `#awaria` nie da się usunąć; nazwa w spisie nie powtarza `id` innej części strony; test `#awaria` naprawdę wchodzi pod adres z `#` (`visitAnchor()`, bo `visit()` gubi tę część; tak samo poprawiony test s05-6 formularza); po „?” i „!” nie ma dwukropka.
+Został odbiór i zgoda właściciela na scalenie.

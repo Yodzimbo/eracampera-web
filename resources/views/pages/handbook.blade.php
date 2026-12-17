@@ -28,27 +28,29 @@
         </section>
 
         @foreach ($chapters as $chapter)
-            <x-page-section :id="$chapter['anchor'].'-h2'" :anchor="$chapter['anchor']" :kicker="__('handbook.chapter', ['number' => $loop->iteration])" :title="$chapter['title']">
+            <x-page-section :id="'rozdzial-'.$chapter['anchor'].'-h2'" :anchor="$chapter['anchor']" :kicker="__('handbook.chapter', ['number' => $loop->iteration])" :title="$chapter['title']">
                 <div class="mt-4 grid max-w-4xl gap-y-4">
                     @foreach ($chapter['blocks'] as $block)
                         @if ($block['type'] === HandbookBlockType::Warning)
                             <div class="msg msg-warning">
                                 <x-status-icon type="warning" />
-                                <p class="min-w-0"><span class="sr-only">{{ __('handbook.warning') }}</span> <strong class="font-semibold">{{ $block['title'] }}:</strong> {{ $block['text'] }}</p>
+                                <p class="min-w-0"><span class="sr-only">{{ __('handbook.warning') }}</span> <strong class="font-semibold">{{ $block['title'] }}</strong> {{ $block['text'] }}</p>
                             </div>
                         @elseif ($block['type'] === HandbookBlockType::EmergencyPhone && $company->emergency_phone)
                             <div>
-                                <p class="font-semibold">{{ $block['title'] }}:</p>
+                                <p class="font-semibold">{{ $block['title'] }}</p>
                                 <x-phone-link :phone="$company->emergency_phone" icon class="btn btn-dark btn-lg mt-2 max-sm:w-full" />
                                 @if ($company->emergency_phone_is_24h)
                                     <p class="mt-2 text-small text-ink-muted">{{ __('handbook.around_the_clock') }}</p>
                                 @endif
-                                <p class="mt-2">{{ $block['text'] }}</p>
+                                @if ($block['text']->isNotEmpty())
+                                    <p class="mt-2">{{ $block['text'] }}</p>
+                                @endif
                             </div>
                         @elseif ($block['type'] === HandbookBlockType::EmergencyPhone)
                             <p>{{ $block['text'] }}</p>
                         @else
-                            <p><strong class="font-semibold">{{ $block['title'] }}:</strong> {{ $block['text'] }}</p>
+                            <p><strong class="font-semibold">{{ $block['title'] }}</strong> {{ $block['text'] }}</p>
                         @endif
                     @endforeach
                     @if ($chapter['checklist'])

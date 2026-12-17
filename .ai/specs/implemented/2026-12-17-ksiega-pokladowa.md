@@ -14,7 +14,7 @@ Strona `/ksiega-pokladowa` z 10 rozdziałami o obsłudze kampera. Rozdziały obs
 - Adresy rozdziałów: `#toaleta`, `#truma`, `#markiza`, `#elektryka`, `#woda`, `#prad`, `#gaz`, `#gabaryty`, `#checklista`, `#awaria`.
 - Numery rozdziałów wynikają z kolejności. Szkic i rozdział bez treści znikają także ze spisu.
 - Ostrzeżenie ma ramkę, ikonę i słowo „Ostrzeżenie” dla czytnika ekranu.
-- Telefon awaryjny pochodzi z „Danych firmy”. Gdy go brakuje, zostaje sama rada, bez pustej etykiety. „Działa całą dobę” widać tylko po włączeniu tego pola w „Danych firmy”.
+- Telefon awaryjny pochodzi z „Danych firmy”. Gdy go brakuje, zostaje sama rada, bez pustej etykiety. Gdy brakuje wartości w radzie, zostaje sam przycisk. „Działa całą dobę” widać tylko po włączeniu tego pola w „Danych firmy”.
 
 ## 📝 Dane i panel
 
@@ -27,7 +27,7 @@ Strona `/ksiega-pokladowa` z 10 rozdziałami o obsłudze kampera. Rozdziały obs
 ## 📝 Risks & Impact Review
 
 - **Podpowiedź mówi „także bez zasięgu”, a działanie bez sieci powstaje w #29.** Do tego czasu strona nie jest opublikowana. #29 musi być gotowe przed #30.
-- **Usunięcie albo ukrycie rozdziału `#awaria`** w panelu jest możliwe. Strona offline i skróty (#29) powinny pokazywać telefon z „Danych firmy”, a nie tylko link do rozdziału.
+- **Rozdziału `#awaria` nie da się usunąć**, bo dodany od nowa miałby inny adres. Można go ukryć jako szkic, dlatego strona offline i skróty (#29) powinny pokazywać telefon z „Danych firmy”, a nie tylko link do rozdziału.
 - **Migracja** tylko dodaje tabelę. `down()` usuwa ją razem z rozdziałami.
 
 ## 📝 Resolved assumptions

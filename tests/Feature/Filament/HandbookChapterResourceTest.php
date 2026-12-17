@@ -50,6 +50,14 @@ describe('obsługa', function () {
         $this->assertModelMissing($first);
     });
 
+    it('nie usunie rozdziału z telefonem awaryjnym, bo prowadzą do niego zapisane linki, ale może go ukryć', function () {
+        $chapter = HandbookChapter::factory()->create(['anchor' => HandbookChapter::EMERGENCY_ANCHOR, 'title' => 'Awaria lub wypadek']);
+
+        livewire(EditHandbookChapter::class, ['record' => $chapter->id])->assertActionHidden(DeleteAction::class)
+            ->fillForm(['status' => PublicationStatus::Draft])->call('save')->assertHasNoFormErrors();
+        $this->get('/ksiega-pokladowa')->assertDontSeeText('Awaria lub wypadek');
+    });
+
     it('nowy rozdział jest szkicem, a po publikacji widać go na stronie', function () {
         livewire(CreateHandbookChapter::class)
             ->fillForm([

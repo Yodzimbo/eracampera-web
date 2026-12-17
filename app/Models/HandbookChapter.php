@@ -34,8 +34,11 @@ class HandbookChapter extends Model
     /** @use HasFactory<HandbookChapterFactory> */
     use HasFactory, HasPosition;
 
+    /** Rozdział z telefonem awaryjnym. Prowadzą do niego linki zapisane w telefonach klientów. */
+    public const string EMERGENCY_ANCHOR = 'awaria';
+
     /** Te adresy mają już inne części strony. */
-    private const array TAKEN_ANCHORS = ['tresc', 'menu-mobile'];
+    private const array TAKEN_ANCHORS = ['tresc', 'menu-mobile', 'ksiega-h1', 'rozdzialy-h2', 'stopka-campers'];
 
     /** @var array<string, mixed> */
     protected $attributes = ['blocks' => '[]', 'checklist' => '[]'];
@@ -49,7 +52,8 @@ class HandbookChapter extends Model
     }
 
     /**
-     * Fragmenty z wartościami zmiennych. Fragment, w którym nie zostało żadne zdanie, znika.
+     * Fragmenty z wartościami zmiennych. Fragment, w którym nie zostało żadne zdanie, znika,
+     * chyba że ma numer telefonu awaryjnego.
      *
      * @return list<array{type: HandbookBlockType, title: string, text: HtmlString}>
      */
@@ -57,11 +61,16 @@ class HandbookChapter extends Model
     {
         $blocks = array_map(fn (array $block): array => [
             'type' => HandbookBlockType::from($block['type']),
-            'title' => $block['title'],
+            'title' => preg_match('/[?!.:…]$/u', $block['title']) ? $block['title'] : "{$block['title']}:",
             'text' => $variables->text($block['text']),
         ], $this->blocks);
 
-        return array_values(array_filter($blocks, fn (array $block): bool => $block['text']->isNotEmpty()));
+        $hasPhone = isset($variables->values['telefon_awaryjny']);
+
+        return array_values(array_filter(
+            $blocks,
+            fn (array $block): bool => $block['text']->isNotEmpty() || ($hasPhone && $block['type'] === HandbookBlockType::EmergencyPhone),
+        ));
     }
 
     /** @return list<HtmlString> */
