@@ -49,7 +49,7 @@ Takiego zapytania nie można już wysłać do Vanyard ani mailem, nie liczy się
 ## 📝 Risks & Impact Review
 
 - **Kopie poza stroną:** 90 dni obejmuje bazę strony. Maile w skrzynce firmy, dane w Vanyard i kopie zapasowe mają własne zasady. Opisze je polityka prywatności (#27).
-- **Wolny serwer poczty:** limity rosną po kolei: serwer 60 s, zadanie 120 s, `retry_after` kolejki 240 s. Po przekroczeniu 120 s zadanie wraca co 4 minuty, więc 7 prób trwa wtedy około pół godziny zamiast 21 godzin.
+- **Wolny serwer poczty:** limity rosną po kolei: serwer 60 s, zadanie 180 s, `retry_after` kolejki 300 s. Serwer, który zamilknie, daje zwykły błąd po 120 s i kolejne próby przez 21 godzin. Tylko gdy serwer odpowiada bardzo wolno na każdym kroku i zadanie przekroczy 180 s, wraca ono co 5 minut, więc 7 prób trwa wtedy około 35 minut.
 - **Podwójny mail:** gdy serwer przerwie zadanie tuż po wysłaniu, mail może wyjść drugi raz. Lepsze to niż brak maila.
 - **Migracja:** `down()` usuwa kolumny, a puste imiona zamienia na pusty tekst.
 

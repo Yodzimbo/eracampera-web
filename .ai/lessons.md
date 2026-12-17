@@ -2,7 +2,7 @@
 
 Jedna linia na wniosek, najnowsze na górze: data, co się stało, jak tego uniknąć. Szczegóły w `.ai/lessons/`.
 
-- 2026-12-17: krótki limit czasu poczty uznawał przyjęty mail za błąd i wysyłał go znowu. Limity ustawiaj po kolei: serwer < zadanie < `retry_after`, i sprawdź wolną odpowiedź, nie tylko odmowę.
+- 2026-12-17: krótki limit czasu poczty uznawał przyjęty mail za błąd i wysyłał go znowu. Limity ustawiaj po kolei: dwa limity serwera < zadanie < `retry_after`, i sprawdź wolną odpowiedź, nie tylko odmowę.
 - 2026-12-17: wynik połączenia zapisany po usunięciu danych mógł je przywrócić. Po każdym długim połączeniu odczytaj wiersz od nowa pod blokadą, zanim coś zapiszesz.
 - 2026-12-17: mail dodany wprost do kolejki (`Mail::to()->queue()`) zapisuje adres klienta w `jobs` i `failed_jobs`, a błąd serwera poczty powtarza go w logu. Wysyłaj przez własne zadanie z identyfikatorem i zgłaszaj tylko klasę i kod błędu, jak w `SendInquiryMail`.
 - 2026-12-17: kolejka `sync` w testach wykonuje zadanie w środku zapisu, a na serwerze działa ono później. Testy mają `QUEUE_CONNECTION=database`; wysyłkę uruchamiaj w teście świadomie.

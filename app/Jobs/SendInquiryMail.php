@@ -27,7 +27,8 @@ class SendInquiryMail implements ShouldQueue
 
     public int $tries = 7;
 
-    public int $timeout = 120;
+    /** Gdy serwer poczty zamilknie, biblioteka czeka dwa razy po limicie z config/mail.php: na odpowiedź i na pożegnanie. */
+    public int $timeout = 180;
 
     public function __construct(public Inquiry $inquiry, public InquiryRecipient $recipient) {}
 

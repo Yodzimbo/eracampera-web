@@ -1,9 +1,9 @@
 # Maile o zapytaniu i usuwanie danych po 90 dniach
 
 - **Cele:** firma dostaje kopię zapytania, klient potwierdzenie, a dane osobowe znikają po 90 dniach (zgłoszenie #23; kryteria s05-4, srv-5, srv-10).
-- **Specyfikacja:** `.ai/specs/2026-12-17-maile-i-usuwanie-danych.md`
+- **Specyfikacja:** `.ai/specs/implemented/2026-12-17-maile-i-usuwanie-danych.md`
 
-Status: in-progress
+Status: done
 
 ## Wpisy
 
@@ -15,3 +15,5 @@ Zostaje przegląd kodu i odbiór przez właściciela.
 
 2026-12-17. Po przeglądzie PR #42 (bez uwag blokujących, 2 major, 4 minor). Poprawione z testami: dłuższe limity czasu, żeby wolny serwer poczty nie dostał tego samego maila kilka razy; odpowiedź Vanyard nie zapisuje danych po ich usunięciu; spóźniony mail o poprawionym zapytaniu; adresy e-mail z dowolnym tekstem w nawiasach. Krótszy czas prób po przekroczeniu limitu zadania opisuje specyfikacja.
 Blokady wiersza w `SendInquiryMail` testy nie sprawdzają. Wygląd odebrany przez właściciela, zgoda na scalenie po przeglądzie.
+
+2026-12-17. Drugie sprawdzenie PR #42: poprawki potwierdzone, 1 major w samych limitach. Serwer, który zamilkł, przerywał zadanie, zamiast dać błąd i dłuższą przerwę. Limity są teraz 60, 180 i 300 s, a test pilnuje zależności między nimi. Specyfikacja przeniesiona do `implemented/`. Dalej: #24.

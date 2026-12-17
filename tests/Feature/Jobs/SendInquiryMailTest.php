@@ -225,8 +225,11 @@ it('spóźniony mail o poprawionym już zapytaniu nie idzie do klienta, a firma 
 it('wolny serwer poczty ma czas odpowiedzieć, a kolejka nie oddaje trwającego zadania drugi raz', function () {
     $job = new SendInquiryMail(new Inquiry, InquiryRecipient::Company);
 
-    expect(config('mail.mailers.smtp.timeout'))->toBeGreaterThanOrEqual(60)->toBeLessThan($job->timeout)
-        ->and($job->timeout)->toBeLessThan(config('queue.connections.database.retry_after'));
+    // Serwer, który zamilkł, kosztuje dwa limity. Przerwanie zadania też może się spóźnić o jeden.
+    $smtp = config('mail.mailers.smtp.timeout');
+    expect($smtp)->toBeGreaterThanOrEqual(60)
+        ->and($job->timeout)->toBeGreaterThan(2 * $smtp)
+        ->and(config('queue.connections.database.retry_after'))->toBeGreaterThan($job->timeout + $smtp);
 });
 
 it('bez MAIL_MAILER strona nie zapisuje maili z danymi klientów do logu', function () {

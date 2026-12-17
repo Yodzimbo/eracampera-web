@@ -43,7 +43,7 @@ return [
             'table' => env('DB_QUEUE_TABLE', 'jobs'),
             'queue' => env('DB_QUEUE', 'default'),
             // Dłużej niż najdłuższe zadanie (SendInquiryMail), inaczej drugi proces weźmie zadanie, które jeszcze trwa.
-            'retry_after' => (int) env('DB_QUEUE_RETRY_AFTER', 240),
+            'retry_after' => (int) env('DB_QUEUE_RETRY_AFTER', 300),
             'after_commit' => false,
         ],
 

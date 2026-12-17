@@ -48,7 +48,7 @@ return [
             'username' => env('MAIL_USERNAME'),
             'password' => env('MAIL_PASSWORD'),
             // Serwer bywa wolny po przyjęciu treści. Zbyt krótki limit uznaje dostarczony mail za błąd i wysyła go ponownie.
-            // Musi być krótszy niż limit zadania SendInquiryMail, a ten krótszy niż `retry_after` kolejki.
+            // Dwa takie limity muszą się zmieścić w limicie zadania SendInquiryMail, a ten w `retry_after` kolejki.
             'timeout' => 60,
             'local_domain' => env('MAIL_EHLO_DOMAIN', parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST)),
         ],
