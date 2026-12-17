@@ -3,7 +3,7 @@
 - **Cele:** klient zaznacza modele na liście albo karcie i widzi je obok siebie (zgłoszenie #28; kryteria s18-1 do s18-5, s02-5, s06-4).
 - **Specyfikacja:** osobnej nie ma, zakres opisują kryteria i prototyp.
 
-Status: in-progress
+Status: done
 
 ## Wpisy
 
@@ -15,3 +15,7 @@ Zostaje przegląd kodu, odbiór wyglądu i zgoda na scalenie. Politykę cookies 
 
 2026-12-17. Po pytaniu właściciela o 3–4 kampery: na telefonie widać dwa całe modele i brzeg następnego, a nazwa modelu stoi przy każdej wartości, bo po przewinięciu nagłówka nie widać. Przy dwóch modelach bez zmian.
 Właściciel odebrał wygląd i zgodził się na scalenie po poprawkach z przeglądu. Zostaje przegląd kodu.
+
+2026-12-17. Po przeglądzie (1 major, 6 minor, drobiazgi): rezerwa pod paskiem liczona z jego wysokości i test klawiszem Tab przy czterech modelach, wybór działa także przy zablokowanym zapisie, przywrócenie wyboru od razu, kolejność „Dla kogo” to nie różnica, `headers` w tabeli dla czytnika.
+Zostawione świadomie: środkowy przycisk myszy na „Dodaj” nie zapamiętuje wyboru, a po dodaniu z pustego porównania „Wstecz” trzeba nacisnąć dwa razy.
+Wygląd odebrany, właściciel zgodził się na scalenie. Zadanie zamknięte.

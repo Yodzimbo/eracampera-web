@@ -85,28 +85,49 @@ it('s06-4: pasek prosi o drugi kamper, a przy dwóch prowadzi do porównania', f
     expect($page->url())->toEndWith('/kampery/porownaj?modele=baron-65,baron-573');
 });
 
-it('s06-4: pasek nie zasłania końca strony ani elementu z fokusem', function (int $width) {
+it('s06-4: pasek stoi na dole okna, a na końcu strony nad stopką', function (int $width) {
     $page = visit('/kampery')->resize($width, 700)->click(COMPARE_65)->assertVisible('[data-compare-tray]');
 
-    // Pasek stoi na dole okna, dopóki widać treść, a na końcu strony zostaje nad stopką.
     $gaps = $page->script(<<<'JS'
         (() => {
             const tray = document.querySelector('[data-compare-tray]');
-            const top = () => tray.getBoundingClientRect();
             document.querySelector('#nasze-kampery').scrollIntoView({ behavior: 'instant' });
-            const bottom = innerHeight - top().bottom;
-            const link = [...document.querySelectorAll('#nasze-kampery article a')].at(-1);
-            link.focus();
-            const focused = top().top - link.getBoundingClientRect().bottom;
+            const bottom = innerHeight - tray.getBoundingClientRect().bottom;
             scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
-            return { bottom, focused, footer: document.querySelector('footer').getBoundingClientRect().top - top().bottom };
+            return { bottom, footer: document.querySelector('footer').getBoundingClientRect().top - tray.getBoundingClientRect().bottom };
         })()
         JS);
 
-    expect(abs($gaps['bottom']))->toBeLessThan(1)
-        ->and($gaps['focused'])->toBeGreaterThanOrEqual(0)
-        ->and($gaps['footer'])->toBeGreaterThanOrEqual(-0.5);
+    expect(abs($gaps['bottom']))->toBeLessThan(1)->and($gaps['footer'])->toBeGreaterThanOrEqual(-0.5);
 })->with([320, 390, 1440]);
+
+it('s06-4, s00-4: klawisz Tab nie prowadzi pod pasek, także przy czterech modelach', function (int $width, int $height, int $chosen) {
+    foreach (['a', 'b'] as $slug) {
+        Camper::query()->firstWhere('slug', 'baron-65')->replicate()->fill(['slug' => $slug, 'class_key' => $slug, 'model_name' => 'Model '.$slug])->save();
+    }
+    $page = visit('/kampery')->resize($width, $height);
+    foreach (array_slice(['baron-573', 'baron-65', 'a', 'b'], 0, $chosen) as $slug) {
+        $page->click("[data-compare-toggle][value=\"{$slug}\"]");
+    }
+    $page->assertSeeIn('[data-compare-names]', $chosen === 4 ? 'Model b' : 'Baron 573');
+
+    $count = $page->script(<<<'JS'
+        (() => {
+            const items = [...document.querySelectorAll('#nasze-kampery article :is(a:not([tabindex="-1"]), input)')];
+            items.forEach((item, index) => item.setAttribute('data-step', index));
+            scrollTo({ top: 0, behavior: 'instant' });
+            return items.length;
+        })()
+        JS);
+
+    $covered = [];
+    for ($step = 0; $step < $count - 1; $step++) {
+        $page->keys("[data-step=\"{$step}\"]", 'Tab');
+        $covered[] = $page->script('(() => { const box = document.activeElement.getBoundingClientRect(); return document.activeElement.dataset.step + ":" + (box.bottom > document.querySelector("[data-compare-tray]").getBoundingClientRect().top); })()');
+    }
+
+    expect($covered)->toBe(array_map(fn (int $step): string => "{$step}:false", range(1, $count - 1)));
+})->with([[390, 844, 4], [320, 700, 4], [1440, 700, 1]]);
 
 it('s00-4: wybór i „Wyczyść” działają z klawiatury, a fokus wraca do pola', function () {
     $page = visit('/kampery')->resize(1440, 900);
@@ -192,3 +213,37 @@ it('bez pamięci przeglądarki wybór działa na otwartej stronie', function () 
 
     $page->click(COMPARE_573)->click(COMPARE_65)->assertSee('Porównaj (2)')->click(COMPARE_LINK)->assertSee('Pokaż tylko różnice');
 });
+
+it('gdy przeglądarka blokuje sam zapis, wybór nadal działa', function () {
+    $page = visit('/kampery');
+    $page->script('(() => { Storage.prototype.setItem = () => { throw new Error("brak miejsca"); }; })()');
+
+    $page->click(COMPARE_573)->assertChecked(COMPARE_573)->click(COMPARE_65)->assertSee('Porównaj (2)');
+});
+
+it('zmiana w drugiej karcie i powrót przyciskiem „Wstecz” odświeżają wybór', function (string $event) {
+    $page = visit('/kampery')->assertNotChecked(COMPARE_65);
+    // Przeglądarka w testach nie trzyma stron w pamięci „Wstecz”, dlatego zdarzenie wysyła test.
+    $page->script("(() => { localStorage.setItem('eracampera-porownanie', '[\"baron-65\"]'); dispatchEvent({$event}); })()");
+
+    $page->assertChecked(COMPARE_65)->assertVisible('[data-compare-tray]');
+})->with(['new StorageEvent("storage")', 'new PageTransitionEvent("pageshow", { persisted: true })']);
+
+it('s18-4: powrót na adres bez modeli przywraca nowszy wybór', function () {
+    $page = visit('/kampery/porownaj')->assertSee('Nie wybrano jeszcze kamperów');
+    $page->script("(() => { localStorage.setItem('eracampera-porownanie', '[\"baron-573\",\"baron-65\"]'); setTimeout(() => dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }))); })()");
+
+    $page->assertSee('Pokaż tylko różnice');
+});
+
+it('uszkodzony zapis nie psuje strony', function (string $saved, string $expected) {
+    $page = visit('/kampery');
+    $page->script('(() => { localStorage.setItem("eracampera-porownanie", '.json_encode($saved).'); })()');
+
+    $page->navigate('/kampery/porownaj')->assertSee($expected)->assertNoJavaScriptErrors();
+    $page->navigate('/kampery')->assertDontSee('Porównaj (2)')->assertNoJavaScriptErrors();
+})->with([
+    'nie JSON' => ['{', 'Nie wybrano jeszcze kamperów'],
+    'nie lista' => ['{"a":1}', 'Nie wybrano jeszcze kamperów'],
+    'powtórzenie i śmieci' => ['["baron-65","baron-65","\\ud800",null]', 'W porównaniu jest tylko Baron 65.'],
+]);

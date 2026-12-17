@@ -47,7 +47,7 @@ return [
         'insurance' => ['Ubezpieczenie', 'jest w cenie najmu.'],
     ],
 
-    // Etykiety wierszy składanych w App\View\CamperPage.
+    // Etykiety wierszy składanych w App\View\CamperFields i App\View\CamperPage.
     'summary' => [
         'seats' => 'Miejsca do jazdy',
         'sleeps' => 'Miejsca do spania',

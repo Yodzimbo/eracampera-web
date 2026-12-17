@@ -81,7 +81,8 @@ readonly class CamperComparison
         $fields = $this->campers->map(fn (Camper $camper): CamperFields => new CamperFields($camper));
 
         $summary = $this->rows(__('camper.summary'), $fields->map(fn (CamperFields $camper): array => $camper->summary()));
-        $summary[] = $this->row(__('compare.best_for'), $this->campers->map(fn (Camper $camper): string => implode(' · ', $camper->best_for)));
+        $bestFor = $this->row(__('compare.best_for'), $this->campers->map(fn (Camper $camper): array => $camper->best_for));
+        $summary[] = [...$bestFor, 'values' => array_values($this->campers->map(fn (Camper $camper): string => implode(' · ', $camper->best_for))->all())];
 
         $interior = $this->rows(__('camper.zones'), $fields->map(fn (CamperFields $camper): array => array_map(EditorHtml::clean(...), $camper->zones())));
         if ($this->campers->contains(fn (Camper $camper): bool => $camper->floor_plan !== null)) {

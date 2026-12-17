@@ -45,7 +45,7 @@
                             <tr class="align-top">
                                 <td class="w-[18%] max-sm:hidden"></td>
                                 @foreach ($campers as $camper)
-                                    <th scope="col" class="pb-4 font-normal max-sm:pr-3 sm:pl-6">
+                                    <th scope="col" id="model-{{ $camper->slug }}" class="pb-4 font-normal max-sm:pr-3 sm:pl-6">
                                         {{-- Ten sam cel ma nazwa pod zdjęciem, dlatego klawiatura i czytnik pomijają ten link. --}}
                                         <a href="{{ route('campers.show', $camper->slug) }}" class="block" tabindex="-1" aria-hidden="true"><x-photo :photo="$camper->main_photo" class="aspect-[4/3] w-full object-cover" /></a>
                                         <a href="{{ route('campers.show', $camper->slug) }}" class="mt-1 inline-flex min-h-11 items-center font-semibold underline decoration-action decoration-2 underline-offset-4">{{ $camper->model_name }}</a>
@@ -71,12 +71,13 @@
                             <tbody @class([$sameHidden => collect($rows)->every('same')])>
                                 <tr><th scope="rowgroup" colspan="{{ $campers->count() }}" class="pb-1 pt-10 font-semibold"><span class="sticky left-0">{{ $title }}</span></th></tr>
                                 @foreach ($rows as $row)
-                                    {{-- Na telefonie nazwa pola stoi nad wartościami. --}}
-                                    <tr @class(['sm:hidden', $sameHidden => $row['same']])><th scope="rowgroup" colspan="{{ $campers->count() }}" class="pt-3 font-normal text-ink-muted"><span class="sticky left-0">{{ $row['label'] }}</span></th></tr>
+                                    {{-- Na telefonie nazwa pola stoi nad wartościami. `headers` mówi czytnikowi, który nagłówek należy do wartości. --}}
+                                    @php($field = "pole-{$loop->parent->index}-{$loop->index}")
+                                    <tr @class(['sm:hidden', $sameHidden => $row['same']])><th id="{{ $field }}-telefon" colspan="{{ $campers->count() }}" class="pt-3 font-normal text-ink-muted"><span class="sticky left-0">{{ $row['label'] }}</span></th></tr>
                                     <tr @class(['border-b border-line align-top', $sameHidden => $row['same']])>
-                                        <th scope="row" class="py-3 font-normal text-ink-muted max-sm:hidden">{{ $row['label'] }}</th>
+                                        <th scope="row" id="{{ $field }}" class="py-3 font-normal text-ink-muted max-sm:hidden">{{ $row['label'] }}</th>
                                         @foreach ($row['values'] as $value)
-                                            <td class="py-3 max-sm:pr-3 max-sm:pt-1 sm:pl-6">
+                                            <td headers="model-{{ $campers[$loop->index]->slug }} {{ $field }} {{ $field }}-telefon" class="py-3 max-sm:pr-3 max-sm:pt-1 sm:pl-6">
                                                 {{-- Po przewinięciu w bok nagłówka nie widać, więc na telefonie nazwa modelu stoi przy wartości. --}}
                                                 @if ($campers->count() > 2)
                                                     <span class="block text-small text-ink-muted sm:hidden" aria-hidden="true">{{ $campers[$loop->index]->model_name }}</span>

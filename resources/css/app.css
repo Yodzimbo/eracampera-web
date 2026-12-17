@@ -21,8 +21,6 @@
   [tabindex="-1"]:focus { outline: none; }
   /* Pod otwartym podglądem strona stoi w miejscu, żeby po zamknięciu wrócić tam, skąd się wyszło (s02-4) */
   html:has(dialog[open]) { overflow: hidden; }
-  /* Pasek porównania na dole okna nie zakrywa elementu, do którego prowadzi Tab (s06-4) */
-  html:has([data-compare-tray]:not([hidden])) { scroll-padding-bottom: 10rem; }
   @media (prefers-reduced-motion: reduce) {
     *, ::before, ::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
   }

@@ -42,7 +42,7 @@ beforeEach(function () {
     ]);
     publishedCamper([
         'model_name' => 'Baron 65', 'slug' => 'baron-65', 'position' => 2, 'body_type' => BodyType::Alcove, 'units_count' => 1, 'seats' => 5, 'sleeps' => 4, 'length_cm' => 699,
-        'best_for' => ['para', 'rodzina'],
+        'best_for' => ['rodzina', 'para'],
         'living_area' => '<p>stół z ławką</p>', 'above_cab' => '<p>alkowa</p>', 'rear' => '<p>dwa łóżka</p>',
         'equipment_inside' => ['garnki', 'ogrzewanie'], 'equipment_outside' => ['markiza', 'rowery'], 'engine' => 'Fiat Ducato', 'gross_weight_kg' => 3500,
     ]);
@@ -64,7 +64,7 @@ it('s18-1: pokazuje modele obok siebie z polami z panelu, w kolejności z karty'
         'Miejsca do spania' => ['4', '4'],
         'Długość' => ["7,41\u{00A0}m", "6,99\u{00A0}m"],
         'Skrzynia biegów' => ['automatyczna', '—brak w opisie'],
-        'Dla kogo' => ['para · rodzina', 'para · rodzina'],
+        'Dla kogo' => ['para · rodzina', 'rodzina · para'],
         'Część dzienna' => ['stół z ławką', 'stół z ławką'],
         'Nad kabiną' => ['—brak w opisie', 'alkowa'],
         'Kuchnia' => ['lodówka 137 l', '—brak w opisie'],
@@ -82,6 +82,19 @@ it('s18-2: jednakowe wiersze to te same wartości, bez względu na pogrubienie i
     $html = (string) $this->get('/kampery/porownaj?modele=baron-573,baron-65')->getContent();
 
     expect(comparisonRows($html)['same'])->toBe(['Miejsca do spania', 'Dla kogo', 'Część dzienna', 'Z tyłu', 'W środku', 'Silnik', 'DMC']);
+});
+
+it('czytnik ekranu dostaje przy każdej wartości model i nazwę pola', function () {
+    $document = HTMLDocument::createFromString((string) $this->get('/kampery/porownaj?modele=baron-573,baron-65')->getContent(), LIBXML_NOERROR);
+    $cells = $document->querySelectorAll('tbody td[headers]');
+
+    expect($cells->length)->toBe(30);
+    foreach ($cells as $cell) {
+        [$model, $field, $phone] = explode(' ', (string) $cell->getAttribute('headers'));
+
+        expect($document->getElementById($model)?->textContent)->toContain('Baron')
+            ->and(trim((string) $document->getElementById($field)?->textContent))->toBe(trim((string) $document->getElementById($phone)?->textContent))->not->toBe('');
+    }
 });
 
 it('s18-2: nagłówek grupy znika razem z ostatnim wierszem, a grupy bez danych nie ma', function () {
