@@ -188,6 +188,8 @@ Wdrożone w #25. Pola „na stronę główną” nie ma, bo krótka strona głó
 
 Rozdział: tytuł, kotwica, treść (tekst sformatowany z blokiem „Ostrzeżenie”), checklista (lista pozycji, rozdz. 9), kolejność. Cała Księga trafia do pamięci offline. Wartości zależne od modelu (np. wysokość) są teraz ogólnym zdaniem. Później mogą przychodzić per kamper z API Vanyard (etap 3).
 
+Wdrożone w #26. Treść to fragmenty (tekst, ostrzeżenie, telefon awaryjny) i lista do odhaczenia. Kotwica powstaje sama z nazwy w spisie i się nie zmienia. Doszedł status. Pamięć offline: #29.
+
 ### 4.9 Dokumenty prawne
 
 Tytuł, slug, treść (Markdown), **status: projekt / zatwierdzony przez prawnika**, data weryfikacji, „obowiązuje od”. Publicznie widoczny jest tylko dokument zatwierdzony. Projekt widać tylko w podglądzie, z paskiem „PROJEKT – nie publikować”.

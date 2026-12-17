@@ -8,6 +8,7 @@ use Dom\Element;
 use Dom\HTMLDocument;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
+use Pest\Browser\Api\AwaitableWebpage;
 use Tests\TestCase;
 
 // Testy funkcji nie wymagają zbudowanych stylów.
@@ -37,6 +38,14 @@ function linksIn(string $html, string $selector): array
         fn (Element $link): array => [trim((string) $link->textContent), (string) $link->getAttribute('href')],
         iterator_to_array($links, preserve_keys: false),
     );
+}
+
+/** Wejście pod adres z „#”. Sam `visit()` gubi tę część, gdy adres jest względny, a pełny adres zostawia bez zmian. */
+function visitAnchor(string $path, int $width = 390, int $height = 844): AwaitableWebpage
+{
+    $page = visit('/')->resize($width, $height);
+
+    return $page->navigate(rtrim($page->url(), '/').$path);
 }
 
 /** @param array<string, mixed> $attributes */

@@ -274,7 +274,7 @@ it('kolejka wykonuje zadanie, a w jego zapisie nie ma danych klienta', function 
 
     expect(DB::table('jobs')->value('payload'))->not->toContain('anna@example.com')->not->toContain('Przykładowa');
 
-    $this->artisan('queue:work', ['--once' => true])->assertSuccessful();
+    $this->artisan('queue:work', ['--once' => true, '--memory' => 1024])->assertSuccessful();
 
     expect($inquiry->refresh()->vanyard_status)->toBe(InquiryStatus::Sent);
     $this->assertDatabaseCount('jobs', 0);

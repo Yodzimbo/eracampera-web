@@ -2,6 +2,11 @@
 
 Jedna linia na wniosek, najnowsze na górze: data, co się stało, jak tego uniknąć. Szczegóły w `.ai/lessons/`.
 
+- 2026-12-17: treść Księgi w wąskiej kolumnie (`max-w-4xl`, przepisane z prototypu) zostawiała na komputerze pustkę po prawej i właściciel ją odrzucił. Nowe sekcje z tekstem rób na całą szerokość treści (`zasady-strony.md` § 5).
+- 2026-12-17: fragment z przyciskiem telefonu znikał razem z tekstem, w którym brakowało wartości zmiennej. Gdy blok ma coś poza tekstem, warunek ukrycia ma sprawdzać także to.
+- 2026-12-17: test adresu z `#` sam przewijał stronę, więc przeszedłby także przy zepsutym linku. Wtyczka Pest gubi część po `#` w `visit()`, więc używaj `visitAnchor()` i niczego nie przewijaj.
+- 2026-12-17: `queue:work` w teście kończył się kodem 12, gdy cały zestaw z pokryciem przekroczył 128 MB, choć sam test przechodził. W testach podawaj `--memory`, bo limit liczy pamięć całego procesu.
+- 2026-12-17: `fillForm()` nie wstawia wartości domyślnych do pól wewnątrz `Repeater`. W teście podaj każde wymagane pole fragmentu.
 - 2026-12-17: tabela z `searchable()` i `reorderable()` naraz psuje kolejność, bo Filament numeruje od 1 tylko widoczne wiersze. W krótkiej liście nie dawaj wyszukiwania, a przeciąganie ogranicz do jednej grupy zakładką.
 - 2026-12-17: zdanie z panelu znika, gdy brakuje wartości, więc sąsiednie musi mieć sens samo („płatne są tylko dodatki” przy nieustalonej opłacie serwisowej). Teksty początkowe przeczytaj też z pustymi warunkami najmu.
 - 2026-12-17: kroki zamienione na tablicę po tytule gubiły pozycje o tym samym tytule, drugi raz ten sam błąd (opłaty, 2026-12-16). Listy z panelu przekazuj do widoku zawsze jako listę z polami `title` i `text`.
