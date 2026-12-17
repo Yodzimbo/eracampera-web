@@ -1,10 +1,8 @@
 {{--
     Karta kampera według docs/design/standard-karty-kampera.md, jeden układ dla każdego modelu.
-    Formularz w „Cena i termin” w #21,
     „Dodaj do porównania” w #28.
 --}}
 @php
-    $inquiryUrl = route('inquiries.create', ['kamper' => $camper->slug]);
     $priceFrom = $page->priceFrom();
     $h2 = 'text-h2 font-normal tracking-display';
     $arrowButton = 'inline-flex size-11 items-center justify-center rounded-sm border border-line-strong disabled:opacity-40';
@@ -25,7 +23,7 @@
                 @if ($priceFrom !== null)
                     <p class="text-ink-muted">{{ __('pricing.from') }} <strong class="font-semibold text-ink"><x-price :grosze="$priceFrom" /></strong> {{ __('pricing.per_day') }}</p>
                 @endif
-                <a href="{{ $inquiryUrl }}" class="btn max-sm:w-full">{{ __('camper.inquiry') }}</a>
+                <a href="#zapytanie" class="btn max-sm:w-full">{{ __('camper.inquiry') }}</a>
             </div>
         </div>
     </section>
@@ -52,7 +50,7 @@
     @endif
 
     {{-- Długi adres wklejony w panelu łamie się, zamiast rozpychać stronę (s00-1). --}}
-    <div class="wrap pb-(--space-section) wrap-anywhere">
+    <div class="wrap wrap-anywhere">
         <section class="pt-(--space-section)" aria-labelledby="skrot-h2">
             <h2 id="skrot-h2" class="sr-only">{{ __('camper.titles.summary') }}</h2>
             {{-- Na komputerze jeden wiersz, także gdy któregoś pola brakuje. --}}
@@ -62,32 +60,48 @@
                 <p class="mt-2 flex flex-wrap items-center gap-x-2"><span class="text-ink-muted">{{ $camper->alternative_question }}</span> <a href="{{ route('campers.show', $camper->alternative->slug) }}" class="tlink">{{ __('campers.see', ['name' => $camper->alternative->model_name]) }} <x-arrow /></a></p>
             @endif
         </section>
+    </div>
 
-        @if ($page->seasons->isNotEmpty())
-            <section class="pt-(--space-section)" aria-labelledby="cena-h2">
-                <h2 id="cena-h2" class="{{ $h2 }}">{{ __('camper.titles.price') }}</h2>
-                <div class="mt-6 max-w-[52rem] rounded-lg border border-line bg-surface-raised p-(--space-panel) lg:mt-8 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0">
+    {{-- Komputer: dwie kolumny z pionową kreską. Telefon: dwie ramki, cena nad formularzem (D59–D61). --}}
+    @php($panel = 'relative min-w-0 rounded-lg border border-line bg-surface-raised p-(--space-panel) lg:rounded-none lg:border-0 lg:bg-transparent')
+    <section class="wrap pt-(--space-section) wrap-anywhere" aria-labelledby="cena-h2">
+        <h2 id="cena-h2" class="{{ $h2 }}">{{ $page->seasons->isEmpty() ? __('camper.titles.term') : __('camper.titles.price') }}</h2>
+        <div @class(['mt-6 grid gap-6 lg:mt-8 lg:gap-0', 'lg:grid-cols-2' => $page->seasons->isNotEmpty(), 'max-w-[52rem]' => $page->seasons->isEmpty()])>
+            @if ($page->seasons->isNotEmpty())
+                {{-- Sezon klienta podaje formularz po wyborze daty odbioru (s03-2). --}}
+                <div class="{{ $panel }}" x-data="{ season: null }" x-on:season-chosen.window="season = $event.detail.season">
                     <h3 class="text-body font-semibold leading-snug">{{ __('camper.price.per_day') }}</h3>
-                    <dl class="mt-4 border-b border-line-strong">
+                    <p class="sr-only" aria-live="polite">
                         @foreach ($page->seasons as $season)
-                            <div class="flex items-baseline justify-between gap-x-4 border-t border-line-strong py-2.5">
-                                <dt class="min-w-0"><span class="text-ink-muted">{{ $season->name }}</span><span class="block text-small text-ink-muted">{{ $season->dates() }}</span></dt>
+                            <template x-if="season === {{ $season->id }}"><span>{{ __('camper.price.your_term') }}: {{ $season->name }}, <x-price :grosze="$season->price_per_day_grosze" /> {{ __('pricing.per_day') }}.</span></template>
+                        @endforeach
+                    </p>
+                    <dl class="mt-4">
+                        @foreach ($page->seasons as $season)
+                            <div class="-mx-3 flex items-baseline justify-between gap-x-4 rounded-sm border-t border-line-strong px-3 py-2.5 transition-colors data-active:bg-surface-alt" x-bind:data-active="season === {{ $season->id }}">
+                                <dt class="min-w-0"><span class="text-ink-muted">{{ $season->name }}</span> <span hidden x-bind:hidden="season !== {{ $season->id }}" class="text-small font-semibold">· {{ __('camper.price.your_term') }}</span><span class="block text-small text-ink-muted">{{ $season->dates() }}</span></dt>
                                 <dd class="shrink-0 font-semibold"><x-price :grosze="$season->price_per_day_grosze" /></dd>
                             </div>
                         @endforeach
                         @if ($page->terms->deposit_grosze !== null)
-                            <div class="flex flex-wrap items-baseline justify-between gap-x-4 border-t border-line-strong py-2.5">
+                            <div class="-mx-3 flex flex-wrap items-baseline justify-between gap-x-4 border-t border-line-strong px-3 py-2.5">
                                 <dt class="text-ink-muted">{{ __('camper.price.deposit') }}</dt>
                                 <dd class="font-semibold"><x-price :grosze="$page->terms->deposit_grosze" /></dd>
                             </div>
                         @endif
                     </dl>
-                    <p class="mt-3 text-small text-ink-muted">{{ __('pricing.same_price') }}</p>
+                    <p class="-mx-3 border-t border-line-strong px-3 pt-3 text-small text-ink-muted">{{ __('pricing.same_price') }}</p>
                     <a href="{{ route('pricing') }}" class="tlink mt-2">{{ __('pricing.link') }} <x-arrow /></a>
                 </div>
-            </section>
-        @endif
+            @endif
+            <div id="zapytanie" tabindex="-1" @class([$panel, 'lg:before:absolute lg:before:inset-y-5 lg:before:left-0 lg:before:w-px lg:before:bg-line' => $page->seasons->isNotEmpty(), 'lg:px-0' => $page->seasons->isEmpty()])>
+                <h3 id="zapytanie-h3" class="mb-4 text-body font-semibold leading-snug">{{ __('camper.inquiry') }}</h3>
+                <x-inquiry-panel :phone="$phone" :camper="$camper" />
+            </div>
+        </div>
+    </section>
 
+    <div class="wrap pb-(--space-section) wrap-anywhere">
         @if ($page->zones() || $camper->floor_plan)
             <section class="pt-(--space-section)" aria-labelledby="wnetrze-h2">
                 <h2 id="wnetrze-h2" class="{{ $h2 }}">{{ __('camper.titles.interior') }}</h2>
@@ -156,7 +170,7 @@
             </section>
         @endif
 
-        <p class="mt-8"><a href="{{ $inquiryUrl }}" class="btn max-sm:w-full">{{ __('camper.inquiry') }}</a></p>
+        <p class="mt-8"><a href="#zapytanie" class="btn max-sm:w-full">{{ __('camper.inquiry') }}</a></p>
     </div>
     @if ($camper->floor_plan)
         <x-floor-plan-dialog />

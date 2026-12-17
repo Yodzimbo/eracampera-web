@@ -89,7 +89,7 @@ it('s00-3: przyciski do zapytania są w nagłówku, stopce, na liście, karcie i
     expect(linksIn((string) $this->get('/')->getContent(), 'header'))->toContain(['Sprawdź wolny termin', url('/zapytanie')])
         ->and(linksIn((string) $this->get('/')->getContent(), 'footer'))->toContain(['Sprawdź wolny termin', url('/zapytanie')])
         ->and(linksIn((string) $this->get('/kampery')->getContent(), 'main'))->toContain(['Pomóżcie mi wybrać', url('/zapytanie?pomoc=1')])
-        ->and(linksIn((string) $this->get('/kampery/baron-573')->getContent(), 'main'))->toContain(['Zapytaj o ten kamper', url('/zapytanie?kamper=baron-573')])
+        ->and(linksIn((string) $this->get('/kampery/baron-573')->getContent(), 'main'))->toContain(['Zapytaj o ten kamper', '#zapytanie'])
         ->and(linksIn((string) $this->get('/cennik')->getContent(), '#warunki'))->toContain(['Sprawdź wolny termin', url('/zapytanie')]);
 });
 

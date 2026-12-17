@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Addon;
 use App\Models\Camper;
+use App\Models\CompanySettings;
 use App\Models\RentalTerms;
 use App\Models\Season;
 use App\View\CamperPage;
@@ -35,6 +36,7 @@ class CamperController extends Controller
 
         return view('pages.camper', [
             'camper' => $camper,
+            'phone' => CompanySettings::current()->phone,
             'page' => new CamperPage(
                 $camper,
                 Season::query()->ordered()->get(),

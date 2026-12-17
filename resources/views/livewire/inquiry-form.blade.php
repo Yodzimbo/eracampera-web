@@ -2,13 +2,18 @@
 @php
     $label = 'block text-small font-medium';
     $invalid = fn (string ...$fields): string => $errors->hasAny($fields) ? 'true' : 'false';
-    // Podsumowanie prowadzi do pola; „contact” to para e-mail i telefon.
-    $fieldId = fn (string $field): string => 'pole-'.($field === 'contact' ? 'email' : $field);
+    $onCamperPage = $camperName !== null;
+    // Podsumowanie prowadzi do pola; „contact” to para e-mail i telefon, a kamper na karcie zmienia się linkiem.
+    $fieldId = fn (string $field): string => match (true) {
+        $field === 'contact' => 'pole-email',
+        $field === 'camper' && $onCamperPage => 'zmien-kamper',
+        default => "pole-{$field}",
+    };
     $today = \App\Livewire\Forms\InquiryFields::today();
 @endphp
-<form class="grid gap-4" novalidate aria-labelledby="zapytanie-h1" x-data="inquiryForm" x-on:submit.prevent="send" x-on:input="remember()" x-on:change="remember()" x-bind:aria-busy="sending">
-    {{-- Puste miejsca na komunikaty nie dodają odstępu. --}}
-    <div x-ref="summary" tabindex="-1" role="alert" @class(['-mb-4' => ! $attempted || $errors->isEmpty()])>
+<form class="grid gap-4" novalidate aria-labelledby="{{ $onCamperPage ? 'zapytanie-h3' : 'zapytanie-h1' }}" x-data="inquiryForm(@js($onCamperPage))" x-on:submit.prevent="send" x-on:input="remember()" x-on:change="remember()" x-bind:aria-busy="sending">
+    {{-- Puste miejsca na komunikaty są poza siatką, więc nie dodają odstępu. --}}
+    <div x-ref="summary" tabindex="-1" role="alert" @class(['absolute' => ! $attempted || $errors->isEmpty()])>
         @if ($attempted && $errors->any())
             <div class="border-2 border-danger bg-surface-raised p-4 text-small">
                 <p class="flex items-start gap-2 font-semibold text-danger"><x-status-icon type="error" class="mt-0.5 shrink-0" /><span>{{ __('inquiry.summary', ['count' => $errors->count()]) }}</span></p>
@@ -22,13 +27,21 @@
     </div>
 
     <div class="min-w-0">
-        <label for="pole-camper" class="{{ $label }}">{{ __('inquiry.labels.camper') }}</label>
-        <select id="pole-camper" class="field mt-1" wire:model.live="fields.camper" aria-invalid="{{ $invalid('camper') }}" aria-describedby="blad-camper podpowiedz-miejsca">
-            <option value="">{{ __('inquiry.any_camper') }}</option>
-            @foreach ($this->campers as $camper)
-                <option value="{{ $camper->slug }}">{{ $camper->name }}</option>
-            @endforeach
-        </select>
+        @if ($onCamperPage)
+            <div class="flex flex-wrap items-baseline justify-between gap-x-4 border-y border-line-strong py-2">
+                <p class="min-w-0"><span class="text-ink-muted">{{ __('inquiry.labels.camper') }}:</span> <strong class="font-semibold">{{ $camperName }}</strong></p>
+                {{-- Wpisane dane idą razem z klientem na stronę zapytania (s03-15). --}}
+                <a id="zmien-kamper" href="{{ route('inquiries.create', ['kamper' => $fields->camper]) }}" x-on:click="carry($el)" class="tlink text-small" aria-label="{{ __('inquiry.change_camper_label') }}">{{ __('inquiry.change_camper') }}</a>
+            </div>
+        @else
+            <label for="pole-camper" class="{{ $label }}">{{ __('inquiry.labels.camper') }}</label>
+            <select id="pole-camper" class="field mt-1" wire:model.live="fields.camper" aria-invalid="{{ $invalid('camper') }}" aria-describedby="blad-camper podpowiedz-miejsca">
+                <option value="">{{ __('inquiry.any_camper') }}</option>
+                @foreach ($this->campers as $camper)
+                    <option value="{{ $camper->slug }}">{{ $camper->name }}</option>
+                @endforeach
+            </select>
+        @endif
         <x-field-error field="camper" />
     </div>
 
@@ -44,7 +57,7 @@
                 <x-field-error :field="$field" />
             </div>
         @endforeach
-        <div id="podpowiedz-minimum" @class(['col-span-full', '-mt-3' => ! $minimumHint]) aria-live="polite">
+        <div id="podpowiedz-minimum" @class(['col-span-full', 'absolute' => ! $minimumHint]) aria-live="polite">
             @if ($minimumHint)
                 <p class="hint"><x-status-icon type="info" /><span class="min-w-0">{{ $minimumHint }}</span></p>
             @endif
@@ -67,7 +80,7 @@
             </select>
             <x-field-error field="people" />
         </div>
-        <div id="podpowiedz-miejsca" @class(['col-span-full', '-mt-3' => ! $seatsHint]) aria-live="polite">
+        <div id="podpowiedz-miejsca" @class(['col-span-full', 'absolute' => ! $seatsHint]) aria-live="polite">
             @if ($seatsHint)
                 <p class="hint">
                     <x-status-icon type="info" />
@@ -141,11 +154,14 @@
 
 @script
 <script>
-    Alpine.data('inquiryForm', () => ({
+    Alpine.data('inquiryForm', (onCamperPage) => ({
         sending: false,
         failure: null,
         startField: null,
         token: null,
+        remembered: false,
+        // Adresy, pod którymi te dane wracają: ten i, po „zmień” na karcie kampera, także drugi.
+        addresses: [location.pathname + location.search],
 
         init() {
             // Awarię pokazuje sam formularz, z numerem telefonu, a nie okienko Livewire.
@@ -154,8 +170,9 @@
             this.restore();
 
             // Przeglądarka po „Wstecz” i odświeżeniu sama wpisuje w pola dawne wartości. Obowiązuje stan formularza.
+            // Strona przywrócona z pamięci może mieć dane, które klient już wysłał albo poprawił gdzie indziej: decyduje zapis w karcie.
             window.addEventListener('pageshow', ({ persisted }) => {
-                persisted && this.sending ? location.reload() : this.showFields();
+                persisted && (this.sending || this.remembered) ? location.reload() : this.showFields();
             });
 
             document.querySelector('[data-form-fallback]')?.remove();
@@ -170,6 +187,7 @@
                 }
 
                 value === null ? sessionStorage.removeItem('inquiry') : sessionStorage.setItem('inquiry', JSON.stringify(value));
+                this.remembered = true;
             } catch {
                 return null;
             }
@@ -178,18 +196,27 @@
         // Listy i zgoda zmieniają wartość dopiero przy „change”, dlatego formularz słucha obu zdarzeń.
         // Niewysłane dane i numer zgłoszenia zostają w tej karcie do wysłania (s05-6).
         remember(expired = false) {
-            this.draft({ fields: { ...this.$wire.fields }, token: this.token, address: location.pathname + location.search, expired });
+            this.draft({ fields: { ...this.$wire.fields }, token: this.token, addresses: this.addresses, expired });
         },
 
-        // Tylko po „Wstecz” i odświeżeniu tego samego adresu. Nowe wejście zaczyna od pustego formularza albo wartości z adresu.
+        // „zmień” na karcie: to samo zapytanie, z tym samym numerem, klient kończy na stronie zapytania (s03-15).
+        carry(link) {
+            this.draft({ fields: { ...this.$wire.fields }, token: this.token, addresses: [...this.addresses, link.pathname + link.search], carried: true });
+        },
+
+        // Po „zmień”, „Wstecz” i odświeżeniu tego samego adresu. Nowe wejście zaczyna od pustego formularza albo wartości z adresu.
         restore() {
             const returned = ['back_forward', 'reload'].includes(performance.getEntriesByType('navigation')[0]?.type);
-            const saved = returned ? this.draft() : null;
-            const draft = saved?.address === location.pathname + location.search ? saved : null;
+            const saved = this.draft();
+            const draft = (returned || saved?.carried) && saved?.addresses?.includes(this.addresses[0]) ? saved : null;
             this.token = draft?.token ?? this.$wire.token;
 
             if (draft) {
-                Object.entries(draft.fields).forEach(([field, value]) => this.$wire.$set(`fields.${field}`, value, false));
+                this.addresses = draft.addresses;
+                // O kamperze decyduje karta, a po „zmień” adres: zdjętego ze strony nie ma już na liście.
+                const { camper, ...fields } = draft.fields;
+                Object.entries(onCamperPage || draft.carried ? fields : draft.fields).forEach(([field, value]) => this.$wire.$set(`fields.${field}`, value, false));
+                this.remember(draft.expired);
                 this.failure = draft.expired ? 'expired' : null;
                 // Podpowiedzi o terminie i miejscach liczy serwer.
                 this.$wire.$refresh().catch(() => {});
@@ -201,6 +228,12 @@
         showFields() {
             Object.entries(this.$wire.fields).forEach(([field, value]) => {
                 const input = document.getElementById(`pole-${field}`);
+
+                // Na karcie nie ma listy kamperów.
+                if (! input) {
+                    return;
+                }
+
                 const property = input.type === 'checkbox' ? 'checked' : 'value';
                 input[property] === value || (input[property] = value);
             });

@@ -23,6 +23,8 @@ return [
     'titles' => [
         'summary' => 'Najważniejsze w skrócie',
         'price' => 'Cena i termin',
+        // Gdy w panelu nie ma jeszcze cen.
+        'term' => 'Termin',
         'interior' => 'Wnętrze',
         'equipment' => 'Wyposażenie',
         'specs' => 'Parametry techniczne',
@@ -34,6 +36,7 @@ return [
     'price' => [
         'per_day' => 'Cena za dobę',
         'deposit' => 'Kaucja zwrotna',
+        'your_term' => 'Twój termin',
     ],
 
     'equipment' => [

@@ -8,6 +8,7 @@ use App\Enums\LicenceCategory;
 use App\Enums\PublicationStatus;
 use App\Models\Addon;
 use App\Models\Camper;
+use App\Models\CompanySettings;
 use App\Models\RentalTerms;
 use App\Models\Season;
 
@@ -167,14 +168,36 @@ it('link do innego modelu pokazuje tylko, gdy ten model jest opublikowany', func
     $this->get('/kampery/baron-573')->assertDontSeeText('Potrzebujesz 5 miejsc?')->assertDontSeeText('Baron 65');
 });
 
-it('„Zapytaj o ten kamper” jest pod ceną i na końcu karty', function () {
+it('s02-2: „Zapytaj o ten kamper” jest pod ceną i na końcu karty i przenosi do formularza', function () {
     fullCamper();
 
-    $links = linksIn((string) $this->get('/kampery/baron-573')->getContent(), '#tresc');
-    $inquiry = ['Zapytaj o ten kamper', url('/zapytanie?kamper=baron-573')];
+    $html = (string) $this->get('/kampery/baron-573')->assertSee('id="zapytanie"', escape: false)->getContent();
+    $links = linksIn($html, '#tresc');
+    $inquiry = ['Zapytaj o ten kamper', '#zapytanie'];
 
     expect(array_keys($links, $inquiry, strict: true))->toHaveCount(2)
         ->and(array_last($links))->toBe($inquiry);
+});
+
+it('s03-1, s03-16: formularz ma wpisany model z linkiem „zmień”, a pod spodem telefon', function () {
+    fullCamper();
+    Season::factory()->create();
+    CompanySettings::current()->update(['phone' => '600 100 200', 'response_time' => 'w ciągu 24 godzin']);
+
+    $response = $this->get('/kampery/baron-573')->assertSeeTextInOrder([
+        'Cena i termin', 'Cena za dobę', 'Zapytaj o ten kamper', 'Kamper:', 'Elnagh Baron 573', 'zmień',
+        'Wyślij zapytanie', 'To zapytanie, a nie rezerwacja. Odpowiemy w ciągu 24 godzin', 'Wolisz zadzwonić?', '600 100 200',
+        'Parametry techniczne',
+    ])->assertDontSee('id="pole-camper"', escape: false);
+
+    expect(linksIn((string) $response->getContent(), '#zapytanie'))->toContain(['zmień', url('/zapytanie?kamper=baron-573')]);
+});
+
+it('formularz jest na karcie także wtedy, gdy w panelu nie ma cen', function () {
+    fullCamper();
+
+    $this->get('/kampery/baron-573')->assertSeeTextInOrder(['Termin', 'Zapytaj o ten kamper', 'Wyślij zapytanie'])
+        ->assertDontSeeText('Cena za dobę')->assertDontSeeText('Cena i termin');
 });
 
 it('galeria z jednym zdjęciem nie ma strzałek, a przy zdjęciach poglądowych jest o tym dopisek', function () {

@@ -29,7 +29,7 @@ use Symfony\Component\HttpKernel\Exception\ServiceUnavailableHttpException;
 use Throwable;
 
 /**
- * Formularz zapytania o wolny termin (s04). Pola i reguły są w InquiryFields.
+ * Formularz zapytania o wolny termin, na stronie zapytania (s04) i na karcie kampera (s03). Pola i reguły są w InquiryFields.
  *
  * @property-read Collection<int, Camper> $campers
  */
@@ -43,6 +43,10 @@ class InquiryForm extends Component
     private const int ATTEMPTS_WINDOW = 600;
 
     public InquiryFields $fields;
+
+    /** Nazwa kampera, z którego karty pyta klient. Null na stronie zapytania, gdzie kamper wybiera się z listy. */
+    #[Locked]
+    public ?string $camperName = null;
 
     /** Nadany raz na otwarty formularz, więc dwa kliknięcia tworzą jedno zapytanie. */
     #[Locked]
@@ -76,10 +80,18 @@ class InquiryForm extends Component
     #[Locked]
     public bool $startsAtName = false;
 
-    public function mount(): void
+    public function mount(?Camper $camper = null): void
     {
         $this->externalRef = (string) Str::uuid();
         $this->token = Crypt::encryptString($this->externalRef);
+
+        if ($camper !== null) {
+            $this->camperName = $camper->name;
+            $this->fields->camper = $camper->slug;
+
+            return;
+        }
+
         $this->needsAdvice = request()->query('pomoc') === '1';
 
         $this->prefill('camper', 'kamper', fn (string $slug): bool => $this->campers->contains('slug', $slug));
@@ -133,7 +145,7 @@ class InquiryForm extends Component
         try {
             $inquiry = $submitInquiry->handle($this->fields->toData(
                 $this->externalRef,
-                InquirySource::InquiryPage,
+                $this->camperName === null ? InquirySource::InquiryPage : InquirySource::CamperPage,
                 $this->camper(),
                 session(RememberCampaign::LANDING_PAGE),
                 session(RememberCampaign::UTM, []),
@@ -170,15 +182,21 @@ class InquiryForm extends Component
     public function render(): View
     {
         $company = CompanySettings::current();
+        $season = $this->season();
         $tooSmall = $this->tooSmallCamper();
         $roomier = $tooSmall === null ? null : $this->campers->firstWhere('seats', '>=', (int) $this->fields->people);
+
+        // Obok formularza na karcie stoją ceny. Sezon klienta dostaje tam oznaczenie „Twój termin” (s03-2).
+        if ($this->camperName !== null) {
+            $this->dispatch('season-chosen', season: $season?->id);
+        }
 
         return view('livewire.inquiry-form', [
             'peopleOptions' => InquiryFields::peopleOptions($this->campers),
             'phone' => $company->phone,
             'responseTime' => $company->response_time,
             'privacyNotice' => $company->inquiry_privacy_notice,
-            'minimumHint' => $this->minimumHint(),
+            'minimumHint' => $this->minimumHint($season),
             'seatsHint' => $tooSmall === null ? null : implode(', ', array_map($this->seats(...), array_filter([$tooSmall, $roomier]))).'.',
             'roomierCamper' => $roomier,
         ]);
@@ -247,20 +265,26 @@ class InquiryForm extends Component
         return trans_choice('inquiry.seats', (int) $camper->seats, ['camper' => $camper->model_name]);
     }
 
+    /** Sezon dnia odbioru. Null, gdy data jest pusta, minęła albo nie należy do żadnego sezonu. */
+    private function season(): ?Season
+    {
+        $pickup = $this->fields->pickup_date;
+
+        return $this->isDate($pickup) && $pickup >= InquiryFields::today() ? Season::forDate(CarbonImmutable::parse($pickup)) : null;
+    }
+
     /** Termin krótszy niż minimum sezonu nie blokuje wysłania (L08). */
-    private function minimumHint(): ?string
+    private function minimumHint(?Season $season): ?string
     {
         ['pickup_date' => $pickup, 'return_date' => $return] = $this->fields->all();
 
-        if (! $this->isDate($pickup) || ! $this->isDate($return) || $pickup < InquiryFields::today() || $return <= $pickup) {
+        if ($season === null || ! $this->isDate($return) || $return <= $pickup) {
             return null;
         }
 
-        $pickup = CarbonImmutable::parse($pickup);
-        $days = (int) $pickup->diffInDays(CarbonImmutable::parse($return));
-        $season = Season::forDate($pickup);
+        $days = (int) CarbonImmutable::parse($pickup)->diffInDays(CarbonImmutable::parse($return));
 
-        return $season === null || $days >= $season->min_days ? null : __('inquiry.minimum_hint', [
+        return $days >= $season->min_days ? null : __('inquiry.minimum_hint', [
             'season' => $season->name,
             'minimum' => trans_choice('units.days', $season->min_days),
             'days' => trans_choice('units.days', $days),
