@@ -1,6 +1,6 @@
 @props(['title', 'description' => null, 'noindex' => false])
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" @if (config('pwa.service_worker')) data-service-worker="{{ route('service-worker', absolute: false) }}" @endif>
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,6 +11,11 @@
     @if ($noindex)
         <meta name="robots" content="noindex">
     @endif
+    {{-- Kolor paska przeglądarki to tło nagłówka: --krem-100 z tokens.css. --}}
+    <meta name="theme-color" content="#F6F1EA">
+    <link rel="manifest" href="{{ route('manifest', absolute: false) }}">
+    <link rel="icon" href="/icons/icon-192.png" type="image/png">
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
     @fonts
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>

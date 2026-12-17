@@ -112,6 +112,7 @@ Komponenty Livewire zapisujemy jako klasy, nie w jednym pliku z widokiem: Larast
 - **Dane klientów:** nie trafiają do logów ani komunikatów błędów. Treść wyjątku bazy zawiera zapisywane wartości, więc logujemy tylko jego klasę i kod, jak w `InquiryForm`. Po 90 dniach zadanie w harmonogramie je anonimizuje.
 - **Treść z panelu:** HTML z edytora zawsze przechodzi przez oczyszczanie. `{!! !!}` tylko w jednym komponencie, który to robi.
 - **Pliki:** tylko obrazy dozwolonych typów, z limitem rozmiaru i wymaganym tekstem alternatywnym. Zdjęcia z panelu zapisuje akcja `StorePhoto` (WebP, do 2000 px, bez danych z aparatu). Pole pliku przyjmuje tylko nowe pliki i te, które już należą do rekordu. Wzór: `PhotoFields` i interfejs `HasPhotos`. Wyjątek: PDF wzoru umowy, na dysku prywatnym (`LegalDocumentForm`).
+- **Pamięć urządzenia:** bez sieci działają tylko strony z listy w `OfflinePages`. Strona z danymi klienta nigdy na nią nie trafia, a każda nowa publiczna trasa musi być dopisana do listy albo do wyjątków w `WebAppTest`.
 - **Sekrety:** tylko w `.env` i na serwerze. W `.env.example` są nazwy bez wartości.
 
 ## 3. Jakość

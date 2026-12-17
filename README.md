@@ -47,6 +47,7 @@ composer dev
 
 - Zdjęcia z panelu są w `storage/app/public`. Link do nich tworzy `composer setup`; w starszej kopii projektu uruchom raz `php artisan storage:link`.
 - Serwer musi przyjmować pliki do 10 MB: `upload_max_filesize` co najmniej `10M`, `post_max_size` co najmniej `12M`, `memory_limit` co najmniej `256M`. Lokalnie zwykle wystarcza domyślne 2 MB, bo panel zmniejsza zdjęcia przed wysłaniem.
+- Działanie bez sieci (Księga, kontakt i odwiedzone strony) jest włączone na produkcji i wymaga HTTPS. Lokalnie włącza je `SERVICE_WORKER=true` w `.env`; używaj wtedy osobnego portu, bo skrypt obejmuje wszystko pod tym samym adresem. Na produkcji `SERVICE_WORKER=false` to wyłącznik awaryjny.
 - Zapytania idą do Vanyard z kolejki. Lokalnie kolejkę uruchamia `composer dev`, na serwerze musi stale działać `php artisan queue:work`. Adres i klucz są w `.env` (`VANYARD_ENDPOINT`, `VANYARD_SECRET`); `VANYARD_TEST=true` oznacza wysyłki jako testowe, więc na produkcji ustaw `false`. Po zmianie kodu albo klucza uruchom `php artisan queue:restart`. Bez adresu i klucza zapytanie zostaje w panelu jako „Błąd do sprawdzenia”.
 - Z tej samej kolejki wychodzą maile: kopia zapytania na adres z „Danych firmy” w panelu i potwierdzenie do klienta. Lokalnie trafiają do `storage/logs/laravel.log`. Na serwerze ustaw `MAIL_MAILER` (nie `log`, bo zapisuje dane klientów), dane serwera poczty i `MAIL_FROM_ADDRESS`.
 - Dane osobowe z zapytań znikają po 90 dniach: codziennie o 3:00 robi to `php artisan inquiries:anonymize`. Na serwerze co minutę musi działać `php artisan schedule:run`.

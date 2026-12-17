@@ -2,6 +2,8 @@
 
 Jedna linia na wniosek, najnowsze na górze: data, co się stało, jak tego uniknąć. Szczegóły w `.ai/lessons/`.
 
+- 2026-12-17: service worker pod `127.0.0.1:8000` obejmuje każdy projekt na tym porcie i zostaje po wyłączeniu serwera. Lokalnie jest wyłączony; do prób użyj osobnego portu.
+- 2026-12-17: strona pobierana w tle z ciasteczkami mogłaby nadpisać sesję w chwili wysyłania zapytania. Pobieranie w tle rób z `credentials: 'omit'`.
 - 2026-12-17: test „pasek nie zasłania fokusu” ustawiał fokus przez `focus()` i przechodził bez zabezpieczenia. Przejdź elementy klawiszem `Tab`, a rezerwę pod paskiem licz z jego wysokości, bo rośnie z treścią.
 - 2026-12-17: `colspan` większy niż liczba kolumn dodał w tabeli `table-fixed` niewidoczną kolumnę i ścisnął wartości, a testy przewijania przechodziły. Przy tabeli zmierz szerokość kolumn i obejrzyj zrzut.
 - 2026-12-17: tekst `sr-only` w ramce z `overflow-x-auto` rozpychał całą stronę w bok. Ramka, która się przewija, musi mieć `relative`.
