@@ -23,7 +23,7 @@ Zapytania są dziś tylko w bazie strony. Po zapisie mają trafiać do systemu o
 
 - Klient widzi potwierdzenie zaraz po zapisie, niezależnie od Vanyard.
 - Każda próba ma ten sam numer zgłoszenia, więc w Vanyard powstaje jedno.
-- „Wyślij ponownie” działa tylko przy błędzie i zaczyna próby od nowa. W menu panelu widać liczbę zapytań z błędem.
+- „Wyślij ponownie” działa przy błędzie oraz gdy w zapytaniu nic się nie zmieniło od dwóch dób (np. ktoś wyczyścił kolejkę). Zaczyna próby od nowa. W menu panelu widać liczbę takich zapytań.
 
 ## 📝 Poprawka danych po wysłaniu
 
@@ -57,7 +57,7 @@ Serwer musi mieć stale działający `php artisan queue:work`.
 
 `vanyard_status`, `vanyard_attempts`, `vanyard_attempted_at`, `vanyard_code`, `vanyard_message`, `vanyard_id`, `vanyard_payload` (treść ostatniej wysyłki, zawiera dane osobowe), `is_test`, `corrected_ref` (numer zapytania, które to poprawia).
 
-Zapytania zapisane przed tą zmianą dostają „Błąd do sprawdzenia” z wyjaśnieniem, bo nie mają zadania w kolejce.
+Zapytanie bez zadania w kolejce (zapisane przed tą zmianą albo przez stary kod w trakcie wdrożenia) ma domyślnie „Błąd do sprawdzenia”.
 
 ## 📝 Risks & Impact Review
 

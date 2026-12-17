@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Actions;
 
 use App\Data\InquiryData;
+use App\Enums\InquiryStatus;
 use App\Jobs\SendInquiryToVanyard;
 use App\Models\Inquiry;
 use Illuminate\Support\Facades\DB;
@@ -32,6 +33,7 @@ class SubmitInquiry
             'landing_page' => $corrected === null ? $data->landingPage : $corrected->landing_page,
             'utm' => $corrected->utm ?? $data->utm,
             'corrected_ref' => $corrected?->external_ref,
+            'vanyard_status' => InquiryStatus::Pending,
         ]);
 
         if ($inquiry->wasRecentlyCreated) {

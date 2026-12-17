@@ -12,7 +12,8 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('inquiries', function (Blueprint $table): void {
-            $table->string('vanyard_status', 20)->default('pending');
+            // „Oczekuje” ustawia tylko kod, który dodaje wysyłkę do kolejki. Wiersz bez niej ma być widoczny dla obsługi.
+            $table->string('vanyard_status', 20)->default('failed');
             $table->unsignedSmallInteger('vanyard_attempts')->default(0);
             $table->timestamp('vanyard_attempted_at')->nullable();
             $table->unsignedSmallInteger('vanyard_code')->nullable();
@@ -24,11 +25,7 @@ return new class extends Migration
             $table->uuid('corrected_ref')->nullable();
         });
 
-        // Wcześniejsze zapytania nie mają zadania w kolejce, więc same by się nie wysłały.
-        DB::table('inquiries')->update([
-            'vanyard_status' => 'failed',
-            'vanyard_message' => 'Zapisane przed uruchomieniem wysyłki.',
-        ]);
+        DB::table('inquiries')->update(['vanyard_message' => 'Zapisane przed uruchomieniem wysyłki.']);
     }
 
     public function down(): void

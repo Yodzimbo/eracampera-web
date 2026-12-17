@@ -108,17 +108,20 @@ class InquiryResource extends Resource
             ->icon(Heroicon::OutlinedArrowPath)
             ->authorize('resend')
             ->action(function (Inquiry $record, ResendInquiry $resendInquiry): void {
-                $resendInquiry->handle($record);
+                $queued = $resendInquiry->handle($record);
                 $record->refresh();
 
-                Notification::make()->success()->title('Zapytanie czeka na wysłanie. Odśwież stronę za chwilę, żeby zobaczyć wynik.')->send();
+                ($queued
+                    ? Notification::make()->success()->title('Zapytanie czeka na wysłanie. Odśwież stronę za chwilę, żeby zobaczyć wynik.')
+                    : Notification::make()->info()->title('Stan zapytania właśnie się zmienił. Nie trzeba go wysyłać.')
+                )->send();
             });
     }
 
     /** Zapytania, które nie dotarły do Vanyard i czekają na obsługę. */
     public static function getNavigationBadge(): ?string
     {
-        $failed = Inquiry::query()->where('vanyard_status', InquiryStatus::Failed)->count();
+        $failed = Inquiry::query()->undelivered()->count();
 
         return $failed === 0 ? null : (string) $failed;
     }

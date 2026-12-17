@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Policies;
 
-use App\Enums\InquiryStatus;
 use App\Models\Inquiry;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
@@ -24,10 +23,10 @@ class InquiryPolicy extends StaffPolicy
         return false;
     }
 
-    /** „Wyślij ponownie” ma sens tylko po błędzie wysyłki do Vanyard. */
+    /** „Wyślij ponownie” ma sens tylko po błędzie albo gdy wysyłka utknęła. */
     public function resend(User $user, Inquiry $record): bool
     {
-        return $user->is_staff && $record->vanyard_status === InquiryStatus::Failed;
+        return $user->is_staff && $record->needsResend();
     }
 
     public function delete(User $user, Model $record): bool

@@ -108,3 +108,26 @@ it('srv-4: „Wyślij ponownie” działa tylko po błędzie i dodaje jedną wys
         ->and(app(ResendInquiry::class)->handle($inquiry))->toBeFalse();
     Queue::assertPushed(SendInquiryToVanyard::class, 1);
 })->with([ListInquiries::class, ViewInquiry::class]);
+
+it('wysyłkę, która utknęła na ponad dwie doby, widać w menu i można ją ponowić', function (InquiryStatus $status, bool $stuck) {
+    Queue::fake();
+    $inquiry = Inquiry::factory()->create(['vanyard_status' => $status]);
+    $staff = User::factory()->staff()->create();
+
+    expect($staff->can('resend', $inquiry))->toBeFalse()->and(InquiryResource::getNavigationBadge())->toBeNull();
+
+    $this->travel(49)->hours();
+
+    expect($staff->can('resend', $inquiry))->toBe($stuck)->and(InquiryResource::getNavigationBadge())->toBe($stuck ? '1' : null)
+        ->and(app(ResendInquiry::class)->handle($inquiry))->toBe($stuck)
+        ->and($staff->can('resend', $inquiry->refresh()))->toBeFalse();
+})->with([[InquiryStatus::Pending, true], [InquiryStatus::Retrying, true], [InquiryStatus::Sent, false], [InquiryStatus::Duplicate, false]]);
+
+it('„Wyślij ponownie” nie obiecuje wysyłki, gdy zapytanie doszło w międzyczasie', function () {
+    Queue::fake();
+    actingAs(User::factory()->staff()->create());
+    $inquiry = Inquiry::factory()->create(['vanyard_status' => InquiryStatus::Failed]);
+    $this->mock(ResendInquiry::class)->shouldReceive('handle')->once()->andReturnFalse();
+
+    livewire(ViewInquiry::class, ['record' => $inquiry->id])->callAction('resend')->assertNotified('Stan zapytania właśnie się zmienił. Nie trzeba go wysyłać.');
+});

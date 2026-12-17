@@ -14,13 +14,11 @@ use Illuminate\Support\Facades\DB;
  */
 class ResendInquiry
 {
-    /** @return bool false, gdy zapytanie nie ma już błędu */
+    /** @return bool false, gdy zapytanie już doszło albo jego wysyłka trwa */
     public function handle(Inquiry $inquiry): bool
     {
         return DB::transaction(function () use ($inquiry): bool {
-            $updated = Inquiry::query()->whereKey($inquiry->id)
-                ->where('vanyard_status', InquiryStatus::Failed)
-                ->update(['vanyard_status' => InquiryStatus::Pending]);
+            $updated = Inquiry::query()->whereKey($inquiry->id)->undelivered()->update(['vanyard_status' => InquiryStatus::Pending]);
 
             if ($updated === 1) {
                 SendInquiryToVanyard::dispatch($inquiry);

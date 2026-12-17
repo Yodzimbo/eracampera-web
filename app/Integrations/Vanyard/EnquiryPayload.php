@@ -46,10 +46,11 @@ class EnquiryPayload
         ]));
 
         $message = mb_convert_encoding((string) $inquiry->message, 'UTF-16LE', 'UTF-8');
-        $space = self::MESSAGE_LIMIT - mb_strlen($notes) - 5;
+        // Miejsce na dopiski i pusty wiersz przed nimi. W UTF-16LE znak ma dwa bajty.
+        $space = self::MESSAGE_LIMIT - ($notes === '' ? 0 : mb_strlen($notes) + 2);
 
         if (strlen($message) > $space * 2) {
-            $message = mb_strcut($message, 0, $space * 2, 'UTF-16LE').mb_convert_encoding('…', 'UTF-16LE', 'UTF-8');
+            $message = mb_strcut($message, 0, ($space - 1) * 2, 'UTF-16LE').mb_convert_encoding('…', 'UTF-16LE', 'UTF-8');
         }
 
         return implode("\n\n", array_filter([mb_convert_encoding($message, 'UTF-8', 'UTF-16LE'), $notes]));

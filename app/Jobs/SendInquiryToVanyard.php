@@ -97,12 +97,17 @@ class SendInquiryToVanyard implements ShouldQueue
         $retries = $result->status === InquiryStatus::Retrying && $this->attempts() < $this->tries;
         $status = $result->status === InquiryStatus::Retrying && ! $retries ? InquiryStatus::Failed : $result->status;
 
-        Inquiry::query()->whereKey($this->inquiry->id)->update([
+        // Równoległe zadanie mogło już dostarczyć zapytanie. Spóźniony błąd tego nie zmienia.
+        $updated = Inquiry::query()->whereKey($this->inquiry->id)->whereNotIn('vanyard_status', [InquiryStatus::Sent, InquiryStatus::Duplicate])->update([
             'vanyard_status' => $status,
             'vanyard_code' => $result->code,
             'vanyard_message' => $result->message,
             'vanyard_id' => $result->id,
         ]);
+
+        if ($updated === 0) {
+            return;
+        }
 
         if ($retries) {
             $this->release(max(self::DELAYS[$this->attempts() - 1], $result->retryAfter));

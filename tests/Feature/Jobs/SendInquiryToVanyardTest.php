@@ -2,11 +2,17 @@
 
 declare(strict_types=1);
 
+use App\Actions\SubmitInquiry;
+use App\Data\InquiryData;
 use App\Enums\InquirySource;
 use App\Enums\InquiryStatus;
+use App\Integrations\Vanyard\EnquiryPayload;
 use App\Jobs\SendInquiryToVanyard;
 use App\Models\Inquiry;
+use GuzzleHttp\Psr7\Response as Psr7Response;
 use Illuminate\Http\Client\Request;
+use Illuminate\Http\Client\RequestException;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -69,6 +75,54 @@ it('wysyła podpisane zgłoszenie z wszystkimi danymi i zapisuje, co poszło', f
     });
 });
 
+it('treść jest zapisana przed wysłaniem, a poprawka w trakcie połączenia to osobne zapytanie', function () {
+    $inquiry = Inquiry::factory()->create();
+    $transactions = DB::transactionLevel();
+    Http::fake(function (Request $request) use ($inquiry, $transactions) {
+        expect($inquiry->fresh()->vanyard_payload)->toBe($request->body())->and(DB::transactionLevel())->toBe($transactions);
+
+        app(SubmitInquiry::class)->handle(new InquiryData(
+            $inquiry->external_ref, $inquiry->source, null, '2027-07-10', '2027-07-17', 0, 2, $inquiry->name, $inquiry->email, '700 800 900', null,
+        ));
+
+        return Http::response(['id' => 'enq_1'], 201);
+    });
+
+    attempt($inquiry);
+
+    expect($inquiry)->phone->toBeNull()->vanyard_status->toBe(InquiryStatus::Sent)
+        ->and(Inquiry::query()->latest('id')->first())->phone->toBe('700 800 900')->corrected_ref->toBe($inquiry->external_ref)->vanyard_status->toBe(InquiryStatus::Pending);
+});
+
+it('spóźniony błąd nie zmienia zapytania, które dostarczyło inne zadanie', function () {
+    Log::spy();
+    $inquiry = Inquiry::factory()->create();
+    Http::fake(function () use ($inquiry) {
+        $inquiry->update(['vanyard_status' => InquiryStatus::Sent, 'vanyard_id' => 'enq_1']);
+
+        return Http::response(status: 503);
+    });
+
+    attempt($inquiry)->assertNotReleased();
+    expect($inquiry)->vanyard_status->toBe(InquiryStatus::Sent)->vanyard_id->toBe('enq_1');
+    Log::shouldNotHaveReceived('error');
+});
+
+it('odpowiedź urwana w połowie liczy się według kodu', function (int $code, InquiryStatus $status) {
+    Http::fake(fn () => throw new RequestException(new Response(new Psr7Response($code))));
+    $inquiry = Inquiry::factory()->create();
+
+    attempt($inquiry);
+
+    expect($inquiry)->vanyard_status->toBe($status)->vanyard_code->toBe($code);
+})->with([[503, InquiryStatus::Retrying], [401, InquiryStatus::Failed]]);
+
+it('wiadomość bez dopisków mieści się cała, aż do limitu', function () {
+    $message = str_repeat('ą', 5000);
+
+    expect(json_decode(EnquiryPayload::json(Inquiry::factory()->create(['message' => $message]), true), true)['message'])->toBe($message);
+});
+
 it('srv-7: wybrany model idzie jako klasa, a „Bez znaczenia” jako dowolny', function (?string $class, array $criterion) {
     Http::fake([VANYARD => Http::response(['id' => 'enq_1'], 201)]);
 
@@ -97,7 +151,7 @@ it('srv-8: najdłuższa wiadomość nie wypycha liczby dni poza limit', function
     attempt(Inquiry::factory()->create(['flexible_days' => 7, 'message' => str_repeat($character, 5000)]));
 
     $message = sentBody()['message'];
-    expect(strlen(mb_convert_encoding($message, 'UTF-16LE', 'UTF-8')) / 2)->toBeLessThanOrEqual(5000)->toBeGreaterThan(4980)
+    expect(strlen(mb_convert_encoding($message, 'UTF-16LE', 'UTF-8')) / 2)->toBeLessThanOrEqual(5000)->toBeGreaterThanOrEqual(4999)
         ->and($message)->toEndWith("{$character}…\n\nTermin elastyczny: ±7 dni.");
 })->with(['ą', '🚐']);
 

@@ -12,3 +12,7 @@ Próba z lokalną kopią Vanyard (osobna baza, oznaczenie testu): nowe, nieznana
 Do #23: usuwanie danych po 90 dniach obejmuje też `vanyard_payload`, a maile dodajemy tam, gdzie wysyłkę, w `SubmitInquiry`.
 Przed wdrożeniem: stale działający `queue:work`, `VANYARD_TEST=false`, klasy `baron-573` i `baron-65` w Vanyard.
 Zostaje przegląd kodu i odbiór przez właściciela.
+
+2026-12-17. Po przeglądzie PR #41 (bez uwag blokujących, 1 major, 5 minor, wszystkie poprawione z testami): test pilnuje, że treść zapisuje się przed połączeniem i poza transakcją; spóźniony błąd nie cofa „Wysłane”; wysyłkę, która utknęła, można ponowić po dwóch dobach; wiadomość do 5000 znaków nie jest skracana bez potrzeby; urwana odpowiedź liczy się według kodu; panel nie obiecuje wysyłki, której nie ma.
+Blokad wierszy testy nie sprawdzają. Przegląd sprawdził je na prawdziwych procesach: worker zabity w trakcie, 25 równoległych zapisów i 10 równoczesnych „Wyślij ponownie” bez zgubionych i podwójnych wysyłek.
+Zostaje odbiór przez właściciela.

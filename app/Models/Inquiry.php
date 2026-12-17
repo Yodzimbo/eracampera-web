@@ -10,6 +10,8 @@ use App\Enums\InquiryStatus;
 use Carbon\CarbonImmutable;
 use Database\Factories\InquiryFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Ramsey\Uuid\Uuid;
@@ -44,6 +46,7 @@ use Ramsey\Uuid\Uuid;
  * @property bool $is_test
  * @property ?string $corrected_ref numer wysłanego już zapytania, które to poprawia
  * @property CarbonImmutable $created_at
+ * @property CarbonImmutable $updated_at
  */
 #[Fillable([
     'external_ref', 'source', 'camper_name', 'camper_class', 'pickup_date', 'return_date', 'flexible_days', 'people',
@@ -55,6 +58,8 @@ class Inquiry extends Model
 {
     /** @use HasFactory<InquiryFactory> */
     use HasFactory;
+
+    private const int STUCK_AFTER_DAYS = 2;
 
     /** Numer, pod którym zapisze się wysyłka z formularza. */
     public static function openRef(InquiryData $data): string
@@ -83,6 +88,28 @@ class Inquiry extends Model
     public function nextRef(): string
     {
         return Uuid::uuid5($this->external_ref, 'next')->toString();
+    }
+
+    /**
+     * Zapytania, którymi musi się zająć obsługa: z błędem albo bez żadnej zmiany od dwóch dób. Najdłuższa przerwa między
+     * próbami to doba, więc takie nie ma już zadania w kolejce. Ten sam warunek ma needsResend().
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function undelivered(Builder $query): void
+    {
+        $query->where(fn (Builder $query) => $query
+            ->where('vanyard_status', InquiryStatus::Failed)
+            ->orWhere(fn (Builder $query) => $query
+                ->whereIn('vanyard_status', [InquiryStatus::Pending, InquiryStatus::Retrying])
+                ->where('updated_at', '<', now()->subDays(self::STUCK_AFTER_DAYS))));
+    }
+
+    public function needsResend(): bool
+    {
+        return $this->vanyard_status === InquiryStatus::Failed
+            || (! $this->vanyard_status->isDelivered() && $this->updated_at->lt(now()->subDays(self::STUCK_AFTER_DAYS)));
     }
 
     public function days(): int
@@ -131,6 +158,7 @@ class Inquiry extends Model
             'vanyard_code' => 'integer',
             'is_test' => 'boolean',
             'created_at' => 'immutable_datetime',
+            'updated_at' => 'immutable_datetime',
         ];
     }
 }

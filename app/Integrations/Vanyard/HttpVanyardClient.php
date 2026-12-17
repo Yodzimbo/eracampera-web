@@ -7,6 +7,7 @@ namespace App\Integrations\Vanyard;
 use App\Enums\InquiryStatus;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
@@ -51,6 +52,9 @@ class HttpVanyardClient implements VanyardClient
                 ->post($this->endpoint);
         } catch (ConnectionException $exception) {
             return new VanyardResult(InquiryStatus::Retrying, message: $this->clean($exception->getMessage()));
+        } catch (RequestException $exception) {
+            // Połączenie zerwane w trakcie odpowiedzi z błędem: kod już znamy.
+            $response = $exception->response;
         }
 
         return $this->result($response);
