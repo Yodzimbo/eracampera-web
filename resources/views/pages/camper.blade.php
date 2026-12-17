@@ -147,7 +147,7 @@
 
         <section class="pt-(--space-section)" aria-labelledby="parametry-h2">
             <h2 id="parametry-h2" class="{{ $h2 }}">{{ __('camper.titles.specs') }}</h2>
-            <table class="mt-6 w-full max-w-[52rem] border-t border-ink text-left" aria-labelledby="parametry-h2">
+            <table class="mt-6 w-full border-t border-ink text-left" aria-labelledby="parametry-h2">
                 <tbody>
                     @foreach ($page->specs() as $label => $value)
                         <tr class="border-b border-line align-baseline">

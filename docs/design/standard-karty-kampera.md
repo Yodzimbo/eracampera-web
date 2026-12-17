@@ -20,7 +20,7 @@ Karta to **karta techniczna jednego auta**. Prowadzi klienta krok po kroku: po z
 | 6 | Cena i termin | Ile w moim terminie i czy wolne? | Komputer: pas na całą szerokość okna w kolorze tła strony, bez linii u góry i u dołu (D60, D61), w nim kolumny w szerokości treści: ceny sezonów z lewej, formularz z prawej; pionowa kreska 20 px od górnej i dolnej krawędzi pasa. Telefon: dwie osobne ramki, jedna pod drugą. Nic nie jest przyklejone (D57–D59) |
 | 7 | Wnętrze | Gdzie co jest, gdzie śpimy? | Lista stref + rzut poziomo (przód z lewej), rzut ma wysokość listy |
 | 8 | Wyposażenie | Co dostaję bez dopłat? | W środku / Na zewnątrz + „Na życzenie, za dopłatą” |
-| 9 | Parametry techniczne | Jakie to auto? | Tabela, notka o źródle danych |
+| 9 | Parametry techniczne | Jakie to auto? | Tabela na całą szerokość treści (decyzja właściciela, 2026-12-17), notka o źródle danych |
 | 10 | Warunki najmu w skrócie | Czy mogę wynająć? | 4 pola + „Zobacz cennik i warunki”, pod spodem przycisk „Zapytaj o ten kamper” (wraca do formularza, D80) |
 | 11 | Stopka | | Jak na stronie głównej |
 

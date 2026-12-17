@@ -6,4 +6,6 @@ Status: done
 
 ## Wpisy
 
-2026-12-17. Zdjęta wąska kolumna (`max-w-4xl`) z odpowiedzi FAQ, kroków, tekstów o zadatku i opłat dodatkowych. Jeden test szerokości obejmuje też Księgę. Tabela parametrów na karcie kampera ma własną szerokość według standardu karty (D52) i czeka na osobną decyzję właściciela. Przy okazji dziennik Księgi (#26) zamknięty po scaleniu.
+2026-12-17. Zdjęta wąska kolumna (`max-w-4xl`) z odpowiedzi FAQ, kroków, tekstów o zadatku i opłat dodatkowych. Jeden test szerokości obejmuje też Księgę. Przy okazji dziennik Księgi (#26) zamknięty po scaleniu.
+
+2026-12-17. Za zgodą właściciela rozciągnięta też tabela parametrów na karcie kampera (zmiana standardu karty). Właściciel odebrał wygląd i zgodził się na scalenie.
