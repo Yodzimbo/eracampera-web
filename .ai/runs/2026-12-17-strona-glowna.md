@@ -14,3 +14,5 @@ Prawdziwe zdjęcia są tylko w lokalnej bazie. Na serwerze doda je obsługa w pa
 Zostaje przegląd kodu, odbiór wyglądu i zgoda na scalenie.
 
 2026-12-17. Właściciel odebrał wygląd i poprosił o ruch zdjęcia głównego z makiety: przybliżenie przy wejściu (CSS) i paralaksa (`parallax.js`). Przy ograniczonym ruchu w systemie zdjęcie stoi.
+
+2026-12-17. Na prośbę właściciela ten sam ruch ma zdjęcie na karcie kampera (wspólny `<x-photo-figure hero>`).
