@@ -2,6 +2,7 @@
 
 Jedna linia na wniosek, najnowsze na górze: data, co się stało, jak tego uniknąć. Szczegóły w `.ai/lessons/`.
 
+- 2026-12-17: po dodaniu formularza na kilku stronach wspólny klucz w `sessionStorage` kasował dane i numer zgłoszenia z poprzedniej. Pamięć formularza dziel po numerze zgłoszenia, a w teście powrotu zmień też coś na drugiej stronie. Test nie może sam ustawiać wartości, którą sprawdza.
 - 2026-12-17: ujemny margines pustego elementu w siatce nie usuwa odstępu (`gap`), choć komentarz tak twierdził. Puste miejsce na komunikat wyjmij z układu klasą `absolute` i zmierz odstęp w przeglądarce.
 - 2026-12-17: „ten sam numer zgłoszenia zwraca istniejący zapis” gubiło poprawki klienta, do którego nie dotarła odpowiedź. Przy ponownej wysyłce zapisuj najnowsze dane i sprawdzaj testem także zmienione dane, nie tylko te same.
 - 2026-12-17: przywracanie danych po odświeżeniu bez numeru zgłoszenia ułatwiło wysłanie zapytania dwa razy. Dane i klucz, który chroni przed duplikatem, zapamiętuj razem. Poprawkę po przeglądzie też oddaj do sprawdzenia.

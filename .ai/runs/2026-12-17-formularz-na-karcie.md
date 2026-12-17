@@ -12,3 +12,7 @@ Status: in-progress
 Strona przywrócona z pamięci przeglądarki wczytuje się od nowa, żeby nie pokazać danych wysłanych gdzie indziej.
 Przy okazji: puste miejsca na komunikaty dodawały 12–16 px odstępu, także na `/zapytanie`.
 Zostaje przegląd kodu i odbiór przez właściciela. s03-12 (awaria Vanyard) dochodzi z #22, s03-17 (polityka) z #27.
+
+2026-12-17. Po przeglądzie PR #40 (2 major, 2 minor). Poprawione z testami: formularz na drugiej karcie kasował dane i numer zgłoszenia poprzedniego (teraz każde niewysłane zapytanie ma własny zapis), „wstecz” i „naprzód” po „zmień” cofało wybrany kamper, a „zmień” z Ctrl wypełniało formularz przy następnym zwykłym wejściu.
+Zostaje bez zmian: „zmień” otwarte w nowej karcie przeglądarki zaczyna od pustego formularza, bo `sessionStorage` nie przechodzi między kartami. Dane zostają w starej karcie.
+Po wysłaniu jednego zapytania znikają wszystkie niewysłane z tej karty przeglądarki, żeby dane nie wracały w historii.

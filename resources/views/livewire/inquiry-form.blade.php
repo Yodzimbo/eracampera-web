@@ -31,7 +31,7 @@
             <div class="flex flex-wrap items-baseline justify-between gap-x-4 border-y border-line-strong py-2">
                 <p class="min-w-0"><span class="text-ink-muted">{{ __('inquiry.labels.camper') }}:</span> <strong class="font-semibold">{{ $camperName }}</strong></p>
                 {{-- Wpisane dane idą razem z klientem na stronę zapytania (s03-15). --}}
-                <a id="zmien-kamper" href="{{ route('inquiries.create', ['kamper' => $fields->camper]) }}" x-on:click="carry($el)" class="tlink text-small" aria-label="{{ __('inquiry.change_camper_label') }}">{{ __('inquiry.change_camper') }}</a>
+                <a id="zmien-kamper" href="{{ route('inquiries.create', ['kamper' => $fields->camper]) }}" x-on:click="carry($event)" class="tlink text-small" aria-label="{{ __('inquiry.change_camper_label') }}">{{ __('inquiry.change_camper') }}</a>
             </div>
         @else
             <label for="pole-camper" class="{{ $label }}">{{ __('inquiry.labels.camper') }}</label>
@@ -160,6 +160,7 @@
         startField: null,
         token: null,
         remembered: false,
+        camperElsewhere: null,
         // Adresy, pod którymi te dane wracają: ten i, po „zmień” na karcie kampera, także drugi.
         addresses: [location.pathname + location.search],
 
@@ -179,44 +180,60 @@
             this.$root.closest('[inert]')?.removeAttribute('inert');
         },
 
-        draft(value) {
+        // Niewysłane zapytania z tej karty przeglądarki, najnowsze na końcu. Każde ma swój numer zgłoszenia,
+        // więc formularz na innej karcie kampera nie kasuje poprzedniego.
+        drafts() {
             // Pamięć karty bywa wyłączona. Formularz działa wtedy bez przywracania danych.
             try {
-                if (value === undefined) {
-                    return JSON.parse(sessionStorage.getItem('inquiry'));
-                }
-
-                value === null ? sessionStorage.removeItem('inquiry') : sessionStorage.setItem('inquiry', JSON.stringify(value));
-                this.remembered = true;
+                return JSON.parse(sessionStorage.getItem('inquiry-drafts')) ?? [];
             } catch {
-                return null;
+                return [];
             }
+        },
+
+        store(drafts) {
+            try {
+                sessionStorage.setItem('inquiry-drafts', JSON.stringify(drafts));
+                this.remembered = true;
+            } catch {}
         },
 
         // Listy i zgoda zmieniają wartość dopiero przy „change”, dlatego formularz słucha obu zdarzeń.
         // Niewysłane dane i numer zgłoszenia zostają w tej karcie do wysłania (s05-6).
-        remember(expired = false) {
-            this.draft({ fields: { ...this.$wire.fields }, token: this.token, addresses: this.addresses, expired });
+        remember(changes = {}) {
+            const fields = { ...this.$wire.fields, ...(this.camperElsewhere === null ? {} : { camper: this.camperElsewhere }) };
+            const draft = { fields, token: this.token, addresses: this.addresses, ...changes };
+
+            this.store([...this.drafts().filter(({ token }) => token !== this.token), draft]);
         },
 
         // „zmień” na karcie: to samo zapytanie, z tym samym numerem, klient kończy na stronie zapytania (s03-15).
-        carry(link) {
-            this.draft({ fields: { ...this.$wire.fields }, token: this.token, addresses: [...this.addresses, link.pathname + link.search], carried: true });
+        // Nowa karta przeglądarki (Ctrl, Cmd, Shift) nie widzi pamięci tej, więc dane zostają tutaj.
+        carry(event) {
+            if (event.ctrlKey || event.metaKey || event.shiftKey) {
+                return;
+            }
+
+            const link = event.currentTarget;
+            const target = link.pathname + link.search;
+            this.remember({ addresses: [...new Set([...this.addresses, target])], carriedTo: target });
         },
 
         // Po „zmień”, „Wstecz” i odświeżeniu tego samego adresu. Nowe wejście zaczyna od pustego formularza albo wartości z adresu.
         restore() {
+            const [here] = this.addresses;
             const returned = ['back_forward', 'reload'].includes(performance.getEntriesByType('navigation')[0]?.type);
-            const saved = this.draft();
-            const draft = (returned || saved?.carried) && saved?.addresses?.includes(this.addresses[0]) ? saved : null;
+            const draft = this.drafts().findLast(({ addresses, carriedTo }) => carriedTo === here || (returned && addresses.includes(here)));
             this.token = draft?.token ?? this.$wire.token;
 
             if (draft) {
                 this.addresses = draft.addresses;
                 // O kamperze decyduje karta, a po „zmień” adres: zdjętego ze strony nie ma już na liście.
                 const { camper, ...fields } = draft.fields;
-                Object.entries(onCamperPage || draft.carried ? fields : draft.fields).forEach(([field, value]) => this.$wire.$set(`fields.${field}`, value, false));
-                this.remember(draft.expired);
+                Object.entries(onCamperPage || draft.carriedTo === here ? fields : draft.fields).forEach(([field, value]) => this.$wire.$set(`fields.${field}`, value, false));
+                // Karta przechowuje wybór ze strony zapytania, żeby „Naprzód” go oddało.
+                this.camperElsewhere = onCamperPage ? camper : null;
+                this.remember({ expired: draft.expired });
                 this.failure = draft.expired ? 'expired' : null;
                 // Podpowiedzi o terminie i miejscach liczy serwer.
                 this.$wire.$refresh().catch(() => {});
@@ -289,7 +306,8 @@
             try {
                 // Po zapisaniu przycisk zostaje zablokowany aż do strony potwierdzenia.
                 if (await this.$wire.submit(this.token)) {
-                    this.draft(null);
+                    // Po wysłaniu nic nie wraca, także w starszych wpisach historii (s05-6).
+                    this.store([]);
 
                     return;
                 }
@@ -298,7 +316,7 @@
             } catch (error) {
                 // Wygasła sesja: ta sama strona już nic nie wyśle, trzeba ją wczytać od nowa.
                 if (error?.status === 419) {
-                    this.remember(true);
+                    this.remember({ expired: true });
                     location.reload();
 
                     return;

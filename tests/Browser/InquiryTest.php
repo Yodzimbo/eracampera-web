@@ -245,7 +245,7 @@ it('s03-15: „zmień” przenosi wszystkie dane i numer zgłoszenia, a „wstec
     $page->select('#pole-camper', 'baron-65')->fill('#pole-message', 'Jedziemy nad morze')->wait(1)
         ->back()->assertPathIs('/kampery/baron-573')->assertValue('#pole-message', 'Jedziemy nad morze')->assertSeeIn('#zapytanie', 'Elnagh Baron 573');
 
-    $page->forward()->assertPathIs('/zapytanie')->assertValue('#pole-name', 'Anna Przykładowa')->select('#pole-camper', 'baron-65')
+    $page->forward()->assertPathIs('/zapytanie')->assertValue('#pole-name', 'Anna Przykładowa')->assertValue('#pole-camper', 'baron-65')
         ->click('main button[type=submit]')->assertSee('Dziękujemy, zapytanie dotarło.');
     expect(Inquiry::query()->sole())->camper_name->toBe('Elnagh Baron 65')->message->toBe('Jedziemy nad morze');
 
@@ -273,7 +273,7 @@ it('s03-15: kamper zdjęty ze strony po „zmień” staje się „Bez znaczenia
 
 it('s05-6: karta przywrócona z pamięci przeglądarki nie pokazuje danych wysłanych gdzie indziej', function () {
     $page = fillInquiry(visit('/kampery/baron-573'), $this->pickup, $this->return)->wait(1);
-    $page->script('sessionStorage.removeItem("inquiry"); window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })); null;');
+    $page->script('sessionStorage.clear(); window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })); null;');
 
     $page->wait(2)->assertPathIs('/kampery/baron-573')->assertValue('#pole-name', '')->assertNotChecked('#pole-consent');
 });
@@ -293,3 +293,30 @@ it('s03-13, s03-14: na karcie awaria i brak sieci pokazują telefon, zostawiają
     'awaria' => ['Promise.resolve(new Response("", { status: 503 }))', 'Nie udało się wysłać zapytania. Zadzwoń:'],
     'brak sieci' => ['Promise.reject(new TypeError("Failed to fetch"))', 'Brak sieci. Zadzwoń:'],
 ]);
+
+it('formularz na innej karcie nie kasuje danych poprzedniego', function (string $address) {
+    $page = fillInquiry(visit($address), $this->pickup, $this->return)->select('#pole-people', '5')->click('#podpowiedz-miejsca a')->assertPathIs('/kampery/baron-65');
+    $page->fill('#pole-name', 'Ktoś Inny')->wait(1)->assertValue('#pole-email', '');
+
+    $page->back()->assertPathIs(strtok($address, '?'))->assertValue('#pole-name', 'Anna Przykładowa')->assertValue('#pole-email', 'anna@example.com')->assertValue('#pole-people', '5');
+    $page->forward()->assertPathIs('/kampery/baron-65')->assertValue('#pole-name', 'Ktoś Inny')->assertValue('#pole-email', '');
+})->with(['/kampery/baron-573', '/zapytanie?kamper=baron-573']);
+
+it('s03-11: po utraconej odpowiedzi i zajrzeniu na inną kartę to dalej jedno zapytanie', function () {
+    $page = fillInquiry(visit('/kampery/baron-573'), $this->pickup, $this->return)->select('#pole-people', '5')->wait(1);
+    $page->script('const realFetch = window.fetch; window.fetch = (...request) => realFetch(...request).then(() => Promise.reject(new TypeError("Failed to fetch"))); null;');
+    $page->click('#zapytanie button[type=submit]')->assertSee('Brak sieci. Zadzwoń:');
+
+    $page->click('#podpowiedz-miejsca a')->assertPathIs('/kampery/baron-65')->fill('#pole-message', 'Dopisek')->wait(1)
+        ->back()->assertPathIs('/kampery/baron-573')->assertValue('#pole-name', 'Anna Przykładowa')
+        ->click('#zapytanie button[type=submit]')->assertSee('Dziękujemy, zapytanie dotarło.');
+    expect(Inquiry::query()->count())->toBe(1);
+});
+
+it('„zmień” z Ctrl nie wypełnia formularza przy następnym zwykłym wejściu', function () {
+    $page = fillInquiry(visit('/kampery/baron-573'), $this->pickup, $this->return)->wait(1);
+    $page->script('const link = document.querySelector("#zmien-kamper"); document.addEventListener("click", (event) => event.preventDefault(), { once: true }); link.dispatchEvent(new MouseEvent("click", { ctrlKey: true, bubbles: true, cancelable: true })); null;');
+
+    $page->navigate('/zapytanie?kamper=baron-573')->assertSee('Co będzie dalej')->wait(1)->assertValue('#pole-name', '')
+        ->navigate('/kampery/baron-573')->assertSee('Cena za dobę')->wait(1)->assertValue('#pole-name', '');
+});
