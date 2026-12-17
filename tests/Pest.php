@@ -3,7 +3,10 @@
 declare(strict_types=1);
 
 use App\Enums\BodyType;
+use App\Enums\LegalDocumentKey;
+use App\Enums\LegalDocumentStatus;
 use App\Models\Camper;
+use App\Models\LegalDocument;
 use Dom\Element;
 use Dom\HTMLDocument;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -52,4 +55,16 @@ function visitAnchor(string $path, int $width = 390, int $height = 844): Awaitab
 function publishedCamper(array $attributes = []): Camper
 {
     return Camper::factory()->published()->create(['brand' => 'Elnagh', 'body_type' => BodyType::SemiIntegrated, ...$attributes]);
+}
+
+/** @param array<string, mixed> $attributes */
+function approvedDocument(LegalDocumentKey $key, array $attributes = []): LegalDocument
+{
+    $document = LegalDocument::for($key);
+    $document->update([
+        'content' => "Wstęp do dokumentu.\n\n## § 1. Definicje\n\n1. **Kamper** – pojazd z umowy.\n\n## § 2. Zwrot\n\nTreść drugiego paragrafu.",
+        'status' => LegalDocumentStatus::Approved, 'effective_from' => '2027-02-01', 'reviewed_at' => '2026-11-20', ...$attributes,
+    ]);
+
+    return $document;
 }

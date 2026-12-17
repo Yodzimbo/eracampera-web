@@ -127,7 +127,7 @@
     <div class="min-w-0">
         <div class="flex gap-3">
             <input id="pole-consent" type="checkbox" class="check mt-0.5 shrink-0" wire:model="fields.consent" x-on:change="$wire.leave('consent')" aria-required="true" aria-invalid="{{ $invalid('consent') }}" aria-describedby="blad-consent">
-            <label for="pole-consent" class="text-small">{{ __('inquiry.consent') }}</label>
+            <label for="pole-consent" class="text-small">{{ __('inquiry.consent') }}@if ($privacyUrl) {{ __('inquiry.consent_policy.0') }} <a href="{{ $privacyUrl }}" class="font-semibold underline decoration-action underline-offset-4">{{ __('inquiry.consent_policy.1') }}</a>.@endif&nbsp;*</label>
         </div>
         <x-field-error field="consent" />
         @if ($privacyNotice)

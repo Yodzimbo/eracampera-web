@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\View\Components;
 
+use App\Enums\LegalDocumentKey;
 use App\Models\CompanySettings;
+use App\View\LegalLinks;
 use App\View\Navigation;
 use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
@@ -16,9 +18,12 @@ class SiteFooter extends Component
     public function render(): View
     {
         $company = CompanySettings::current();
+        $documents = LegalLinks::current();
 
         return view('components.site-footer', [
             'columns' => $this->navigation->footer(),
+            'documents' => $documents->all(),
+            'privacyUrl' => $documents->url(LegalDocumentKey::PrivacyPolicy),
             'company' => $company,
             'hasContact' => $company->hasContact(),
             'registration' => $this->registration($company),

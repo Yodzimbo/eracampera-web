@@ -22,7 +22,7 @@ Oznaczenia: **[PROPOZYCJA]** to wybór agenta, który zatwierdza właściciel; *
 | `/o-nas/` | O nas | treść `o-nas.md` | Strony | z pamięci podręcznej | tak |
 | `/kontakt/` (`#dojazd`) | Kontakt, dojazd, dane firmy i przycisk do `/zapytanie/`, bez formularza [DECYZJA D13] | treść `kontakt.md` | Ustawienia | **zawsze** (telefon, adres, dojazd) | tak |
 | `/ksiega-pokladowa/` (`#toaleta`…`#awaria`) | Księga Pokładowa, 10 rozdziałów | treść `ksiega-pokladowa.md` | Księga | **zawsze** | tak |
-| `/ogolne-warunki-najmu/`, `/wzor-umowy-najmu/`, `/regulamin/`, `/polityka-prywatnosci/`, `/polityka-cookies/` | Dokument prawny (jeden szablon) | projekty, czekają na prawnika | Dokumenty | nie | tylko zatwierdzone |
+| `/ogolne-warunki-najmu/` (`#wzor-umowy`, `#par-1`…), `/regulamin/`, `/polityka-prywatnosci/`, `/polityka-cookies/`; `/wzor-umowy-najmu/` to plik PDF do pobrania (D66) | Dokument prawny (jeden szablon) | projekty, czekają na prawnika | Dokumenty | nie | tylko zatwierdzone |
 | `/offline` | Strona offline (fallback PWA) | brak, do napisania w S3.2 | Ustawienia | **zawsze** | nie |
 | (każdy inny) | 404 | brak, do napisania w S3.2 | Ustawienia | — | nie |
 
@@ -59,7 +59,7 @@ Aktualizacja kontraktu ze spec strony głównej (Q6): cel `/kontakt/#formularz` 
 | Zobacz Baron 573 / Zobacz Baron 65 (tekst z danych, D78) | S04 | `/kampery/{slug}/`; gdy typ ma kilka modeli: „Zobacz półintegry (n)” → lista | — |
 | Zobacz wyposażenie i dodatki | S05 | `/cennik/#dodatki` | — |
 | Poznaj Księgę Pokładową | S07, stopka | `/ksiega-pokladowa/` | — |
-| Zobacz wzór umowy / OWN | S10 | `/wzor-umowy-najmu/`, `/ogolne-warunki-najmu/` | widoczne tylko przy dokumencie zatwierdzonym |
+| Zobacz wzór umowy / OWN | S10 | `/ogolne-warunki-najmu/#wzor-umowy`, `/ogolne-warunki-najmu/` | widoczne tylko przy dokumencie zatwierdzonym |
 | Zobacz wszystkie pytania | S13 | `/faq/` | — |
 | Poznaj EraCampera | S14 | `/o-nas/` | — |
 | Zadzwoń / Wyznacz trasę | S16, kontakt, offline | `tel:` / link mapy z Ustawień | — |
@@ -192,7 +192,7 @@ Wdrożone w #26. Treść to fragmenty (tekst, ostrzeżenie, telefon awaryjny) i 
 
 ### 4.9 Dokumenty prawne
 
-Tytuł, slug, treść (Markdown), **status: projekt / zatwierdzony przez prawnika**, data weryfikacji, „obowiązuje od”. Publicznie widoczny jest tylko dokument zatwierdzony. Projekt widać tylko w podglądzie, z paskiem „PROJEKT – nie publikować”.
+Tytuł, treść (Markdown; przy wzorze umowy plik PDF), **status: projekt / zatwierdzony przez prawnika**, data weryfikacji, „obowiązuje od”. Publicznie widoczny jest tylko dokument zatwierdzony. Projekt widać tylko w podglądzie, z paskiem „PROJEKT – nie publikować”.
 
 ### 4.10 Zapytania (log wysyłek do Vanyard)
 

@@ -38,7 +38,7 @@ class HandbookChapter extends Model
     public const string EMERGENCY_ANCHOR = 'awaria';
 
     /** Te adresy mają już inne części strony. */
-    private const array TAKEN_ANCHORS = ['tresc', 'menu-mobile', 'ksiega-h1', 'rozdzialy-h2', 'stopka-campers'];
+    private const array TAKEN_ANCHORS = ['tresc', 'menu-mobile', 'ksiega-h1', 'rozdzialy-h2', 'stopka-campers', 'stopka-terms'];
 
     /** @var array<string, mixed> */
     protected $attributes = ['blocks' => '[]', 'checklist' => '[]'];

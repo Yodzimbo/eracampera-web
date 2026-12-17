@@ -1,4 +1,4 @@
-{{-- Cennik i warunki (s09). Linki do dokumentów w #warunki dojdą z zatwierdzonymi dokumentami (#27, s09-5). --}}
+{{-- Cennik i warunki (s09). --}}
 @php
     $examples = $page->examples();
     $extraCharges = $page->extraCharges();
@@ -85,7 +85,7 @@
         @endif
 
         <x-page-section id="warunki-h2" anchor="warunki" :kicker="__('pricing.rules.kicker')" :title="__('pricing.titles.rules')">
-            <p class="mt-4 text-ink-muted">{{ __('pricing.rules.intro') }}</p>
+            <p class="mt-4 text-ink-muted">{{ $documents ? __('pricing.rules.intro_with_documents') : __('pricing.rules.intro') }}</p>
             <dl class="mt-6 grid grid-cols-2 gap-x-5 border-b border-line-strong lg:grid-cols-3 lg:gap-x-10">
                 @foreach ($page->rules() as $label => $value)
                     <div class="flex min-w-0 flex-col-reverse justify-end border-t border-line-strong py-3 lg:py-5">
@@ -101,6 +101,13 @@
                 @endif
             </dl>
             <p class="mt-6 font-semibold">{{ __('pricing.rules.closing') }}</p>
+            @if ($documents)
+                <p class="mt-2 flex flex-wrap gap-x-7">
+                    @foreach ($documents as $label => $url)
+                        <a href="{{ $url }}" class="tlink">{{ $label }} <x-arrow /></a>
+                    @endforeach
+                </p>
+            @endif
             <p class="mt-8"><a href="{{ route('inquiries.create') }}" class="btn max-sm:w-full">{{ __('navigation.links.inquiry') }}</a></p>
         </x-page-section>
     </div>

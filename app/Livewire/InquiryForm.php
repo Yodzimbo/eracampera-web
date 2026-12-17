@@ -7,12 +7,14 @@ namespace App\Livewire;
 use App\Actions\SubmitInquiry;
 use App\Data\InquiryData;
 use App\Enums\InquirySource;
+use App\Enums\LegalDocumentKey;
 use App\Http\Middleware\RememberCampaign;
 use App\Livewire\Forms\InquiryFields;
 use App\Models\Camper;
 use App\Models\CompanySettings;
 use App\Models\Inquiry;
 use App\Models\Season;
+use App\View\LegalLinks;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Contracts\View\View;
@@ -197,6 +199,7 @@ class InquiryForm extends Component
             'peopleOptions' => InquiryFields::peopleOptions($this->campers),
             'phone' => $company->phone,
             'responseTime' => $company->response_time,
+            'privacyUrl' => LegalLinks::current()->url(LegalDocumentKey::PrivacyPolicy),
             'privacyNotice' => $company->inquiry_privacy_notice,
             'minimumHint' => $this->minimumHint($season),
             'seatsHint' => $tooSmall === null ? null : implode(', ', array_map($this->seats(...), array_filter([$tooSmall, $roomier]))).'.',
