@@ -8,7 +8,9 @@ use App\Enums\BodyType;
 use App\Enums\Gearbox;
 use App\Enums\LicenceCategory;
 use App\Enums\PublicationStatus;
+use App\Models\Concerns\DeletesUnusedPhotos;
 use App\Models\Concerns\HasPosition;
+use App\Models\Contracts\HasPhotos;
 use Database\Factories\CamperFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -16,8 +18,6 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * Model kampera na stronie. Dwa jednakowe auta to jeden rekord z liczbą aut. Puste pole nie pokazuje się klientowi.
@@ -79,12 +79,10 @@ use Illuminate\Support\Facades\Storage;
     'engine', 'gross_weight_kg', 'heating', 'water_tank_l', 'windows', 'power_supply', 'storage_space', 'specs_note',
     'seo_title', 'seo_description',
 ])]
-class Camper extends Model
+class Camper extends Model implements HasPhotos
 {
     /** @use HasFactory<CamperFactory> */
-    use HasFactory, HasPosition;
-
-    public const string PHOTO_DISK = 'public';
+    use DeletesUnusedPhotos, HasFactory, HasPosition;
 
     public const string PHOTO_DIRECTORY = 'campers';
 
@@ -132,17 +130,10 @@ class Camper extends Model
             }
         });
 
-        static::updated(fn (Camper $camper) => self::deletePhotos(array_diff(
-            self::pathsOf($camper->getOriginal('main_photo'), $camper->getOriginal('floor_plan'), $camper->getOriginal('gallery')),
-            $camper->photoPaths(),
-        )));
-
         // Pytanie bez kampera, do którego prowadzi, nie ma sensu.
         static::deleting(fn (Camper $camper) => self::query()
             ->where('alternative_id', $camper->id)
             ->update(['alternative_question' => null, 'alternative_id' => null]));
-
-        static::deleted(fn (Camper $camper) => self::deletePhotos($camper->photoPaths()));
     }
 
     /**
@@ -170,7 +161,7 @@ class Camper extends Model
      */
     public function photoPaths(): array
     {
-        return self::pathsOf($this->main_photo, $this->floor_plan, $this->gallery);
+        return array_column(array_filter([$this->main_photo, $this->floor_plan, ...($this->gallery ?? [])]), 'path');
     }
 
     /**
@@ -179,26 +170,5 @@ class Camper extends Model
     public function scopePublished(Builder $query): void
     {
         $query->where('status', PublicationStatus::Published);
-    }
-
-    /**
-     * @param  ?Photo  $mainPhoto
-     * @param  ?Photo  $floorPlan
-     * @param  ?list<Photo>  $gallery
-     * @return list<string>
-     */
-    private static function pathsOf(?array $mainPhoto, ?array $floorPlan, ?array $gallery): array
-    {
-        return array_column(array_filter([$mainPhoto, $floorPlan, ...($gallery ?? [])]), 'path');
-    }
-
-    /**
-     * Pliki znikają dopiero po zatwierdzeniu zmiany w bazie: inaczej po wycofaniu rekord wskazywałby na nic.
-     *
-     * @param  array<string>  $paths
-     */
-    private static function deletePhotos(array $paths): void
-    {
-        DB::afterCommit(fn () => Storage::disk(self::PHOTO_DISK)->delete($paths));
     }
 }

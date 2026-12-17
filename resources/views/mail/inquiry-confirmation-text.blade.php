@@ -9,7 +9,7 @@
 @endforeach
 
 {!! mb_strtoupper(__('inquiry.sent.steps_title')) !!}
-@foreach ($steps as $title => $text)
+@foreach ($steps as ['title' => $title, 'text' => $text])
 {!! $loop->iteration !!}. {!! $title !!}
    {!! $text !!}
 @endforeach

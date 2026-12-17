@@ -16,16 +16,16 @@ class NextSteps extends Component
 {
     public function render(): View
     {
-        return view('components.next-steps', ['steps' => self::steps()]);
+        return view('components.next-steps', ['nextSteps' => self::steps()]);
     }
 
-    /** @return array<string, string> opis kroku pod jego tytułem */
+    /** @return list<array{title: string, text: string}> */
     public static function steps(): array
     {
         return [
-            self::title('response', ['time' => CompanySettings::current()->response_time]) => (string) __('inquiry.steps.response.text'),
-            self::advanceTitle() => (string) __('inquiry.steps.advance.text'),
-            (string) __('inquiry.steps.pickup.title') => (string) __('inquiry.steps.pickup.text'),
+            ['title' => self::title('response', ['time' => CompanySettings::current()->response_time]), 'text' => (string) __('inquiry.steps.response.text')],
+            ['title' => self::advanceTitle(), 'text' => (string) __('inquiry.steps.advance.text')],
+            ['title' => (string) __('inquiry.steps.pickup.title'), 'text' => (string) __('inquiry.steps.pickup.text')],
         ];
     }
 
