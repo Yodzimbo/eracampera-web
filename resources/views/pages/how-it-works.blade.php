@@ -16,7 +16,7 @@
 
         @if ($steps)
             <x-page-section id="kroki-h2" :title="__('pages.how_it_works.steps')">
-                <x-steps :steps="$steps" class="mt-(--space-content) max-w-4xl" />
+                <x-steps :steps="$steps" class="mt-(--space-content)" />
             </x-page-section>
         @endif
 
