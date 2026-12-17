@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources\CompanySettings\Schemas;
 
-use Filament\Forms\Components\RichEditor;
+use App\Filament\Forms\HtmlEditor;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -78,12 +78,10 @@ class CompanySettingsForm
                     ]),
                 Section::make('Formularz zapytania')
                     ->components([
-                        RichEditor::make('inquiry_privacy_notice')
+                        HtmlEditor::make('inquiry_privacy_notice')
                             ->label('Klauzula o danych osobowych')
                             ->toolbarButtons([['bold', 'italic', 'link']])
-                            ->maxLength(5000)
-                            // Pusty edytor oddaje „<p></p>”, a puste pole ma być puste także w bazie.
-                            ->dehydrateStateUsing(fn (?string $state): ?string => blank(strip_tags((string) $state)) ? null : $state),
+                            ->maxLength(5000),
                     ]),
             ]);
     }

@@ -8,10 +8,10 @@ use App\Enums\BodyType;
 use App\Enums\Gearbox;
 use App\Enums\LicenceCategory;
 use App\Enums\PublicationStatus;
+use App\Filament\Forms\HtmlEditor;
 use App\Filament\Forms\PhotoFields;
 use App\Models\Camper;
 use Filament\Forms\Components\Repeater;
-use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\TextInput;
@@ -203,13 +203,10 @@ class CamperForm
             ->nestedRecursiveRules(['string', 'max:120']);
     }
 
-    private static function zone(string $name): RichEditor
+    private static function zone(string $name): HtmlEditor
     {
-        return RichEditor::make($name)
-            ->toolbarButtons([['bold']])
-            ->maxLength(1000)
-            // Pusty edytor oddaje „<p></p>”, a puste pole ma być puste także w bazie.
-            ->dehydrateStateUsing(fn (?string $state): ?string => blank(strip_tags((string) $state)) ? null : $state);
+        return HtmlEditor::make($name)
+            ->maxLength(1000);
     }
 
     /**

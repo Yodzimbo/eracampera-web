@@ -23,7 +23,7 @@ class DatabaseSeeder extends Seeder
         }
 
         $this->call([
-            SeasonSeeder::class, IncludedItemSeeder::class, AddonSeeder::class,
+            SeasonSeeder::class, IncludedItemSeeder::class, AddonSeeder::class, FaqItemSeeder::class,
             CompanySettingsSeeder::class, RentalTermsSeeder::class, CamperSeeder::class,
         ]);
     }

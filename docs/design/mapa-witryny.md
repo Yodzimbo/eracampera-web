@@ -180,7 +180,9 @@ Przyciski w blokach wybierają cel z listy (strona, kamper, zapytanie z kryteriu
 
 ### 4.7 FAQ
 
-Pytanie, odpowiedź (tekst sformatowany, zmienne z 4.2), grupa (Rezerwacja, Kierowca, Kaucja i ubezpieczenie, Wyposażenie, W trasie, Zwrot), „na stronę główną” (najwyżej 8), kolejność, aktywne.
+Pytanie, odpowiedź (tekst sformatowany, zmienne z 4.2), grupa (Rezerwacja, Kierowca, Kaucja i ubezpieczenie, Wyposażenie, W trasie, Zwrot), link pod odpowiedzią (cel z listy), kolejność, status.
+
+Wdrożone w #25. Pola „na stronę główną” nie ma, bo krótka strona główna (D27–D29) nie ma sekcji z pytaniami.
 
 ### 4.8 Księga Pokładowa
 

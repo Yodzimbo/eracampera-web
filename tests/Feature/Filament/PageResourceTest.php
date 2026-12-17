@@ -130,6 +130,13 @@ describe('obsługa', function () {
             ->assertSee('<title>Własny tytuł – EraCampera</title>', escape: false)->assertSee('content="EraCampera to wypożyczalnia', escape: false);
     });
 
+    it('s00-8: opis dla Google z panelu zapisuje się i pokazuje na stronie', function () {
+        livewire(EditPage::class, ['record' => Page::for(PageKey::Contact)->id])->fillForm(['seo_description' => ' Własny opis '])->call('save')->assertHasNoFormErrors();
+
+        expect(Page::for(PageKey::Contact)->seo_description)->toBe('Własny opis');
+        $this->get('/kontakt')->assertSee('<meta name="description" content="Własny opis">', escape: false);
+    });
+
     it('pusty edytor zapisuje brak tekstu', function () {
         livewire(EditPage::class, ['record' => Page::for(PageKey::About)->id])->fillForm(['content.who_text' => '<p></p>'])->call('save')->assertHasNoFormErrors();
 

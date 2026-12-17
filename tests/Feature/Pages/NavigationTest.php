@@ -6,13 +6,12 @@ use App\View\Navigation;
 use Illuminate\Routing\RouteCollection;
 use Illuminate\Support\Facades\Route;
 
-dataset('strony', ['/', '/kampery', '/cennik', '/jak-to-dziala', '/o-nas', '/kontakt', '/strona-ktorej-nie-ma']);
+dataset('strony', ['/', '/kampery', '/cennik', '/jak-to-dziala', '/faq', '/o-nas', '/kontakt', '/strona-ktorej-nie-ma']);
 
 /** Trasy stron, które dopiero powstaną. Nazwy muszą zgadzać się z App\View\Navigation. */
 function addFuturePages(): void
 {
     foreach ([
-        'faq' => '/faq',
         'handbook.index' => '/ksiega-pokladowa',
     ] as $name => $path) {
         Route::get($path, fn (): string => 'ok')->name($name);
@@ -29,12 +28,14 @@ it('s17-1, s17-2, s17-4: każda strona ma tylko pozycje, które dokądś prowadz
         ['Kampery', route('campers.index')],
         ['Cennik', route('pricing')],
         ['Jak to działa', route('how-it-works')],
+        ['FAQ', route('faq')],
         ['O nas', route('about')],
         ['Kontakt', route('contact')],
         ['Sprawdź wolny termin', route('inquiries.create')],
         ['Kampery', route('campers.index')],
         ['Cennik', route('pricing')],
         ['Jak to działa', route('how-it-works')],
+        ['FAQ', route('faq')],
         ['O nas', route('about')],
         ['Kontakt', route('contact')],
     ])->and(linksIn($html, 'footer'))->toBe([
@@ -43,6 +44,7 @@ it('s17-1, s17-2, s17-4: każda strona ma tylko pozycje, które dokądś prowadz
         ['Wyposażenie', route('pricing').'#dodatki'],
         ['Sprawdź wolny termin', route('inquiries.create')],
         ['Jak to działa', route('how-it-works')],
+        ['FAQ', route('faq')],
         ['O nas', route('about')],
     ]);
 })->with('strony');

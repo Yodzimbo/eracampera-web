@@ -48,6 +48,7 @@ return [
     'service_fee' => [
         'title' => 'Opłata serwisowa',
         'none' => 'Nie doliczamy jej.',
+        'free' => 'nie doliczamy jej',
     ],
     'distance' => [
         'title' => 'Kilometry i paliwo',
