@@ -16,3 +16,8 @@ Zostaje przegląd kodu i odbiór przez właściciela. s03-12 (awaria Vanyard) do
 2026-12-17. Po przeglądzie PR #40 (2 major, 2 minor). Poprawione z testami: formularz na drugiej karcie kasował dane i numer zgłoszenia poprzedniego (teraz każde niewysłane zapytanie ma własny zapis), „wstecz” i „naprzód” po „zmień” cofało wybrany kamper, a „zmień” z Ctrl wypełniało formularz przy następnym zwykłym wejściu.
 Zostaje bez zmian: „zmień” otwarte w nowej karcie przeglądarki zaczyna od pustego formularza, bo `sessionStorage` nie przechodzi między kartami. Dane zostają w starej karcie.
 Po wysłaniu jednego zapytania znikają wszystkie niewysłane z tej karty przeglądarki, żeby dane nie wracały w historii.
+
+2026-12-17. Drugie sprawdzenie PR #40 bez uwag blokujących. Przyjęte bez zmian, rzadkie:
+- zapytanie zapisane mimo „Brak sieci”, potem wysłane inne i pierwsze wypełnione od nowa: w bazie są dwa takie same;
+- dwa niewysłane formularze pod tym samym adresem: „wstecz” oddaje tylko ostatnio używany.
+Zostaje odbiór wyglądu i zgoda właściciela na scalenie.
