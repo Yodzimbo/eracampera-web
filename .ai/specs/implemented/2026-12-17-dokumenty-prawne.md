@@ -28,7 +28,8 @@ Pięć dokumentów w panelu, każdy ze statusem „Projekt” albo „Zatwierdzo
 - Tabela `legal_documents`: `key` (z `LegalDocumentKey`), `title`, `content` (Markdown), `file_path`, `status`, `effective_from`, `reviewed_at`. Pięć wierszy bez treści tworzy migracja. Dokumentów nikt nie dodaje ani nie usuwa.
 - PDF leży na dysku prywatnym, w katalogu `legal`.
 - Zatwierdzenie wymaga treści (albo pliku), obu dat i potwierdzenia, że prawnik zatwierdził właśnie tę wersję. Potwierdzenie jest potrzebne przy każdym zapisie zatwierdzonego dokumentu.
-- Nie da się zatwierdzić treści, w której zostały `__POLA__`, `{zmienne}`, notatki dla prawnika, warianty albo dopisek „PROJEKT”.
+- Nie da się zatwierdzić treści, w której zostały `__POLA__`, `{zmienne}`, notatki dla prawnika, warianty albo dopisek „PROJEKT”, ani zapisu, który strona pokazałaby inaczej (HTML, skreślenie, obrazek).
+- Dodany PDF można tylko zastąpić nowym. Gdy pliku brakuje na dysku, klient widzi 404, a błąd jest w logu.
 - Podgląd jest w panelu, po zalogowaniu. Projekt ma tam pasek „PROJEKT – nie publikować”.
 
 ## 📝 Risks & Impact Review

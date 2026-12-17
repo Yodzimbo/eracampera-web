@@ -18,7 +18,10 @@ readonly class LegalText
     private const array TAGS = ['p', 'br', 'strong', 'em', 'a', 'ul', 'ol', 'li', 'h3', 'h4', 'table', 'thead', 'tbody', 'tr', 'th', 'td'];
 
     /** Ślady pracy nad projektem: pola do uzupełnienia, zmienne z innych tekstów, notatki i warianty. */
-    private const string UNFINISHED = '/__[\p{Lu}\d_]+__|\{\w+\}|Notatka dla prawnika|Wariant [A-Z]\b|^\W*PROJEKT\b/mu';
+    private const string UNFINISHED = '/__[\p{Lu}\d_-]+__|__\w+[_-][\w-]+__|\{[^{}\n]*\}|(?i:notatka dla prawnika|do uzupełnienia)|Wariant [A-Z]\b|\bPROJEKT\b/u';
+
+    /** Zapis, który strona pominie albo pokaże inaczej: znaczniki HTML, skreślenie, obrazek, podkreślony nagłówek. */
+    private const string UNSUPPORTED = '/<(?![a-z][a-z\d+.-]*:|[^\s<>]+@)[\/!]?\p{L}[^<>]*>|<!--|~~|!\[|^.*\S.*\R {0,3}(?:-+|=+)[ \t]*$/mu';
 
     /**
      * @param  list<array{anchor: string, number: ?string, title: string, html: HtmlString}>  $sections
@@ -49,7 +52,18 @@ readonly class LegalText
     /** Pierwszy fragment, przez który dokument nie wygląda na gotowy. */
     public static function unfinishedPart(string $markdown): ?string
     {
-        return preg_match(self::UNFINISHED, $markdown, $matches) === 1 ? trim($matches[0]) : null;
+        return self::firstMatch(self::UNFINISHED, $markdown);
+    }
+
+    /** Pierwszy fragment, którego klient nie zobaczy tak, jak go wpisano. */
+    public static function unsupportedPart(string $markdown): ?string
+    {
+        return self::firstMatch(self::UNSUPPORTED, $markdown);
+    }
+
+    private static function firstMatch(string $pattern, string $markdown): ?string
+    {
+        return preg_match($pattern, $markdown, $matches) === 1 ? Str::limit(Str::squish($matches[0]), 60) : null;
     }
 
     private static function clean(HTMLDocument $document, Node $node): string

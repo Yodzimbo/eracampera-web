@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources\LegalDocuments\Schemas;
 
+use App\Actions\StoreLegalFile;
 use App\Enums\LegalDocumentStatus;
 use App\Models\LegalDocument;
 use App\Rules\FinishedLegalText;
@@ -17,7 +18,6 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
-use RuntimeException;
 
 class LegalDocumentForm
 {
@@ -27,7 +27,8 @@ class LegalDocumentForm
             ->columns(1)
             ->components([
                 Section::make('Dokument')->components([
-                    TextInput::make('title')->label('Tytuł')->required()->trim()->maxLength(120),
+                    TextInput::make('title')->label('Tytuł')->required()->trim()->maxLength(120)
+                        ->rule(new FinishedLegalText, self::isApproved(...)),
                     Textarea::make('content')
                         ->label('Treść')
                         ->visible(fn (LegalDocument $record): bool => ! $record->key->isFile())
@@ -50,18 +51,17 @@ class LegalDocumentForm
                         ->visibility('private')
                         ->acceptedFileTypes(['application/pdf'])
                         ->maxSize(10 * 1024)
-                        ->required(self::isApproved(...))
+                        // Nowy plik upuszczony na stary opróżnia pole. Zapis skasowałby wtedy oba, więc dodany plik można tylko zastąpić.
+                        ->required(fn (Get $get, LegalDocument $record): bool => self::isApproved($get) || $record->file_path !== null)
                         ->validationMessages([
                             'mimetypes' => 'Wybierz plik PDF.',
                             'max' => 'Plik może mieć najwyżej 10 MB.',
-                            'required' => 'Dokumentu bez pliku nie da się zatwierdzić.',
+                            'required' => 'Wybierz plik PDF. Dodany plik można tylko zastąpić nowym.',
                         ])
                         ->helperText('PDF do 10 MB. Klient pobierze go ze strony „Ogólne warunki najmu”, gdy oba dokumenty będą zatwierdzone. Żeby podmienić plik, najpierw usuń stary krzyżykiem.')
                         // Bez tego podmieniona ścieżka pozwoliłaby opublikować inny plik z dysku.
                         ->preventFilePathTampering(allowFilePathUsing: fn (string $file, LegalDocument $record): bool => $file === $record->file_path)
-                        // Dysk nie zgłasza błędu sam, a po cichej porażce zniknąłby też stary plik.
-                        ->saveUploadedFileUsing(fn (TemporaryUploadedFile $file): string => $file->store(LegalDocument::FILE_DIRECTORY, LegalDocument::FILE_DISK)
-                            ?: throw new RuntimeException('Nie udało się zapisać pliku PDF.')),
+                        ->saveUploadedFileUsing(fn (TemporaryUploadedFile $file): string => app(StoreLegalFile::class)->handle($file)),
                 ]),
                 Section::make('Publikacja')->columns(2)->components([
                     Select::make('status')

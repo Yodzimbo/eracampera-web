@@ -8,6 +8,7 @@ use App\Models\CompanySettings;
 use App\Models\LegalDocument;
 use App\Models\User;
 use Dom\HTMLDocument;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 
@@ -80,6 +81,23 @@ it('s14-2: projekt widzi tylko obsługa w podglądzie, z paskiem i bez wyszukiwa
 
     $document->update(['status' => LegalDocumentStatus::Approved]);
     $this->get($url)->assertOk()->assertDontSeeText('PROJEKT')->assertSee('noindex');
+});
+
+it('s14-2: pliki dokumentów są na dysku bez publicznego adresu', function () {
+    $disk = config('filesystems.disks.'.LegalDocument::FILE_DISK);
+
+    expect($disk)->root->toBe(storage_path('app/private'))->not->toHaveKeys(['url', 'visibility']);
+    expect(config('filesystems.links'))->not->toContain($disk['root']);
+});
+
+it('gdy pliku brakuje na dysku, klient widzi stronę 404, a błąd trafia do logu', function () {
+    Log::spy();
+    $agreement = approvedAgreement();
+    approvedDocument(LegalDocumentKey::RentalTerms);
+    Storage::disk(LegalDocument::FILE_DISK)->delete((string) $agreement->file_path);
+
+    $this->get('/wzor-umowy-najmu')->assertNotFound();
+    Log::shouldHaveReceived('error')->once()->with('Brakuje pliku dokumentu prawnego.', ['document' => 'rental_agreement']);
 });
 
 it('s14-2: plik projektu umowy otwiera tylko obsługa', function () {

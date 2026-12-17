@@ -79,6 +79,9 @@ describe('obsługa', function () {
         expect(LegalDocument::for(LegalDocumentKey::RentalTerms)->isApproved())->toBeFalse();
     })->with([
         'bez tytułu' => [['title' => ' '], 'title'],
+        'projekt w tytule' => [['title' => 'PROJEKT regulaminu'], 'title'],
+        'fragment, którego strona nie pokaże' => [['content' => 'Adres: <adres firmy>'], 'content'],
+        'za długa treść' => [['content' => str_repeat('a', 100_001)], 'content'],
         'bez treści' => [['content' => ' '], 'content'],
         'tytuł w treści' => [['content' => "Wstęp\n\n# Ogólne warunki"], 'content'],
         'bez daty obowiązywania' => [['effective_from' => null], 'effective_from'],
@@ -112,10 +115,33 @@ describe('obsługa', function () {
         $this->get('/wzor-umowy-najmu')->assertOk()->assertStreamedContent("%PDF-1.4\ndrugi");
     });
 
+    it('nieudany zapis pliku nie kasuje starego i nie udaje sukcesu', function () {
+        $disk = Storage::disk(LegalDocument::FILE_DISK);
+        $disk->put('legal/stary.pdf', '%PDF-1.4');
+        approvedDocument(LegalDocumentKey::RentalAgreement, ['file_path' => 'legal/stary.pdf']);
+        $page = ($this->edit)(LegalDocumentKey::RentalAgreement)->set('data.file_path', [])
+            ->fillForm(['file_path' => UploadedFile::fake()->create('umowa.pdf', 10, 'application/pdf'), 'is_confirmed' => true]);
+        Storage::set(LegalDocument::FILE_DISK, Mockery::mock($disk)->makePartial()->shouldReceive('put')->andReturnFalse()->getMock());
+
+        expect(fn () => $page->call('save'))->toThrow(RuntimeException::class, 'Nie udało się zapisać pliku PDF.');
+        expect(LegalDocument::for(LegalDocumentKey::RentalAgreement)->file_path)->toBe('legal/stary.pdf')
+            ->and($disk->exists('legal/stary.pdf'))->toBeTrue();
+    });
+
+    it('puste pole w projekcie nie kasuje dodanego pliku', function () {
+        Storage::disk(LegalDocument::FILE_DISK)->put('legal/stary.pdf', '%PDF-1.4');
+        LegalDocument::for(LegalDocumentKey::RentalAgreement)->update(['file_path' => 'legal/stary.pdf']);
+
+        ($this->edit)(LegalDocumentKey::RentalAgreement)->set('data.file_path', [])->call('save')->assertHasFormErrors(['file_path' => 'required']);
+        Storage::disk(LegalDocument::FILE_DISK)->assertExists('legal/stary.pdf');
+    });
+
     it('nie przyjmuje pliku, który nie jest PDF-em, ani cudzej ścieżki', function () {
         Storage::disk(LegalDocument::FILE_DISK)->put('inne/tajne.pdf', '%PDF-1.4');
 
         ($this->edit)(LegalDocumentKey::RentalAgreement)->fillForm(['file_path' => UploadedFile::fake()->createWithContent('umowa.pdf', '<html><script>alert(1)</script></html>')->mimeType('text/html')])
+            ->call('save')->assertHasFormErrors(['file_path']);
+        ($this->edit)(LegalDocumentKey::RentalAgreement)->fillForm(['file_path' => UploadedFile::fake()->create('umowa.pdf', 10 * 1024 + 1, 'application/pdf')])
             ->call('save')->assertHasFormErrors(['file_path']);
         ($this->edit)(LegalDocumentKey::RentalAgreement)->set('data.file_path', ['x' => 'inne/tajne.pdf'])->call('save');
 

@@ -10,6 +10,7 @@ use App\View\LegalLinks;
 use App\View\LegalText;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -77,6 +78,13 @@ class LegalDocumentController extends Controller
     {
         abort_if($document->file_path === null, 404);
 
-        return Storage::disk(LegalDocument::FILE_DISK)->response($document->file_path, 'wzor-umowy-najmu.pdf', disposition: $disposition);
+        $disk = Storage::disk(LegalDocument::FILE_DISK);
+
+        if (! $disk->exists($document->file_path)) {
+            Log::error('Brakuje pliku dokumentu prawnego.', ['document' => $document->key->value]);
+            abort(404);
+        }
+
+        return $disk->response($document->file_path, 'wzor-umowy-najmu.pdf', disposition: $disposition);
     }
 }

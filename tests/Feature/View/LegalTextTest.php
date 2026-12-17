@@ -42,6 +42,22 @@ it('rozpoznaje ślady projektu', function (string $markdown, ?string $part) {
     'zmienna z innych tekstów' => ['Kaucja {kaucja}.', '{kaucja}'],
     'notatka' => ["Tekst.\n\n**Notatka dla prawnika:** sprawdzić", 'Notatka dla prawnika'],
     'wariant' => ['**Wariant A (zespół):**', 'Wariant A'],
+    'pole małymi literami' => ['NIP __firma_nip__.', '__firma_nip__'],
+    'zmienna ze spacjami' => ['Kaucja { kaucja }.', '{ kaucja }'],
+    'pole w nawiasie' => ['Adres: [DO UZUPEŁNIENIA].', 'DO UZUPEŁNIENIA'],
+    'dopisek w środku' => ['Status: PROJEKT', 'PROJEKT'],
     'dopisek' => ["PROJEKT - wymaga weryfikacji\n\nTekst", 'PROJEKT'],
     'gotowy tekst' => ["__Ważne:__ projekt umowy i wariant wyposażenia.\n\n## § 1. Kaucja", null],
+]);
+
+it('rozpoznaje zapis, który na stronie wyglądałby inaczej', function (string $markdown, ?string $part) {
+    expect(LegalText::unsupportedPart($markdown))->toBe($part);
+})->with([
+    'nawias ostry' => ['Adres: <adres firmy>.', '<adres firmy>'],
+    'blok HTML' => ["<div class=\"a\">\nKlauzula\n</div>", '<div class="a">'],
+    'komentarz' => ["Tekst\n\n<!-- ukryty", '<!--'],
+    'skreślenie' => ['~~Zadatek~~ kaucja', '~~'],
+    'obrazek' => ['![Skan](https://example.com/a.png)', '!['],
+    'podkreślony nagłówek' => ["Tekst.\n\nOstatni akapit\n---\n\nDalej", 'Ostatni akapit ---'],
+    'gotowy tekst' => ["Opłata < 100 zł, a kara > 50 zł.\n\n---\n\n<https://example.com> i <kontakt@example.com>\n\n- punkt\n- drugi\n\n| A | B |\n|---|---|\n| 1 | 2 |", null],
 ]);
