@@ -43,7 +43,7 @@ Pliki techniczne: `/sitemap.xml`, `/robots.txt`, `/manifest.webmanifest`, servic
 | Kontakt | adres odbioru, telefon, e-mail, „Sprawdź wolny termin →” (L19), Instagram i Facebook, jeśli są podane |
 | Pasek dolny | © rok EraCampera, dane rejestrowe (nazwa, NIP, REGON), link do polityki prywatności po zatwierdzeniu |
 
-**Skróty PWA** (menu ikony na telefonie) **[PROPOZYCJA]**: Księga Pokładowa, Zadzwoń, Dojazd.
+**Skróty PWA** (menu ikony na telefonie, #29): Księga Pokładowa, Telefon, Dojazd. Ikona otwiera Księgę. Skrót nie może sam zadzwonić, więc „Telefon” prowadzi na `/kontakt/`.
 
 ## 3. Cele przycisków (kontrakt linków)
 
