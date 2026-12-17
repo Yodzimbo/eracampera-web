@@ -2,6 +2,7 @@
 
 Jedna linia na wniosek, najnowsze na górze: data, co się stało, jak tego uniknąć. Szczegóły w `.ai/lessons/`.
 
+- 2026-12-17: mail dodany wprost do kolejki (`Mail::to()->queue()`) zapisuje adres klienta w `jobs` i `failed_jobs`, a błąd serwera poczty powtarza go w logu. Wysyłaj przez własne zadanie z identyfikatorem i zgłaszaj tylko klasę i kod błędu, jak w `SendInquiryMail`.
 - 2026-12-17: kolejka `sync` w testach wykonuje zadanie w środku zapisu, a na serwerze działa ono później. Testy mają `QUEUE_CONNECTION=database`; wysyłkę uruchamiaj w teście świadomie.
 - 2026-12-17: `blank(false)` zwraca `false`, więc nieudane `base64_decode()` wyglądało na poprawny klucz. Wynik funkcji, która może zwrócić `false`, porównuj przez `===`.
 - 2026-12-17: Vanyard liczy znaki jak JavaScript (emoji to dwa), a PHP inaczej. Limit długości dla innego systemu licz jego sposobem i sprawdź emoji.

@@ -67,14 +67,14 @@ class SendInquiryToVanyard implements ShouldQueue
     /**
      * Zapisuje treść wysyłki, zanim ją wyśle. Od tej chwili poprawka od klienta jest nowym zapytaniem.
      *
-     * @return ?string null, gdy Vanyard ma już to zapytanie
+     * @return ?string null, gdy Vanyard ma już to zapytanie albo dane klienta są usunięte
      */
     private function start(): ?string
     {
         return DB::transaction(function (): ?string {
             $inquiry = Inquiry::query()->lockForUpdate()->findOrFail($this->inquiry->id);
 
-            if ($inquiry->vanyard_status->isDelivered()) {
+            if ($inquiry->vanyard_status->isDelivered() || $inquiry->anonymized_at !== null) {
                 return null;
             }
 

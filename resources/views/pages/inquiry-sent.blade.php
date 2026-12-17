@@ -1,4 +1,3 @@
-{{-- Zdanie o mailu z podsumowaniem dojdzie z mailami (#23, s05-4). --}}
 <x-layout :title="__('inquiry.sent.title')" noindex>
     <section class="pt-(--space-section) pb-(--space-section)" aria-labelledby="wyslano-h1">
         <div class="wrap grid gap-x-16 gap-y-10 lg:grid-cols-12">
@@ -8,6 +7,9 @@
                 <h2 class="mt-8 text-body font-semibold leading-snug lg:mt-10">{{ __('inquiry.sent.steps_title') }}</h2>
                 <x-next-steps />
                 <p class="mt-8">{{ __('inquiry.other_term') }}</p>
+                @if ($inquiry?->email)
+                    <p class="mt-4 wrap-anywhere">{{ __('inquiry.sent.mail') }} <strong class="font-semibold">{{ $inquiry->email }}</strong>.</p>
+                @endif
             </div>
             <div class="min-w-0 lg:col-span-5">
                 @if ($inquiry)

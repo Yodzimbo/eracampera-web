@@ -116,5 +116,14 @@ return [
         'term' => 'Termin',
         'people' => 'Osoby',
         'contact' => 'Kontakt',
+        'mail' => 'Podsumowanie zapytania i te kroki wysyłamy też na adres',
+    ],
+
+    // Mail do klienta. Reszta tekstów jest ta sama co na potwierdzeniu.
+    'mail' => [
+        'subject' => 'Twoje zapytanie o kampera: :term',
+        'intro' => 'Sprawdzimy dostępność i odpiszemy. Poniżej jest podsumowanie.',
+        'intro_corrected' => 'Mamy poprawione dane. To podsumowanie zastępuje poprzednie.',
+        'not_booking' => 'To zapytanie, a nie rezerwacja.',
     ],
 ];

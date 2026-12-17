@@ -153,3 +153,12 @@ it('„Wyślij ponownie” nie obiecuje wysyłki, gdy zapytanie doszło w międz
 
     livewire(ViewInquiry::class, ['record' => $inquiry->id])->callAction('resend')->assertNotified('Stan zapytania właśnie się zmienił. Nie trzeba go wysyłać.');
 });
+
+it('srv-10: po usunięciu danych obsługa widzi, kiedy zniknęły, a reszta zapytania zostaje', function () {
+    actingAs(User::factory()->staff()->create());
+    $inquiry = Inquiry::factory()->anonymized()->create(['camper_name' => 'Elnagh Baron 573', 'anonymized_at' => '2027-05-04 23:00:00']);
+
+    livewire(ListInquiries::class)->assertSee('Dane usunięte')->assertSee('Elnagh Baron 573');
+    $this->get("/admin/inquiries/{$inquiry->id}")->assertOk()->assertSee('Usunięte 05.05.2027, 90 dni po przyjęciu zapytania.');
+    $this->get('/admin/inquiries/'.Inquiry::factory()->create()->id)->assertOk()->assertDontSee('Dane osobowe');
+});

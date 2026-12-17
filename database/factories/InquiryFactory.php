@@ -33,4 +33,10 @@ class InquiryFactory extends Factory
             'vanyard_status' => InquiryStatus::Pending,
         ];
     }
+
+    /** Zapytanie, z którego usunięto już dane osobowe. */
+    public function anonymized(): static
+    {
+        return $this->state(['name' => null, 'email' => null, 'anonymized_at' => now()]);
+    }
 }

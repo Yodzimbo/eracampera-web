@@ -1,0 +1,219 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Actions\SubmitInquiry;
+use App\Data\InquiryData;
+use App\Enums\InquiryRecipient;
+use App\Enums\InquirySource;
+use App\Jobs\SendInquiryMail;
+use App\Mail\InquiryConfirmation;
+use App\Mail\InquiryCopy;
+use App\Models\CompanySettings;
+use App\Models\Inquiry;
+use App\Models\RentalTerms;
+use Illuminate\Mail\Transport\ArrayTransport;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use Symfony\Component\Mailer\Exception\TransportException;
+use Symfony\Component\Mime\Email;
+
+beforeEach(function () {
+    $this->travelTo('2027-02-03 12:00:00');
+    CompanySettings::current()->update(['email' => 'firma@example.com', 'phone' => '600 700 800', 'response_time' => 'w ciągu 24 godzin']);
+    RentalTerms::current()->update(['advance_percent' => 30, 'advance_due_days' => 3]);
+});
+
+/** @param array<string, mixed> $changes */
+function inquiryData(array $changes = []): InquiryData
+{
+    return new InquiryData(...[
+        'externalRef' => '7c9e6679-7425-40de-944b-e07fc1f90ae7', 'source' => InquirySource::InquiryPage, 'camper' => null,
+        'pickupDate' => '2027-07-10', 'returnDate' => '2027-07-17', 'flexibleDays' => 0, 'people' => 2,
+        'name' => 'Anna Przykładowa', 'email' => 'anna@example.com', 'phone' => null, 'message' => null, ...$changes,
+    ]);
+}
+
+function workQueue(): void
+{
+    test()->artisan('queue:work', ['--stop-when-empty' => true])->assertSuccessful();
+}
+
+/** @return list<Email> maile, które naprawdę przeszły przez wysyłkę */
+function sentEmails(): array
+{
+    $transport = Mail::mailer()->getSymfonyTransport();
+    assert($transport instanceof ArrayTransport);
+
+    return $transport->messages()->map(fn ($message): Email => $message->getOriginalMessage())->values()->all();
+}
+
+it('srv-5: firma dostaje kopię z wszystkimi danymi, numerem i kampanią, także gdy Vanyard nie działa', function () {
+    app(SubmitInquiry::class)->handle(inquiryData([
+        'camper' => publishedCamper(['model_name' => 'Baron 573']), 'flexibleDays' => 3, 'people' => 4, 'phone' => '600 100 200',
+        'name' => "Anna O'Przykładowa", 'message' => "Góry & morze?\n<b>Pies</b> też jedzie.", 'landingPage' => '/kampery',
+        'utm' => ['source' => 'google', 'medium' => 'cpc', 'campaign' => 'lato-2027'],
+    ]));
+    workQueue();
+
+    $copy = sentEmails()[0];
+    $inquiry = Inquiry::query()->sole();
+
+    expect($inquiry->vanyard_status->isDelivered())->toBeFalse()
+        ->and($copy->getTo()[0]->getAddress())->toBe('firma@example.com')
+        ->and($copy->getReplyTo()[0]->getAddress())->toBe('anna@example.com')
+        ->and($copy->getSubject())->toBe('Nowe zapytanie: Elnagh Baron 573, 10.07.2027 – 17.07.2027 · 7 dób · termin elastyczny ±3 dni')
+        ->and($copy->getHtmlBody())->toBeNull()
+        ->and($copy->getTextBody())->toContain(
+            'Osoby: 4', "Imię i nazwisko: Anna O'Przykładowa", 'E-mail: anna@example.com', 'Telefon: 600 100 200',
+            "Góry & morze?\n<b>Pies</b> też jedzie.", 'Numer zgłoszenia: 7c9e6679-7425-40de-944b-e07fc1f90ae7',
+            'Formularz: Strona zapytania', 'Pierwsza strona: /kampery', 'google / cpc / lato-2027', "/admin/inquiries/{$inquiry->id}",
+        )->not->toContain('poprawił');
+});
+
+it('s05-4: klient dostaje podsumowanie i trzy kroki, w HTML i zwykłym tekstem', function () {
+    app(SubmitInquiry::class)->handle(inquiryData(['camper' => publishedCamper(['model_name' => 'Baron & 573']), 'phone' => '600 100 200']));
+    workQueue();
+
+    [, $mail] = sentEmails();
+
+    expect($mail->getTo()[0]->getAddress())->toBe('anna@example.com')
+        ->and($mail->getReplyTo()[0]->getAddress())->toBe('firma@example.com')
+        ->and($mail->getSubject())->toBe('Twoje zapytanie o kampera: 10.07.2027 – 17.07.2027 · 7 dób');
+
+    $parts = [
+        'Dziękujemy, zapytanie dotarło.', 'Elnagh Baron & 573', '10.07.2027 – 17.07.2027 · 7 dób', 'anna@example.com, 600 100 200',
+        'Odpowiedź w ciągu 24 godzin', 'Zadatek 30% w ciągu 3 dni od potwierdzenia', 'Odbiór w Kamieńcu Wrocławskim',
+        'Jeśli termin będzie zajęty', 'To zapytanie, a nie rezerwacja.', '600 700 800',
+    ];
+    expect($mail->getTextBody())->toContain(...$parts)
+        ->and(html_entity_decode((string) $mail->getHtmlBody()))->toContain(...$parts);
+});
+
+it('w mailu do klienta nie ma tekstu, którym ktoś mógłby rozsyłać reklamy na cudze adresy', function () {
+    app(SubmitInquiry::class)->handle(inquiryData(['name' => 'Wygrana na reklama.example', 'message' => 'Kliknij reklama.example']));
+    workQueue();
+
+    [$copy, $mail] = sentEmails();
+
+    expect($copy->getTextBody())->toContain('Wygrana na reklama.example', 'Kliknij reklama.example')
+        ->and($mail->getHtmlBody().$mail->getTextBody().$mail->getSubject())->not->toContain('reklama.example');
+});
+
+it('s05-4: bez e-maila klienta wychodzi tylko kopia do firmy', function () {
+    app(SubmitInquiry::class)->handle(inquiryData(['email' => null, 'phone' => '600 100 200']));
+    workQueue();
+
+    $emails = sentEmails();
+    expect($emails)->toHaveCount(1)
+        ->and($emails[0]->getTo()[0]->getAddress())->toBe('firma@example.com')
+        ->and($emails[0]->getReplyTo())->toBe([])
+        ->and($emails[0]->getTextBody())->toContain('E-mail: brak', "Wiadomość:\nbrak", 'Kampania (UTM): brak');
+    $this->assertDatabaseCount('failed_jobs', 0);
+});
+
+it('nietypowy adres klienta nie zatrzymuje kopii do firmy', function (string $email) {
+    $mail = new InquiryCopy(Inquiry::factory()->create(['email' => $email]));
+
+    expect($mail->envelope()->replyTo)->toBe([]);
+    $mail->assertSeeInText($email);
+})->with(['żaneta@example.com', 'anna@ż_a.example.com']);
+
+it('bez telefonu i e-maila firmy mail do klienta obywa się bez nich', function () {
+    $company = CompanySettings::current();
+    $company->update(['phone' => null, 'email' => null]);
+    $mail = new InquiryConfirmation(Inquiry::factory()->create(), $company);
+
+    expect($mail->envelope()->replyTo)->toBe([]);
+    $mail->assertDontSeeInHtml('Wolisz zadzwonić?')->assertDontSeeInText('Wolisz zadzwonić?');
+});
+
+it('te same dane wysłane drugi raz nie wysyłają maili ponownie', function () {
+    app(SubmitInquiry::class)->handle(inquiryData());
+    app(SubmitInquiry::class)->handle(inquiryData());
+    workQueue();
+    app(SubmitInquiry::class)->handle(inquiryData());
+    workQueue();
+
+    expect(sentEmails())->toHaveCount(2)->and(Inquiry::query()->count())->toBe(1);
+});
+
+it('poprawka przed wysłaniem maili idzie od razu w nich, razem z dopisanym e-mailem', function () {
+    app(SubmitInquiry::class)->handle(inquiryData(['email' => null, 'phone' => '600 100 200']));
+    app(SubmitInquiry::class)->handle(inquiryData(['email' => 'nowa@example.com']));
+    workQueue();
+
+    $emails = sentEmails();
+    expect($emails)->toHaveCount(2)
+        ->and($emails[0]->getTextBody())->toContain('nowa@example.com')
+        ->and($emails[1]->getTo()[0]->getAddress())->toBe('nowa@example.com');
+});
+
+it('poprawka po wysłaniu pierwszego maila to nowe zapytanie z własnymi mailami', function () {
+    $first = app(SubmitInquiry::class)->handle(inquiryData());
+    // Vanyard jeszcze nie ruszył, więc zamyka je sam mail.
+    (new SendInquiryMail($first, InquiryRecipient::Company))->handle();
+    $startedAt = $first->refresh()->mails_started_at;
+    $this->travel(1)->minutes();
+    (new SendInquiryMail($first, InquiryRecipient::Customer))->handle();
+
+    $second = app(SubmitInquiry::class)->handle(inquiryData(['email' => 'poprawiona@example.com']));
+
+    expect($first->refresh())->email->toBe('anna@example.com')->vanyard_payload->toBeNull()
+        ->and($first->mails_started_at)->toEqual($startedAt)
+        ->and($second->corrected_ref)->toBe($first->external_ref);
+
+    (new SendInquiryMail($second, InquiryRecipient::Company))->handle();
+    (new SendInquiryMail($second, InquiryRecipient::Customer))->handle();
+    [, , $copy, $mail] = sentEmails();
+
+    expect($copy->getSubject())->toStartWith('Poprawione zapytanie: ')
+        ->and($copy->getTextBody())->toContain("To zastępuje numer {$first->external_ref}.")
+        ->and($mail->getTo()[0]->getAddress())->toBe('poprawiona@example.com')
+        ->and($mail->getTextBody())->toContain('To podsumowanie zastępuje poprzednie.')
+        ->and($mail->getHtmlBody())->toContain('To podsumowanie zastępuje poprzednie.');
+});
+
+it('błąd poczty ponawia mail, a w logu i w kolejce nie ma danych klienta', function () {
+    Log::spy();
+    $inquiry = Inquiry::factory()->create();
+    Mail::shouldReceive('to')->times(7)->andThrow(new TransportException('550 <anna@example.com> Anna Przykładowa', 550));
+    SendInquiryMail::dispatch($inquiry, InquiryRecipient::Customer);
+
+    foreach ([0, 60, 300, 1_800, 7_200, 21_600, 43_200] as $delay) {
+        $this->travel($delay - 1)->seconds();
+        $delay === 0 || workQueue();
+        $this->assertDatabaseCount('failed_jobs', 0);
+        $this->travel(1)->seconds();
+        workQueue();
+    }
+
+    $this->assertDatabaseCount('jobs', 0);
+    $failed = DB::table('failed_jobs')->sole();
+    expect($failed->exception)->toContain("maila o zapytaniu {$inquiry->id}", 'TransportException', '550')->not->toContain('anna@example.com')
+        ->and($failed->payload)->not->toContain('anna@example.com');
+    Log::shouldHaveReceived('error')->with('Mail o zapytaniu nie wyszedł.', ['external_ref' => $inquiry->external_ref, 'recipient' => 'customer'])->once();
+});
+
+it('bez adresu firmy w panelu kopia kończy się błędem w logu, a klient dostaje swój mail', function () {
+    Log::spy();
+    CompanySettings::current()->update(['email' => null]);
+    $inquiry = app(SubmitInquiry::class)->handle(inquiryData());
+    workQueue();
+
+    $emails = sentEmails();
+    expect($emails)->toHaveCount(1)->and($emails[0]->getTo()[0]->getAddress())->toBe('anna@example.com')
+        ->and(DB::table('failed_jobs')->sole()->exception)->toContain('nie ma adresu e-mail');
+    Log::shouldHaveReceived('error')->with('Mail o zapytaniu nie wyszedł.', ['external_ref' => $inquiry->external_ref, 'recipient' => 'company'])->once();
+});
+
+it('po usunięciu danych klienta żaden mail nie wychodzi', function () {
+    $inquiry = Inquiry::factory()->anonymized()->create();
+
+    foreach (InquiryRecipient::cases() as $recipient) {
+        (new SendInquiryMail($inquiry, $recipient))->handle();
+    }
+
+    expect(sentEmails())->toBe([])->and($inquiry->refresh()->mails_started_at)->toBeNull();
+});
