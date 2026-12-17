@@ -96,6 +96,8 @@ describe('obsługa', function () {
         'tytuł w Google' => [PageKey::About, ['seo_title' => 'Kaucja {kaucja}'], 'seo_title'],
         'opis w Google' => [PageKey::About, ['seo_description' => 'Mamy {liczba_aut}'], 'seo_description'],
         'opis zdjęcia' => [PageKey::Contact, ['content.map_photo.path' => UploadedFile::fake()->image('mapa.jpg', 80, 50), 'content.map_photo.alt' => '{liczba_aut}'], 'content.map_photo.alt'],
+        'lista na stronie głównej' => [PageKey::Home, ['content.first_items' => ['{kaucja}']], 'content.first_items.0'],
+        'hasło na stronie głównej' => [PageKey::Home, ['content.tagline' => '{kaucja}'], 'content.tagline'],
         'edytor' => [PageKey::About, ['content.who_text' => '<p>{Kaucja}</p>'], 'content.who_text'],
     ]);
 
@@ -137,6 +139,22 @@ describe('obsługa', function () {
         $this->get('/kontakt')->assertSee('<meta name="description" content="Własny opis">', escape: false);
     });
 
+    it('strona główna: zmienia teksty i zdjęcie, a tytuły sekcji i opis zdjęcia są wymagane', function () {
+        $page = Page::for(PageKey::Home);
+        $photo = ['content.hero_photo.path' => UploadedFile::fake()->image('kamper.jpg', 800, 500)];
+
+        livewire(EditPage::class, ['record' => $page->id])
+            ->fillForm(['content.tagline' => '', 'content.intro_title' => '', 'content.steps_title' => '', 'content.first_title' => '', 'content.final_title' => '', ...$photo])
+            ->call('save')
+            ->assertHasFormErrors(['content.tagline', 'content.intro_title', 'content.steps_title', 'content.first_title', 'content.final_title', 'content.hero_photo.alt']);
+
+        livewire(EditPage::class, ['record' => $page->id])
+            ->fillForm(['content.tagline' => 'Nowe hasło', 'content.photos_are_illustrative' => false, 'content.hero_photo.alt' => 'Kamper w górach', ...$photo])
+            ->call('save')->assertHasNoFormErrors();
+
+        $this->get('/')->assertSeeText('Nowe hasło')->assertSee('alt="Kamper w górach"', escape: false)->assertDontSeeText('zdjęcie poglądowe');
+    });
+
     it('pusty edytor zapisuje brak tekstu', function () {
         livewire(EditPage::class, ['record' => Page::for(PageKey::About)->id])->fillForm(['content.who_text' => '<p></p>'])->call('save')->assertHasNoFormErrors();
 
@@ -150,12 +168,16 @@ describe('obsługa', function () {
     });
 });
 
-it('migrację stron da się cofnąć i uruchomić ponownie', function () {
+it('migracje stron da się cofnąć i uruchomić ponownie', function () {
     $migration = require database_path('migrations/2026_12_17_160000_create_pages_table.php');
+    $home = require database_path('migrations/2026_12_17_220000_add_home_to_pages_table.php');
 
+    $home->down();
+    expect(Page::query()->where('key', PageKey::Home)->exists())->toBeFalse();
     $migration->down();
     expect(Schema::hasTable('pages'))->toBeFalse()->and(Schema::hasColumn('rental_terms', 'pickup_documents'))->toBeFalse();
 
     $migration->up();
+    $home->up();
     expect(Page::query()->count())->toBe(count(PageKey::cases()));
 });

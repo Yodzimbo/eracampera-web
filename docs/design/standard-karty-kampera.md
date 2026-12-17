@@ -12,7 +12,7 @@ Karta to **karta techniczna jednego auta**. Prowadzi klienta krok po kroku: po z
 
 | # | Sekcja | Na pytanie klienta | Uwagi |
 |---|---|---|---|
-| 1 | Zdjęcie główne | Jak wygląda? | Bez tekstu na zdjęciu, podpis „zdjęcie poglądowe”, dopóki nie ma własnych zdjęć |
+| 1 | Zdjęcie główne | Jak wygląda? | Bez tekstu na zdjęciu, podpis „zdjęcie poglądowe”, dopóki nie ma własnych zdjęć; przy wejściu lekko się przybliża, a przy przewijaniu zostaje w tyle, jak na stronie głównej |
 | 2 | Okruszki, H1 (marka i model), podtytuł | Co to za auto? | Podtytuł: `typ zabudowy · N aut we flocie` |
 | 3 | Skrót ceny + przycisk | Ile mniej więcej kosztuje? | „od X zł za dobę” + rdzawy „Zapytaj o ten kamper” (przewija do formularza) |
 | 4 | Galeria | Jak jest w środku? | Przewijana w bok, strzałki, podpis „zdjęcia poglądowe” |

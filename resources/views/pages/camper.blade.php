@@ -9,15 +9,10 @@
 @endphp
 <x-layout :title="$page->title()" :description="$page->description()">
     <section aria-labelledby="kamper-h1">
-        <div class="relative h-[50svh] min-h-72 overflow-hidden lg:h-[min(40vw,calc(100svh-var(--header-h)))] lg:min-h-[32rem]">
-            <x-photo :photo="$camper->main_photo" fetchpriority="high" class="size-full object-cover" />
-            @if ($camper->photos_are_illustrative)
-                <p class="credit bottom-0 right-0">{{ __('campers.photo_credit') }}</p>
-            @endif
-        </div>
+        <x-photo-figure :photo="$camper->main_photo" :illustrative="$camper->photos_are_illustrative" hero class="h-[50svh] min-h-72 lg:h-[min(40vw,calc(100svh-var(--header-h)))] lg:min-h-[32rem]" />
         <div class="wrap pt-(--space-section) wrap-anywhere">
             <x-breadcrumbs :current="$camper->name" :parents="[__('campers.breadcrumb') => route('campers.index')]" />
-            <h1 id="kamper-h1" class="mt-2 text-display font-light tracking-display">{{ $camper->name }}</h1>
+            <h1 id="kamper-h1" class="hero-title mt-2 text-display font-light tracking-display">{{ $camper->name }}</h1>
             <p class="mt-4 text-body text-ink-muted">{{ $camper->body_type->getLabel() }} · {{ trans_choice('units.vehicles', $camper->units_count) }} {{ __('camper.in_fleet') }}</p>
             <div class="mt-6 flex flex-wrap items-center gap-x-8 gap-y-4">
                 @if ($priceFrom !== null)

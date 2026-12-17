@@ -11,6 +11,7 @@ use Filament\Support\Contracts\HasLabel;
  */
 enum PageKey: string implements HasLabel
 {
+    case Home = 'home';
     case HowItWorks = 'how_it_works';
     case About = 'about';
     case Contact = 'contact';
@@ -18,6 +19,7 @@ enum PageKey: string implements HasLabel
     public function getLabel(): string
     {
         return match ($this) {
+            self::Home => 'Strona główna',
             self::HowItWorks => 'Jak to działa',
             self::About => 'O nas',
             self::Contact => 'Kontakt',
@@ -27,6 +29,7 @@ enum PageKey: string implements HasLabel
     public function routeName(): string
     {
         return match ($this) {
+            self::Home => 'home',
             self::HowItWorks => 'how-it-works',
             self::About => 'about',
             self::Contact => 'contact',

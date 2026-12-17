@@ -7,6 +7,7 @@ namespace App\Models;
 use App\Enums\PageKey;
 use App\Models\Concerns\DeletesUnusedPhotos;
 use App\Models\Contracts\HasPhotos;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 
@@ -18,6 +19,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property array<string, mixed> $content pola zależą od strony, patrz PageForm
  * @property ?string $seo_title
  * @property ?string $seo_description
+ * @property ?CarbonImmutable $updated_at
  */
 #[Fillable(['content', 'seo_title', 'seo_description'])]
 class Page extends Model implements HasPhotos
@@ -46,6 +48,11 @@ class Page extends Model implements HasPhotos
     public function photo(string $field): ?array
     {
         return $this->content[$field] ?? null;
+    }
+
+    public function isOn(string $field): bool
+    {
+        return (bool) ($this->content[$field] ?? false);
     }
 
     public function photoPaths(): array
