@@ -19,7 +19,7 @@ class DatabaseSeeder extends Seeder
         }
 
         if (User::query()->where('email', 'obsluga@example.com')->doesntExist()) {
-            User::factory()->staff()->create(['name' => 'Obsługa', 'email' => 'obsluga@example.com']);
+            User::factory()->staff()->withoutTwoFactor()->create(['name' => 'Obsługa', 'email' => 'obsluga@example.com']);
         }
 
         $this->call([

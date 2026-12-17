@@ -46,10 +46,18 @@ class UserFactory extends Factory
     }
 
     /**
-     * Konto obsługi z dostępem do panelu.
+     * Konto obsługi z dostępem do panelu i z dodaną aplikacją z kodami, bez której panel nic nie pokaże (D121).
      */
     public function staff(): static
     {
-        return $this->state(['is_staff' => true]);
+        return $this->state(['is_staff' => true, 'app_authentication_secret' => 'JBSWY3DPEHPK3PXP']);
+    }
+
+    /**
+     * Konto, które przy następnym logowaniu musi dodać aplikację z kodami.
+     */
+    public function withoutTwoFactor(): static
+    {
+        return $this->state(['app_authentication_secret' => null, 'app_authentication_recovery_codes' => null]);
     }
 }

@@ -1,0 +1,75 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Models\User;
+use Filament\Auth\Pages\Login;
+use Filament\Facades\Filament;
+use PragmaRX\Google2FA\Google2FA;
+
+use function Pest\Laravel\actingAs;
+use function Pest\Laravel\artisan;
+use function Pest\Livewire\livewire;
+
+it('konto bez aplikacji z kodami musi ją dodać, zanim zobaczy panel', function () {
+    actingAs(User::factory()->staff()->withoutTwoFactor()->create());
+
+    $this->get('/admin')->assertRedirect(Filament::getSetUpRequiredMultiFactorAuthenticationUrl());
+});
+
+it('konto z aplikacją z kodami widzi panel i może zmienić drugi składnik w profilu', function () {
+    actingAs(User::factory()->staff()->create());
+
+    $this->get('/admin')->assertOk();
+    $this->get('/admin/profile')->assertOk()->assertSeeText('Aplikacja uwierzytelniająca');
+});
+
+it('samo hasło nie wpuszcza do panelu, hasło i kod z aplikacji tak', function () {
+    $user = User::factory()->staff()->create(['email' => 'obsluga@example.com']);
+
+    $login = livewire(Login::class)
+        ->fillForm(['email' => 'obsluga@example.com', 'password' => 'password'])
+        ->call('authenticate')
+        ->assertHasNoFormErrors();
+
+    expect(auth()->check())->toBeFalse();
+
+    $login->set('data.multiFactor.app.code', '000000')->call('authenticate');
+    expect(auth()->check())->toBeFalse();
+
+    $login->set('data.multiFactor.app.code', app(Google2FA::class)->getCurrentOtp('JBSWY3DPEHPK3PXP'))
+        ->call('authenticate')
+        ->assertRedirect('/admin');
+
+    expect(auth()->id())->toBe($user->id);
+});
+
+it('wartości drugiego składnika są w bazie zaszyfrowane', function () {
+    $user = User::factory()->staff()->create();
+    $user->saveAppAuthenticationRecoveryCodes(['kod-zapasowy']);
+
+    $row = DB::table('users')->where('id', $user->id)->first();
+
+    expect($row->app_authentication_secret)->not->toContain('JBSWY3DPEHPK3PXP')
+        ->and($row->app_authentication_recovery_codes)->not->toContain('kod-zapasowy')
+        ->and($user->fresh()->toArray())->not->toHaveKeys(['app_authentication_secret', 'app_authentication_recovery_codes']);
+});
+
+it('polecenie kasuje drugi składnik konta, które straciło telefon i kody zapasowe', function () {
+    $user = User::factory()->staff()->create(['email' => 'obsluga@example.com']);
+    $user->saveAppAuthenticationRecoveryCodes(['kod-zapasowy']);
+
+    artisan('staff:reset-two-factor', ['email' => 'obsluga@example.com'])
+        ->expectsOutput('Konto obsluga@example.com doda aplikację z kodami przy następnym logowaniu.')
+        ->assertSuccessful();
+
+    $user->refresh();
+    expect($user->getAppAuthenticationSecret())->toBeNull()
+        ->and($user->getAppAuthenticationRecoveryCodes())->toBeNull();
+});
+
+it('polecenie zgłasza nieznane konto', function () {
+    artisan('staff:reset-two-factor', ['email' => 'nikt@example.com'])
+        ->expectsOutput('Nie ma konta nikt@example.com.')
+        ->assertFailed();
+});
