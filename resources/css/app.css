@@ -45,6 +45,7 @@
   .btn-sm { min-height: var(--btn-sm-min-h); padding: .5rem .875rem; font-size: var(--text-small); }
   .btn-lg { min-height: var(--btn-lg-min-h); padding: 1rem 2rem; }
 
+  .check:disabled { opacity: .4; cursor: not-allowed; }
   .btn:disabled { opacity: .6; }
 
   /* Pola formularza (§ 7) */

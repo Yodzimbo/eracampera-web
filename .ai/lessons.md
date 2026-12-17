@@ -2,6 +2,9 @@
 
 Jedna linia na wniosek, najnowsze na górze: data, co się stało, jak tego uniknąć. Szczegóły w `.ai/lessons/`.
 
+- 2026-12-17: test „pasek nie zasłania fokusu” ustawiał fokus przez `focus()` i przechodził bez zabezpieczenia. Przejdź elementy klawiszem `Tab`, a rezerwę pod paskiem licz z jego wysokości, bo rośnie z treścią.
+- 2026-12-17: `colspan` większy niż liczba kolumn dodał w tabeli `table-fixed` niewidoczną kolumnę i ścisnął wartości, a testy przewijania przechodziły. Przy tabeli zmierz szerokość kolumn i obejrzyj zrzut.
+- 2026-12-17: tekst `sr-only` w ramce z `overflow-x-auto` rozpychał całą stronę w bok. Ramka, która się przewija, musi mieć `relative`.
 - 2026-12-17: `$file->store()` na pliku z Livewire zawsze zwraca ścieżkę, także po nieudanym zapisie, więc `?: throw` nic nie chroni. Zapisuj przez `Storage::put()` ze sprawdzeniem wyniku i testuj dyskiem, który zwraca `false`, jak `StoreLegalFile`.
 - 2026-12-17: `travelTo()` o ponad dobę do przodu kasuje wysłany w teście plik, bo Livewire sprząta stare pliki tymczasowe, i poprawny plik wygląda na zły typ. W teście z plikiem nie przestawiaj zegara.
 - 2026-12-17: dwa zestawy testów naraz na bazie `eracampera_testing` dają błędy „brak tabeli” i zakleszczenia. Gdy równolegle pracuje recenzent, uruchom swoje z `DB_DATABASE` wskazującym inną bazę.

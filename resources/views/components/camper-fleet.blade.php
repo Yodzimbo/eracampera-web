@@ -1,9 +1,9 @@
 {{-- Kafle kamperów. Telefon: pasek przewijany w bok (D48), komputer: siatka. --}}
-@props(['campers', 'priceFrom' => null])
+@props(['campers', 'priceFrom' => null, 'comparable' => false])
 <div data-carousel>
     <div class="relative mt-(--space-content) flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 max-md:-mx-(--gutter) max-md:scroll-px-(--gutter) max-md:px-(--gutter) md:grid md:grid-cols-2 md:gap-x-12 md:gap-y-14 md:overflow-visible md:pb-0 lg:gap-x-16" role="group" aria-label="{{ __('campers.fleet.label') }}" data-track>
         @foreach ($campers as $camper)
-            <x-camper-card :camper="$camper" :price-from="$priceFrom" class="w-[84%] shrink-0 snap-start scroll-mt-4 only:w-full md:w-auto" data-type="{{ $camper->body_type->urlKey() }}" tabindex="-1" />
+            <x-camper-card :camper="$camper" :price-from="$priceFrom" :comparable="$comparable" class="w-[84%] shrink-0 snap-start scroll-mt-4 only:w-full md:w-auto" data-type="{{ $camper->body_type->urlKey() }}" tabindex="-1" />
         @endforeach
     </div>
     @if ($campers->count() > 1)
