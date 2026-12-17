@@ -12,8 +12,8 @@
 @source not '../../*.md';
 
 @layer base {
-  /* Sekcja otwarta z linku staje pod przyklejonym nagłówkiem (s17-3) */
-  :root { color-scheme: light; scroll-padding-top: var(--header-h); }
+  /* Sekcja otwarta z linku staje pod przyklejonym nagłówkiem i jego linią (s17-3) */
+  :root { color-scheme: light; scroll-padding-top: calc(var(--header-h) + 1px); }
   body { font-family: var(--font-body); font-size: var(--text-body); line-height: var(--text-body--line-height); background: var(--color-surface); color: var(--color-ink); -webkit-font-smoothing: antialiased; }
   h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; }
   p { text-wrap: pretty; }
@@ -64,6 +64,9 @@
   /* Kropka na osi kroków */
   .step-dot { position: absolute; left: -1.84rem; top: .45rem; width: .6rem; height: .6rem; border-radius: 9999px; background: var(--color-ink); }
   @media (min-width: 64rem) { .step-dot { left: -2.34rem; } }
+
+  /* Lista w jednym ciągu, pozycje dzieli kropka */
+  .dot-list li:not(:last-child)::after { content: ' ·'; }
 
   /* Podpis na rogu zdjęcia, np. „zdjęcie poglądowe” */
   .credit { position: absolute; padding: .125rem .5rem; background: var(--color-surface); color: var(--color-ink-muted); font-size: var(--text-small); line-height: var(--text-small--line-height); }

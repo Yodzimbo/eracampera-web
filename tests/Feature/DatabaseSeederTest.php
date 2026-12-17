@@ -3,15 +3,18 @@
 declare(strict_types=1);
 
 use App\Data\YearPeriod;
+use App\Enums\PageKey;
 use App\Enums\PublicationStatus;
 use App\Models\Addon;
 use App\Models\Camper;
 use App\Models\CompanySettings;
 use App\Models\IncludedItem;
+use App\Models\Page;
 use App\Models\RentalTerms;
 use App\Models\Season;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
+use Database\Seeders\PageSeeder;
 use Illuminate\Support\Facades\Storage;
 
 beforeEach(fn () => Storage::fake('public'));
@@ -39,6 +42,19 @@ it('dwa jednakowe auta wpisuje jako jeden kamper, a każde zdjęcie ma plik', fu
         ->and($camper->alternative->name)->toBe('Elnagh Baron 65')
         ->and($camper->photoPaths())->toHaveCount(7);
     Storage::disk('public')->assertExists($camper->photoPaths());
+});
+
+it('strona główna dostaje obrazki zastępcze, ale nie nadpisują one zdjęć z panelu', function () {
+    $this->seed(PageSeeder::class);
+    $page = Page::for(PageKey::Home);
+
+    expect($page->photoPaths())->toHaveCount(4);
+    Storage::disk('public')->assertExists($page->photoPaths());
+
+    $page->update(['content' => [...$page->content, 'hero_photo' => null]]);
+    $this->seed(PageSeeder::class);
+
+    expect(Page::for(PageKey::Home)->photo('hero_photo'))->toBeNull();
 });
 
 it('nie nadpisuje danych wpisanych w panelu', function () {

@@ -1,0 +1,14 @@
+# Strona główna
+
+- **Cele:** pod `/` jest cały ekran s01, a obsługa zmienia jego teksty i zdjęcia w panelu (zgłoszenie #11; kryteria s01-1 do s01-6).
+- **Specyfikacja:** `.ai/specs/2026-12-17-strona-glowna.md`
+
+Status: in-progress
+
+## Wpisy
+
+2026-12-17. Całość z testami: rekord `home` w `pages`, szybki formularz `QuickInquiry` (dwa razy na stronie), wspólny pasek `<x-camper-fleet>`, obrazki zastępcze z `PageSeeder`.
+Szybki formularz to zwykły `<form>` z adresem `/zapytanie`; Livewire tylko sprawdza daty. Dlatego przy awarii i wygasłej sesji klient i tak przechodzi dalej.
+Odstęp pod nagłówkiem przy linkach do sekcji liczy teraz też jego linię (1 px).
+Prawdziwe zdjęcia są tylko w lokalnej bazie. Na serwerze doda je obsługa w panelu, gdy będzie licencja. Animacji z prototypu nie ma, jak na innych podstronach.
+Zostaje przegląd kodu, odbiór wyglądu i zgoda na scalenie.

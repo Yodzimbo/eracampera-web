@@ -2,15 +2,25 @@
 
 declare(strict_types=1);
 
+// Pozostałe teksty strony głównej są w panelu („Strony”).
 return [
     'brand' => 'Era Campera.',
-    'tagline' => 'Twój wyjazd zaczyna się tutaj.',
     'title' => 'Wynajem kamperów Wrocław',
     'description' => 'Kampery czekają w Kamieńcu Wrocławskim, tuż pod Wrocławiem. Na weekend, wakacje albo dłuższą podróż.',
-    'intro' => 'Kampery czekają w Kamieńcu Wrocławskim, tuż pod Wrocławiem.',
-    'intro_hint' => 'Na weekend, wakacje albo dłuższą podróż.',
-    'pricing' => [
-        'title' => 'Ile kosztuje wynajem?',
-        'text' => 'Cena za dobę zależy od sezonu i jest taka sama dla każdego kampera. Wszystkie kwoty są brutto.',
+    'inquiry' => [
+        'title' => 'Zapytaj o termin i cenę',
+        'label' => 'Szybkie zapytanie: daty i liczba osób',
+        'pickup_date' => 'Odbiór',
+        'return_date' => 'Zwrot',
+        'people' => 'Osoby',
+        'not_booking' => 'To zapytanie, a nie rezerwacja. Nic nie płacisz.',
+        'response' => 'Odpowiemy :time z ceną i warunkami.',
+        'campers' => 'Najpierw zobacz kampery',
+    ],
+    'pricing' => 'Ile kosztuje wynajem?',
+    'first_time' => [
+        'kicker' => 'Pierwszy raz kamperem?',
+        'handbook' => 'Twoja Księga Pokładowa jedzie z Tobą.',
+        'link' => 'Poznaj Księgę Pokładową',
     ],
 ];
