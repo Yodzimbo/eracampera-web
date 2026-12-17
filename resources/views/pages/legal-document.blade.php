@@ -25,7 +25,7 @@
                 <x-rich-text :html="$text->intro" class="mt-2 {{ $prose }}" />
             @endif
             @if ($hasAgreement)
-                <p id="wzor-umowy" tabindex="-1" class="mt-4"><a href="{{ route('legal.rental-agreement') }}" class="tlink">{{ __('legal.agreement') }} <x-arrow /></a></p>
+                <p id="wzor-umowy" tabindex="-1" class="mt-4 scroll-mt-4"><a href="{{ route('legal.rental-agreement') }}" class="tlink">{{ __('legal.agreement') }} <x-arrow /></a></p>
             @endif
 
             @if ($text->sections)

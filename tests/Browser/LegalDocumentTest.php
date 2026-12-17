@@ -55,7 +55,8 @@ it('s14-4: link „Zobacz wzór umowy” z cennika pokazuje link do pliku', func
 
     $page = visit('/cennik')->resize(390, 844)->click('Zobacz wzór umowy')->assertPathIs('/ogolne-warunki-najmu')->assertFragmentIs('wzor-umowy');
     $box = $page->script('(() => { const box = document.querySelector("#wzor-umowy a").getBoundingClientRect(); return [box.top, box.bottom]; })()');
-    expect($box[0])->toBeGreaterThanOrEqual($page->script('document.querySelector("header").getBoundingClientRect().bottom'))
+    // Link nie może stać tuż przy nagłówku: ułamek piksela zależy od komputera.
+    expect($box[0])->toBeGreaterThan($page->script('document.querySelector("header").getBoundingClientRect().bottom') + 8)
         ->and($box[1])->toBeLessThanOrEqual(844);
 });
 

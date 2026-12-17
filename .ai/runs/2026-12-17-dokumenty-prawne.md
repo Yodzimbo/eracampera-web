@@ -11,3 +11,5 @@ Status: in-progress
 Spis rozdziałów Księgi jest teraz wspólnym komponentem `<x-contents>`.
 Zatwierdzić da się tylko treść bez pustych pól, notatek i wariantów, z potwierdzeniem przy każdym zapisie. Treści dokumentów nie ma w repozytorium.
 Zostaje przegląd kodu, odbiór wyglądu i zgoda na scalenie. Mapa witryny bez projektów (druga część s14-3) powstaje w #30.
+
+2026-12-17. Test w CI pokazał, że link do PDF z cennika staje tuż pod nagłówkiem (zakładka 0,25 px, lokalnie niewidoczna). Dodany odstęp, test wymaga teraz co najmniej 8 px. Trwa przegląd kodu.
