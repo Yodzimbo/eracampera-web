@@ -3,7 +3,7 @@
 - **Cele:** klient pyta o konkretny kamper bez wychodzenia z jego karty (zgłoszenie #21; kryteria s03-1 do s03-16, s02-2, s07-2, s00-4).
 - **Specyfikacja:** osobnej nie ma, zakres opisują kryteria i prototyp. Formularz: `.ai/specs/implemented/2026-12-17-strona-zapytania.md`
 
-Status: in-progress
+Status: done
 
 ## Wpisy
 
@@ -21,3 +21,5 @@ Po wysłaniu jednego zapytania znikają wszystkie niewysłane z tej karty przegl
 - zapytanie zapisane mimo „Brak sieci”, potem wysłane inne i pierwsze wypełnione od nowa: w bazie są dwa takie same;
 - dwa niewysłane formularze pod tym samym adresem: „wstecz” oddaje tylko ostatnio używany.
 Zostaje odbiór wyglądu i zgoda właściciela na scalenie.
+
+2026-12-17. Wygląd odebrany przez właściciela, zgoda na scalenie PR #40. Dalej: #22, wysyłka zapytań do Vanyard.
