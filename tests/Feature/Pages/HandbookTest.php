@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Enums\HandbookBlockType;
+use App\Enums\LegalDocumentKey;
 use App\Enums\PublicationStatus;
 use App\Models\CompanySettings;
 use App\Models\HandbookChapter;
@@ -76,7 +77,8 @@ it('tytuł fragmentu dostaje dwukropek tylko wtedy, gdy nie kończy się innym z
 })->with([['Co robić', 'Co robić:'], ['Co robić?', 'Co robić?'], ['Uwaga!', 'Uwaga!'], ['Ważne:', 'Ważne:']]);
 
 it('żadna nazwa w spisie nie powtarza adresu innej części strony', function () {
-    foreach (['Rozdziały', 'Rozdziały h2', 'Księga h1', 'Stopka campers', 'Menu mobile', 'Treść', 'Awaria', 'Awaria h2'] as $title) {
+    approvedDocument(LegalDocumentKey::SiteTerms);
+    foreach (['Rozdziały', 'Rozdziały h2', 'Księga h1', 'Stopka campers', 'Stopka terms', 'Menu mobile', 'Treść', 'Awaria', 'Awaria h2'] as $title) {
         HandbookChapter::factory()->create(['short_title' => $title]);
     }
 

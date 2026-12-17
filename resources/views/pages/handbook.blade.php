@@ -11,19 +11,7 @@
                     <p class="min-w-0"><strong class="font-semibold">{{ __('handbook.install.title') }}</strong> {{ __('handbook.install.text') }}</p>
                 </div>
 
-                <nav class="mt-(--space-content)" aria-labelledby="rozdzialy-h2">
-                    <h2 id="rozdzialy-h2" class="text-body font-semibold">{{ __('handbook.index') }}</h2>
-                    <ol class="mt-3 grid gap-x-10 border-b border-line sm:grid-cols-2">
-                        @foreach ($chapters as $chapter)
-                            <li class="min-w-0 border-t border-line">
-                                <a href="#{{ $chapter['anchor'] }}" class="flex min-h-11 items-baseline gap-3 py-2">
-                                    <span class="w-8 shrink-0 text-small text-ink-muted">{{ $loop->iteration }}</span>
-                                    <span class="min-w-0 font-semibold underline decoration-line-strong underline-offset-4 hover:decoration-action">{{ $chapter['short_title'] }}</span>
-                                </a>
-                            </li>
-                        @endforeach
-                    </ol>
-                </nav>
+                <x-contents id="rozdzialy-h2" :title="__('handbook.index')" :items="$chapters->map(fn (array $chapter, int $index): array => ['anchor' => $chapter['anchor'], 'number' => $index + 1, 'title' => $chapter['short_title']])" />
             @endif
         </section>
 

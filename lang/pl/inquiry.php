@@ -33,8 +33,8 @@ return [
     'contact_hint' => 'Podaj e-mail albo telefon (jedno wystarczy).',
     'message_hint' => 'Dokąd jedziecie? Coś, o czym powinniśmy wiedzieć?',
     'message_hint_advice' => 'Powiedz nam, ile osób jedzie, dokąd się wybieracie i jak planujecie podróżować. Podpowiemy, który z naszych kamperów najlepiej pasuje do Waszego wyjazdu.',
-    // Link do polityki prywatności dojdzie z zatwierdzonym dokumentem (#27, s03-17).
-    'consent' => "Zgadzam się na przetwarzanie moich danych w celu odpowiedzi na to zapytanie.\u{00A0}*",
+    'consent' => 'Zgadzam się na przetwarzanie moich danych w celu odpowiedzi na to zapytanie.',
+    'consent_policy' => ['Więcej w', 'polityce prywatności'],
 
     'minimum_hint' => ':season: minimalny najem to :minimum, a Twój termin ma :days. Zapytanie i tak możesz wysłać.',
     'seats' => ':camper ma :count miejsce|:camper ma :count miejsca|:camper ma :count miejsc',

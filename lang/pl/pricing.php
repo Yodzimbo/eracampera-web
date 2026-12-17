@@ -103,6 +103,9 @@ return [
         'location' => ['Kamieniec Wrocławski', 'odbiór i zwrot'],
         'pets' => 'Zwierzęta',
         'pet_fee' => 'opłata :amount',
+        'intro_with_documents' => 'Jeszcze przed rezerwacją możesz poznać najważniejsze warunki najmu i spokojnie zapoznać się z dokumentami.',
         'closing' => 'Poznajesz zasady, zanim podejmiesz decyzję.',
+        'terms_link' => 'Zobacz ogólne warunki najmu',
+        'agreement_link' => 'Zobacz wzór umowy',
     ],
 ];
