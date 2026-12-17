@@ -71,15 +71,15 @@
         @if ($page->advance() || $page->cancellation())
             <x-page-section id="zadatek-h2" :title="__('pricing.titles.payment')">
                 @foreach (array_filter([$page->advance(), $page->cancellation()]) as $text)
-                    <p class="mt-4 max-w-4xl">{{ $text }}</p>
+                    <p class="mt-4">{{ $text }}</p>
                 @endforeach
             </x-page-section>
         @endif
 
         @if ($extraCharges)
             <x-page-section id="oplaty-dodatkowe-h2" :title="__('pricing.titles.extra_charges')">
-                <p class="mt-4 max-w-4xl">{{ __('pricing.extra_charges.intro') }}</p>
-                <x-amounts :rows="$extraCharges" class="mt-6 max-w-4xl" />
+                <p class="mt-4">{{ __('pricing.extra_charges.intro') }}</p>
+                <x-amounts :rows="$extraCharges" class="mt-6" />
                 <p class="mt-3 text-small text-ink-muted">{{ __('pricing.extra_charges.full_list') }}</p>
             </x-page-section>
         @endif

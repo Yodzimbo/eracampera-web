@@ -3,7 +3,7 @@
 - **Cele:** klient w trasie szybko znajduje instrukcję i telefon awaryjny, a obsługa zmienia rozdziały w panelu (zgłoszenie #26; kryteria s13-1, s13-2, s13-4).
 - **Specyfikacja:** `.ai/specs/implemented/2026-12-17-ksiega-pokladowa.md`
 
-Status: in-progress
+Status: done
 
 ## Wpisy
 

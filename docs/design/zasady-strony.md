@@ -42,7 +42,7 @@ Zebrane z przeglądu strony głównej i karty kampera z właścicielami, 13.12.2
 ## 5. Układ i treść sekcji
 
 - **Tytuły nie leżą na zdjęciach,** z wyjątkiem hero strony głównej (tytuł na niebie, kontrast zmierzony). Tekst stoi pod zdjęciem albo obok niego.
-- **Opis pod tytułem sekcji idzie na pełną szerokość treści** (bez wąskiej kolumny). Tak samo cała treść rozdziałów Księgi Pokładowej (decyzja właściciela, 2026-12-17, #26), inaczej niż w prototypie.
+- **Opis pod tytułem sekcji idzie na pełną szerokość treści** (bez wąskiej kolumny). Tak samo treść podstron: Księga Pokładowa, odpowiedzi FAQ, kroki „Jak to działa”, teksty cennika i tabela parametrów na karcie kampera (decyzja właściciela, 2026-12-17), inaczej niż w prototypie.
 - **Wyrównanie:** do lewej. Wyśrodkowane są tylko wstęp pod hero i tytuł finału (na środku pola obok karty zapytania). Wyjątek: strona 404 (s15) ma wyśrodkowany tekst i link, a pod nimi rysunek kampera na dole okna (decyzja właściciela, 2026-12-16, #7). Drugi wyjątek: dopóki strona główna nie ma zdjęcia (do #11), wstęp jest do lewej, pod tytułem (decyzja właściciela, 2026-12-16, #12).
 - **Hero na telefonie** (D73): wysoki kadr (ok. 3/4 ekranu) z tytułem na niebie, jak w K2.
 - **Nagłówek poniżej 360 px** (D73): napis „Era Campera” ukryty wizualnie, zostaje znak logo, przycisk zapytania i menu.
