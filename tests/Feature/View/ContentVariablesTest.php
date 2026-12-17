@@ -21,13 +21,15 @@ it('pomija zdanie albo akapit bez wartości, a resztę zostawia', function () {
     expect((string) $variables->text("Pierwsze.\r\n\r\nKaucja: {kaucja}.\nTrzecie."))->toBe('Pierwsze. Trzecie.')
         ->and((string) $variables->text('{dokumenty}'))->toBe('')->and((string) $variables->text(null))->toBe('')
         ->and($variables->html('<p>Pierwszy.</p><ul><li><p>{kaucja}</p></li><li><p>Drugi</p></li></ul>'))->toBe('<p>Pierwszy.</p><ul><li><p>Drugi</p></li></ul>')
+        ->and($variables->html('<p>Pierwszy.</p><ul><li><p>{kaucja}</p></li></ul>'))->toBe('<p>Pierwszy.</p>')
+        ->and($variables->html('<h2>Kaucja wynosi {kaucja}.</h2><p>Drugi.</p>'))->toBe('<p>Drugi.</p>')
         ->and($variables->html('<p>{kaucja}</p>'))->toBeNull()->and($variables->html(null))->toBeNull();
 });
 
 it('zero i całość płatna z góry nie tworzą zdań bez sensu', function () {
-    RentalTerms::current()->update(['advance_percent' => 100, 'balance_due_days' => 0, 'min_license_years' => 1, 'pickup_documents' => ['prawo jazdy']]);
+    RentalTerms::current()->update(['advance_percent' => 100, 'balance_due_days' => 0, 'deposit_grosze' => 0, 'min_license_years' => 1, 'pickup_documents' => ['prawo jazdy']]);
 
     expect(ContentVariables::current()->values)->toMatchArray([
-        'zadatek' => '100%', 'doplata' => null, 'termin_doplaty' => null, 'liczba_aut' => null, 'staz_prawa_jazdy' => '1 rok', 'dokumenty' => 'prawo jazdy',
+        'zadatek' => '100%', 'doplata' => null, 'termin_doplaty' => null, 'kaucja' => null, 'liczba_aut' => null, 'staz_prawa_jazdy' => '1 rok', 'dokumenty' => 'prawo jazdy',
     ]);
 });

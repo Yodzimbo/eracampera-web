@@ -66,6 +66,9 @@ class PhotoFields
                 ->trim()
                 ->helperText('Co widać na zdjęciu. Czytają go osoby niewidome i wyszukiwarka.')
                 ->maxLength(255)
+                // Zmienne z tekstów stron tu nie działają, więc nawias wyszedłby na stronę.
+                ->rule('not_regex:/[{}]/')
+                ->validationMessages(['not_regex' => 'Opisz zdjęcie zwykłym tekstem, bez nawiasów { }.'])
                 // Bez required(): po usunięciu zdjęcia przeglądarka dalej żądałaby opisu i blokowała zapis.
                 ->requiredWith('path')
                 ->markAsRequired(fn (Get $get): bool => filled($get('path'))),

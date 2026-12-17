@@ -1,4 +1,4 @@
-<footer class="bg-surface-alt pb-8 pt-2 text-small lg:pt-16">
+<footer class="bg-surface-alt pb-8 pt-2 text-small wrap-anywhere lg:pt-16">
     <div class="wrap">
         <div class="grid grid-cols-2 gap-8 border-t border-line-strong pt-10 lg:grid-cols-12 lg:border-0 lg:pt-0">
             <div class="col-span-2 min-w-0 lg:col-span-4">

@@ -28,7 +28,7 @@
                         </table>
 
                         <h2 style="margin: 0 0 12px; font-size: 16px;">{{ __('inquiry.sent.steps_title') }}</h2>
-                        @foreach ($steps as $title => $text)
+                        @foreach ($steps as ['title' => $title, 'text' => $text])
                             <p style="margin: 0 0 16px;"><strong>{{ $loop->iteration }}. {{ $title }}</strong><br><span style="color: #6A5444;">{{ $text }}</span></p>
                         @endforeach
 

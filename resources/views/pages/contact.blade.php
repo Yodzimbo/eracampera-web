@@ -6,7 +6,7 @@
     ]);
     $map = $page->photo('map_photo');
 @endphp
-<x-layout :title="$page->seo_title ?? __('pages.contact.seo_title')" :description="$page->seo_description ?? __('pages.contact.description')">
+<x-layout :title="$page->seo_title ?: __('pages.contact.seo_title')" :description="$page->seo_description ?: __('pages.contact.description')">
     <div class="wrap pb-(--space-section) wrap-anywhere">
         <section class="pt-(--space-section)" aria-labelledby="kontakt-h1">
             <x-page-header id="kontakt-h1" :title="__('pages.contact.title')" :breadcrumb="__('pages.contact.breadcrumb')">{{ $variables->text($page->text('intro')) }}</x-page-header>

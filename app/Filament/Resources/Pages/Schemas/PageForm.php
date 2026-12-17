@@ -39,8 +39,8 @@ class PageForm
                 Section::make('Wyszukiwarka')
                     ->description('Puste pola strona uzupełni sama.')
                     ->components([
-                        TextInput::make('seo_title')->label('Tytuł w Google')->maxLength(70),
-                        TextInput::make('seo_description')->label('Opis w Google')->helperText('Najlepiej 140–155 znaków.')->maxLength(160),
+                        self::plain('seo_title')->label('Tytuł w Google')->maxLength(70),
+                        self::plain('seo_description')->label('Opis w Google')->helperText('Najlepiej 140–155 znaków.')->maxLength(160),
                     ]),
             ]);
     }
@@ -96,7 +96,7 @@ class PageForm
     private static function variables(): Section
     {
         return Section::make('Zmienne')
-            ->description('Zamiast liczby wpisz w tekście zmienną. Wartości zmienisz w „Warunkach najmu” i „Danych firmy”. Zdanie ze zmienną bez wartości nie pokaże się na stronie.')
+            ->description('Zamiast liczby wpisz w polu „Tekst” zmienną. Wartości zmienisz w „Warunkach najmu” i „Danych firmy”. Zdanie ze zmienną bez wartości nie pokaże się na stronie.')
             ->collapsed()
             ->components([
                 TextEntry::make('variables')
@@ -106,6 +106,15 @@ class PageForm
                         ->values()->all())
                     ->listWithLineBreaks(),
             ]);
+    }
+
+    /** Krótkie pole bez zmiennych: tytuł nie może zniknąć tylko dlatego, że brakuje wartości. */
+    private static function plain(string $name): TextInput
+    {
+        return TextInput::make($name)
+            ->trim()
+            ->rule('not_regex:/[{}]/')
+            ->validationMessages(['not_regex' => 'W tym polu zmienne nie działają. Wpisz zwykły tekst.']);
     }
 
     private static function text(string $name): Textarea
@@ -124,7 +133,7 @@ class PageForm
             ->defaultItems(0)
             ->maxItems(12)
             ->schema([
-                TextInput::make('title')->label('Tytuł')->trim()->required()->maxLength(80),
+                self::plain('title')->label('Tytuł')->required()->maxLength(80),
                 self::text('text')->label('Tekst')->required(),
             ]);
     }

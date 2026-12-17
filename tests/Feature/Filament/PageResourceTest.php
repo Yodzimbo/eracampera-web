@@ -81,7 +81,7 @@ describe('obsługa', function () {
         $this->get('/jak-to-dziala')->assertSeeTextInOrder(['Nowy wstęp.', 'Jedyny krok', 'Dzwonisz.', 'Latarka'])->assertDontSeeText('Krok 2');
     });
 
-    it('nie przyjmuje zmiennej z literówką', function (PageKey $key, array $data, string $field) {
+    it('nie przyjmuje zmiennej z literówką ani tam, gdzie zmienne nie działają', function (PageKey $key, array $data, string $field) {
         $undo = Repeater::fake();
 
         livewire(EditPage::class, ['record' => Page::for($key)->id])->fillForm($data)->call('save')->assertHasFormErrors([$field]);
@@ -92,6 +92,10 @@ describe('obsługa', function () {
         'lista' => [PageKey::HowItWorks, ['content.packing' => ['{dokument}']], 'content.packing.0'],
         'niedomknięty nawias' => [PageKey::Contact, ['content.intro' => 'Odpiszemy {czas_odpowiedzi.'], 'content.intro'],
         'zmienna pogrubiona w połowie' => [PageKey::About, ['content.who_text' => '<p>{kau<strong>cja}</strong></p>'], 'content.who_text'],
+        'tytuł kroku' => [PageKey::HowItWorks, ['content.steps' => [['title' => 'Kaucja {kaucja}', 'text' => 'Wpłacasz.']]], 'content.steps.0.title'],
+        'tytuł w Google' => [PageKey::About, ['seo_title' => 'Kaucja {kaucja}'], 'seo_title'],
+        'opis w Google' => [PageKey::About, ['seo_description' => 'Mamy {liczba_aut}'], 'seo_description'],
+        'opis zdjęcia' => [PageKey::Contact, ['content.map_photo.path' => UploadedFile::fake()->image('mapa.jpg', 80, 50), 'content.map_photo.alt' => '{liczba_aut}'], 'content.map_photo.alt'],
         'edytor' => [PageKey::About, ['content.who_text' => '<p>{Kaucja}</p>'], 'content.who_text'],
     ]);
 
@@ -112,6 +116,18 @@ describe('obsługa', function () {
 
         expect($page->refresh()->photo('map_photo'))->toBeNull();
         Storage::disk('public')->assertMissing($photo['path']);
+    });
+
+    it('s11-2, s00-8: „Kto za tym stoi” i pola dla Google z panelu pokazują się na stronie', function () {
+        livewire(EditPage::class, ['record' => Page::for(PageKey::About)->id])
+            ->fillForm([
+                'content.team_text' => '<p>Anna i Jan</p>', 'content.team_photo.path' => UploadedFile::fake()->image('my.jpg', 800, 500), 'content.team_photo.alt' => 'Anna i Jan przy kamperze',
+                'seo_title' => ' Własny tytuł ', 'seo_description' => '  ',
+            ])
+            ->call('save')->assertHasNoFormErrors();
+
+        $this->get('/o-nas')->assertSeeTextInOrder(['Kto za tym stoi', 'Anna i Jan'])->assertSee('alt="Anna i Jan przy kamperze"', escape: false)
+            ->assertSee('<title>Własny tytuł – EraCampera</title>', escape: false)->assertSee('content="EraCampera to wypożyczalnia', escape: false);
     });
 
     it('pusty edytor zapisuje brak tekstu', function () {

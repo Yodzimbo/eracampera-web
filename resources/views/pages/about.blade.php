@@ -2,9 +2,9 @@
 @php
     $who = $variables->html($page->text('who_text'));
     $team = $variables->html($page->text('team_text'));
-    $values = collect($page->items('values'))->mapWithKeys(fn (array $value): array => [$value['title'] => $variables->text($value['text'])])->filter->isNotEmpty();
+    $values = $variables->boxes($page->items('values'));
 @endphp
-<x-layout :title="$page->seo_title ?? __('pages.about.seo_title')" :description="$page->seo_description ?? __('pages.about.description')">
+<x-layout :title="$page->seo_title ?: __('pages.about.seo_title')" :description="$page->seo_description ?: __('pages.about.description')">
     <div class="wrap pb-(--space-section) wrap-anywhere">
         <section class="pt-(--space-section)" aria-labelledby="o-nas-h1">
             <x-page-header id="o-nas-h1" :title="__('pages.about.title')" :breadcrumb="__('pages.about.breadcrumb')">{{ $variables->text($page->text('intro')) }}</x-page-header>
@@ -22,10 +22,10 @@
             </x-photo-text>
         @endif
 
-        @if ($values->isNotEmpty())
+        @if ($values)
             <x-page-section id="jak-pracujemy-h2" :title="__('pages.about.values')">
                 <dl class="mt-6 grid gap-x-10 gap-y-6 lg:grid-cols-3">
-                    @foreach ($values as $title => $text)
+                    @foreach ($values as ['title' => $title, 'text' => $text])
                         <x-info-box :title="$title"><dd class="mt-1 text-ink-muted">{{ $text }}</dd></x-info-box>
                     @endforeach
                 </dl>

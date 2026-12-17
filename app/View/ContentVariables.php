@@ -39,7 +39,7 @@ readonly class ContentVariables
             'wiek_kierowcy' => self::count('units.years', $terms->min_driver_age),
             'staz_prawa_jazdy' => self::count('units.years', $terms->min_license_years),
             'dokumenty' => Arr::join($terms->pickup_documents, ', ', ' i ') ?: null,
-            'kaucja' => $terms->deposit_grosze === null ? null : Price::format($terms->deposit_grosze),
+            'kaucja' => $terms->deposit_grosze ? Price::format($terms->deposit_grosze) : null,
             'zwrot_kaucji' => self::count('units.within_business_days', $terms->deposit_return_days),
             'rozliczenie_kaucji' => self::count('units.within_business_days', $terms->deposit_settlement_days),
             'zadatek' => $advance === null ? null : "{$advance}%",
@@ -74,11 +74,25 @@ readonly class ContentVariables
         return new HtmlString(Str::ucfirst(implode(' ', array_map(fn (string $line): string => $this->fill(e($line), linkPhone: true), $lines))));
     }
 
-    /** Tekst z edytora. Brak wartości usuwa cały akapit. Wynik pokazuje <x-rich-text>, który go oczyszcza. */
+    /**
+     * Kroki albo zasady z panelu. Pozycja, w której nie zostało żadne zdanie, znika.
+     *
+     * @param  list<array{title: string, text: string}>  $boxes
+     * @return list<array{title: string, text: HtmlString}>
+     */
+    public function boxes(array $boxes): array
+    {
+        $filled = array_map(fn (array $box): array => ['title' => $box['title'], 'text' => $this->text($box['text'])], $boxes);
+
+        return array_values(array_filter($filled, fn (array $box): bool => $box['text']->isNotEmpty()));
+    }
+
+    /** Tekst z edytora. Brak wartości usuwa cały akapit, także wklejony nagłówek albo komórkę tabeli. Wynik pokazuje <x-rich-text>, który go oczyszcza. */
     public function html(?string $html): ?string
     {
-        $complete = preg_replace_callback('~<p\b[^>]*>.*?</p>~su', fn (array $match): string => $this->isComplete($match[0]) ? $match[0] : '', (string) $html);
-        $filled = $this->fill((string) preg_replace('~<li\b[^>]*>\s*</li>~u', '', (string) $complete), linkPhone: false);
+        $complete = preg_replace_callback('~<(p|h[1-6]|td|th)\b[^>]*>.*?</\1>~su', fn (array $match): string => $this->isComplete($match[0]) ? $match[0] : '', (string) $html);
+        $withoutEmptyItems = preg_replace(['~<li\b[^>]*>\s*</li>~u', '~<(ul|ol)\b[^>]*>\s*</\1>~u'], '', (string) $complete);
+        $filled = $this->fill((string) $withoutEmptyItems, linkPhone: false);
 
         return blank(strip_tags($filled)) ? null : $filled;
     }

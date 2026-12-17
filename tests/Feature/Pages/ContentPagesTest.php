@@ -3,7 +3,9 @@
 declare(strict_types=1);
 
 use App\Enums\PageKey;
+use App\Enums\PublicationStatus;
 use App\Models\Addon;
+use App\Models\Camper;
 use App\Models\CompanySettings;
 use App\Models\IncludedItem;
 use App\Models\Page;
@@ -33,6 +35,7 @@ it('s08-1, s08-2: „Jak to działa” ma 7 kroków, obie listy i wymagania z li
     ]);
     IncludedItem::factory()->create(['name' => 'Markiza']);
     Addon::factory()->count(2)->sequence(['name' => 'Pościel'], ['name' => 'Rowery'])->create();
+    Addon::factory()->create(['name' => 'Ekspres', 'status' => PublicationStatus::Draft]);
 
     $html = (string) $this->get('/jak-to-dziala')->assertOk()->assertSeeTextInOrder([
         'Jak wynająć kampera krok po kroku',
@@ -47,7 +50,7 @@ it('s08-1, s08-2: „Jak to działa” ma 7 kroków, obie listy i wymagania z li
         'Wolisz zadzwonić?', '600 700 800',
     ])->getContent();
 
-    expect(mainText($html))->not->toContain('{');
+    expect(mainText($html))->not->toContain('{')->not->toContain('Ekspres');
     expect(linksIn($html, 'main'))->toContain(['Sprawdź wolny termin', route('inquiries.create')], ['600 100 200', 'tel:+48600100200']);
 });
 
@@ -56,6 +59,15 @@ it('bez wartości w panelu znikają zdania, a nie całe strony, i żadna zmienna
 
     expect(mainText($html))->not->toContain('{')->not->toContain('}');
 })->with(['/jak-to-dziala', '/o-nas', '/kontakt']);
+
+it('kroki i zasady o tym samym tytule pokazują się wszystkie', function () {
+    $boxes = [['title' => 'Odbiór', 'text' => 'Pierwszy.'], ['title' => 'Odbiór', 'text' => 'Drugi.']];
+    changePage(PageKey::HowItWorks, ['steps' => $boxes]);
+    changePage(PageKey::About, ['values' => $boxes]);
+
+    $this->get('/jak-to-dziala')->assertSeeTextInOrder(['Krok 1', 'Odbiór', 'Pierwszy.', 'Krok 2', 'Odbiór', 'Drugi.']);
+    $this->get('/o-nas')->assertSeeTextInOrder(['Odbiór', 'Pierwszy.', 'Odbiór', 'Drugi.']);
+});
 
 it('krok bez żadnego zdania i pusta lista znikają', function () {
     $this->get('/jak-to-dziala')->assertSeeText('Krok 6')->assertDontSeeText('Krok 7')->assertDontSeeText('Zwrot kaucji')->assertSeeText('Spakuj ze sobą');
@@ -68,6 +80,7 @@ it('krok bez żadnego zdania i pusta lista znikają', function () {
 it('s11-1: „O nas” liczy auta i modele z opublikowanych kamperów', function () {
     publishedCamper(['model_name' => 'Baron 573', 'slug' => 'baron-573', 'class_key' => 'baron-573', 'units_count' => 2]);
     publishedCamper(['model_name' => 'Baron 65', 'slug' => 'baron-65', 'class_key' => 'baron-65', 'units_count' => 1]);
+    Camper::factory()->create(['status' => PublicationStatus::Draft, 'units_count' => 5]);
 
     $html = (string) $this->get('/o-nas')->assertOk()->assertSeeTextInOrder([
         'O EraCampera', 'Kim jesteśmy', 'Mamy własne kampery: 3 auta, 2 modele.', 'Jak pracujemy', '3 auta, za które odpowiadamy', 'Bez niespodzianek.',
@@ -93,6 +106,14 @@ it('„O nas” bez treści pokazuje sam tytuł i przyciski', function () {
     changePage(PageKey::About, ['who_text' => null, 'values' => []]);
 
     $this->get('/o-nas')->assertOk()->assertSeeText('O EraCampera')->assertDontSeeText('Kim jesteśmy')->assertDontSeeText('Jak pracujemy');
+});
+
+it('HTML wpisany w opis dojazdu i w „Kto za tym stoi” nie działa na stronie', function () {
+    CompanySettings::current()->update(['directions' => '<img src=x onerror=alert(1)>', 'customer_parking' => '<img src=x onerror=alert(2)>']);
+    changePage(PageKey::About, ['team_text' => '<p>Anna<img src=x onerror=alert(3)></p>', 'team_photo' => PHOTO]);
+
+    $this->get('/kontakt')->assertDontSee('<img src=x', escape: false)->assertSeeText('<img src=x onerror=alert(1)>')->assertSeeText('<img src=x onerror=alert(2)>');
+    $this->get('/o-nas')->assertSeeText('Anna')->assertDontSee('alert(3)', escape: false);
 });
 
 it('tekst z edytora przechodzi oczyszczanie', function () {

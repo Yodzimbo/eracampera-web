@@ -1,6 +1,6 @@
 {{-- Jak to działa (s08). Kroki, w których brakuje wszystkich wartości z panelu, się nie pokazują. --}}
 @php
-    $steps = collect($page->items('steps'))->mapWithKeys(fn (array $step): array => [$step['title'] => $variables->text($step['text'])])->filter->isNotEmpty();
+    $steps = $variables->boxes($page->items('steps'));
     $packing = collect($page->items('packing'))->map($variables->text(...))->filter->isNotEmpty();
     $requirements = array_filter([
         'driver_age' => $terms->min_driver_age ? __('pages.how_it_works.driver_age_text', ['years' => trans_choice('units.years', $terms->min_driver_age)]) : null,
@@ -8,13 +8,13 @@
         'deposit' => $terms->deposit_grosze ? __('pages.how_it_works.deposit_text', ['amount' => \App\View\Components\Price::format($terms->deposit_grosze)]) : null,
     ]);
 @endphp
-<x-layout :title="$page->seo_title ?? __('pages.how_it_works.seo_title')" :description="$page->seo_description ?? __('pages.how_it_works.description')">
+<x-layout :title="$page->seo_title ?: __('pages.how_it_works.seo_title')" :description="$page->seo_description ?: __('pages.how_it_works.description')">
     <div class="wrap pb-(--space-section) wrap-anywhere">
         <section class="pt-(--space-section)" aria-labelledby="jak-h1">
             <x-page-header id="jak-h1" :title="__('pages.how_it_works.title')" :breadcrumb="__('pages.how_it_works.breadcrumb')">{{ $variables->text($page->text('intro')) }}</x-page-header>
         </section>
 
-        @if ($steps->isNotEmpty())
+        @if ($steps)
             <x-page-section id="kroki-h2" :title="__('pages.how_it_works.steps')">
                 <x-steps :steps="$steps" class="mt-(--space-content) max-w-4xl" />
             </x-page-section>

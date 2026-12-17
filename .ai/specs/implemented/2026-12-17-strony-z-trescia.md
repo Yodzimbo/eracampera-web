@@ -25,6 +25,7 @@ Trzy nowe strony o stałym układzie. Teksty i zdjęcia obsługa zmienia w panel
 
 - Wartości biorą się z „Danych firmy”, „Warunków najmu” i kamperów. Panel pokazuje listę zmiennych z obecną wartością i nie przyjmuje nieznanych.
 - Każde zdanie pola tekstowego stoi w osobnym wierszu. Zdanie ze zmienną bez wartości nie pokazuje się klientowi. W edytorze „Kim jesteśmy” działa to na cały akapit. Krok bez żadnego zdania znika.
+- Tytuły, pola dla Google i opisy zdjęć są zwykłym tekstem. Panel nie przyjmuje w nich nawiasów `{ }`.
 
 ## 📝 Dokumenty na odbiór (s08-2)
 
