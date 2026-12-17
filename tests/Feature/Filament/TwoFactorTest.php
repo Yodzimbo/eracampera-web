@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Enums\LegalDocumentKey;
+use App\Models\LegalDocument;
 use App\Models\User;
 use Filament\Auth\Pages\Login;
 use Filament\Facades\Filament;
@@ -15,6 +17,13 @@ it('konto bez aplikacji z kodami musi ją dodać, zanim zobaczy panel', function
     actingAs(User::factory()->staff()->withoutTwoFactor()->create());
 
     $this->get('/admin')->assertRedirect(Filament::getSetUpRequiredMultiFactorAuthenticationUrl());
+});
+
+it('konto bez aplikacji z kodami nie widzi też podglądu dokumentu, który nie jest stroną panelu', function () {
+    actingAs(User::factory()->staff()->withoutTwoFactor()->create());
+
+    $this->get(route('filament.admin.legal-documents.preview', LegalDocument::for(LegalDocumentKey::PrivacyPolicy)))
+        ->assertRedirect(Filament::getSetUpRequiredMultiFactorAuthenticationUrl());
 });
 
 it('konto z aplikacją z kodami widzi panel i może zmienić drugi składnik w profilu', function () {

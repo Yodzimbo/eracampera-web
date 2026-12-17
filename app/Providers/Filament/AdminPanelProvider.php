@@ -62,9 +62,12 @@ class AdminPanelProvider extends PanelProvider
             ->authMiddleware([
                 Authenticate::class,
             ])
-            // Projekt dokumentu widać tylko tutaj, po zalogowaniu (s14-2).
-            ->authenticatedRoutes(function (): void {
-                Route::get('/legal-documents/{document}/preview', [LegalDocumentController::class, 'preview'])->name('legal-documents.preview');
+            // Projekt dokumentu widać tylko tutaj, po zalogowaniu (s14-2). Wymaganego kodu z aplikacji
+            // Filament pilnuje tylko na swoich stronach, więc własna trasa dokłada go sama (#30).
+            ->authenticatedRoutes(function (Panel $panel): void {
+                Route::get('/legal-documents/{document}/preview', [LegalDocumentController::class, 'preview'])
+                    ->middleware($panel->getMultiFactorAuthenticationRequiredMiddleware())
+                    ->name('legal-documents.preview');
             });
     }
 }

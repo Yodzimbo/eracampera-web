@@ -69,3 +69,4 @@ Jedna linia na wniosek, najnowsze na górze: data, co się stało, jak tego unik
 - 2026-12-16: `boost:install` dopisuje te same zasady do `CLAUDE.md` i `AGENTS.md`. `CLAUDE.md` ma zostać samym `@AGENTS.md`; aktualizuj przez `boost:update`.
 - 2026-12-16: Tailwind 4 czyta klasy ze wszystkich plików repozytorium. Katalogi z makietami i dokumentacją wyklucza `@source not` w `resources/css/app.css`; nowe katalogi spoza aplikacji dopisz tam.
 - 2026-12-16: `package.json` ma `"type": "module"`. Skrypty CommonJS (`require`) potrzebują własnego `package.json` z `"type": "commonjs"`, jak w `prototypes/makiety/testy/`.
+- 2026-12-17: wymagany kod z aplikacji Filament dokłada tylko do swoich stron. Własna trasa w `authenticatedRoutes()` wpuszczała konto bez aplikacji, więc ma middleware z `$panel->getMultiFactorAuthenticationRequiredMiddleware()`, jak podgląd dokumentu.

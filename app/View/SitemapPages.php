@@ -30,7 +30,7 @@ class SitemapPages
 
         $documents = LegalDocument::query()->approved()->get()
             ->reject(fn (LegalDocument $document): bool => $document->key->isFile())
-            ->sortBy(fn (LegalDocument $document): int|string|false => array_search($document->key, LegalDocumentKey::cases(), true))
+            ->sortBy(fn (LegalDocument $document): int|false => array_search($document->key, LegalDocumentKey::cases(), true))
             ->map(fn (LegalDocument $document): string => $document->key->url());
 
         return [
