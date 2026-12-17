@@ -103,6 +103,8 @@ it('srv-1, srv-9: serwer odrzuca złe wartości, także wysłane z pominięciem 
     'imię z jednej litery' => [['name' => ' A. '], 'name', 'Podaj imię i nazwisko.'],
     'za długie imię' => [['name' => str_repeat('a', 201)], 'name', 'najwyżej 200 znaków'],
     'e-mail bez domeny' => [['email' => 'anna@example'], 'email', 'Sprawdź adres e-mail.'],
+    'reklama w nawiasie w adresie' => [['email' => 'anna@(reklama.example)example.com'], 'email', 'Sprawdź adres e-mail.'],
+    'reklama w cudzysłowie w adresie' => [['email' => '"reklama.example"@example.com'], 'email', 'Sprawdź adres e-mail.'],
     'za długi telefon' => [['phone' => str_repeat('1', 41)], 'phone', 'najwyżej 40 znaków'],
     'za długa wiadomość' => [['message' => str_repeat('a', 5001)], 'message', 'najwyżej 5000 znaków'],
     'nieznany kamper' => [['camper' => 'baron-999'], 'camper', 'Tego kampera nie ma już na stronie.'],

@@ -81,7 +81,7 @@ class InquiryFields extends Form
             'people' => ['required', Rule::in(self::peopleOptions($campers))],
             'name' => ['bail', 'required', 'regex:/\p{L}.*\p{L}/u', 'max:200'],
             'contact' => ['required'],
-            'email' => ['bail', 'nullable', 'max:255', 'email', 'regex:/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/'],
+            'email' => ['bail', 'nullable', 'max:255', 'email', 'regex:/^[^\s@"()<>\[\]]+@[^\s@"()<>\[\]]+\.[^\s@"()<>\[\]]{2,}$/'],
             'phone' => ['bail', 'nullable', 'max:40', $this->phoneRule(...)],
             'message' => ['max:5000'],
             'consent' => ['accepted'],

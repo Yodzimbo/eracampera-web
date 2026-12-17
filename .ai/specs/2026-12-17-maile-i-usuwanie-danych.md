@@ -20,10 +20,10 @@ Po zapisaniu zapytania z kolejki wychodzą dwa maile: kopia do firmy i, jeśli k
 - Błąd wysyłki nie zmienia tego, co widzi klient. Każdy mail ma własne zadanie i 7 prób przez około 21 godzin, jak wysyłka do Vanyard. Po ostatniej próbie w logu jest błąd z numerem zgłoszenia, bez danych klienta.
 - Bez adresu firmy w panelu kopia nie wychodzi, a w logu jest błąd. Zapytanie jest w panelu.
 - Te same dane wysłane drugi raz nie wysyłają maili ponownie.
-- Gdy maile zaczęły już wychodzić, poprawka klienta jest nowym zapytaniem, tak jak po rozpoczęciu wysyłki do Vanyard. Dostaje własne maile, a w nich jest informacja, że zastępuje poprzednie.
+- Gdy maile zaczęły już wychodzić, poprawka klienta jest nowym zapytaniem, tak jak po rozpoczęciu wysyłki do Vanyard. Dostaje własne maile, a w nich jest informacja, że zastępuje poprzednie. Jeśli stary mail czekał na kolejną próbę, klient już go nie dostaje, a kopia do firmy ma tytuł „Nieaktualne zapytanie” i numer nowego.
 - Potwierdzenie na stronie pokazuje zdanie o mailu tylko wtedy, gdy klient podał e-mail (s05-4).
 
-**Ochrona przed spamem.** W mailu do klienta nie ma imienia ani wiadomości. Adres w formularzu może być cudzy, a to jedyne pola z dowolnym tekstem: ktoś mógłby przez nie rozsyłać reklamy z adresu firmy.
+**Ochrona przed spamem.** W mailu do klienta nie ma imienia ani wiadomości. Adres w formularzu może być cudzy, a to pola z dowolnym tekstem: ktoś mógłby przez nie rozsyłać reklamy z adresu firmy. Formularz nie przyjmuje też adresów e-mail z nawiasami i cudzysłowami, w których mieści się dowolny tekst. Dopisek po „+” w adresie zostaje, bo i tak jest w nagłówku maila.
 
 ## 📝 Usuwanie danych
 
@@ -49,6 +49,7 @@ Takiego zapytania nie można już wysłać do Vanyard ani mailem, nie liczy się
 ## 📝 Risks & Impact Review
 
 - **Kopie poza stroną:** 90 dni obejmuje bazę strony. Maile w skrzynce firmy, dane w Vanyard i kopie zapasowe mają własne zasady. Opisze je polityka prywatności (#27).
+- **Wolny serwer poczty:** limity rosną po kolei: serwer 60 s, zadanie 120 s, `retry_after` kolejki 240 s. Po przekroczeniu 120 s zadanie wraca co 4 minuty, więc 7 prób trwa wtedy około pół godziny zamiast 21 godzin.
 - **Podwójny mail:** gdy serwer przerwie zadanie tuż po wysłaniu, mail może wyjść drugi raz. Lepsze to niż brak maila.
 - **Migracja:** `down()` usuwa kolumny, a puste imiona zamienia na pusty tekst.
 

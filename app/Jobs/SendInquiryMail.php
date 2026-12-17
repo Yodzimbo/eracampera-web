@@ -27,7 +27,7 @@ class SendInquiryMail implements ShouldQueue
 
     public int $tries = 7;
 
-    public int $timeout = 60;
+    public int $timeout = 120;
 
     public function __construct(public Inquiry $inquiry, public InquiryRecipient $recipient) {}
 
@@ -81,15 +81,17 @@ class SendInquiryMail implements ShouldQueue
     private function send(Inquiry $inquiry): void
     {
         $company = CompanySettings::current();
+        // Gdy mail czekał na kolejną próbę, klient mógł już poprawić dane, a maile o poprawce wyszły wcześniej.
+        $correction = Inquiry::query()->where('corrected_ref', $inquiry->external_ref)->value('external_ref');
 
         if ($this->recipient === InquiryRecipient::Customer) {
-            if ($inquiry->email !== null) {
+            if ($inquiry->email !== null && $correction === null) {
                 Mail::to($inquiry->email)->send(new InquiryConfirmation($inquiry, $company));
             }
         } elseif ($company->email === null) {
             $this->fail('W danych firmy w panelu nie ma adresu e-mail, więc kopia zapytania nie wyszła.');
         } else {
-            Mail::to($company->email)->send(new InquiryCopy($inquiry));
+            Mail::to($company->email)->send(new InquiryCopy($inquiry, $correction));
         }
     }
 }

@@ -47,8 +47,9 @@ return [
             'port' => env('MAIL_PORT', 2525),
             'username' => env('MAIL_USERNAME'),
             'password' => env('MAIL_PASSWORD'),
-            // Krócej niż zadanie w kolejce, żeby powolny serwer dał błąd i kolejną próbę.
-            'timeout' => 20,
+            // Serwer bywa wolny po przyjęciu treści. Zbyt krótki limit uznaje dostarczony mail za błąd i wysyła go ponownie.
+            // Musi być krótszy niż limit zadania SendInquiryMail, a ten krótszy niż `retry_after` kolejki.
+            'timeout' => 60,
             'local_domain' => env('MAIL_EHLO_DOMAIN', parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST)),
         ],
 

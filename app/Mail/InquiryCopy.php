@@ -14,11 +14,16 @@ use Illuminate\Mail\Mailables\Envelope;
  */
 class InquiryCopy extends Mailable
 {
-    public function __construct(public Inquiry $inquiry) {}
+    /** @param ?string $correction numer nowszego zapytania, które zastępuje to */
+    public function __construct(public Inquiry $inquiry, public ?string $correction = null) {}
 
     public function envelope(): Envelope
     {
-        $kind = $this->inquiry->corrected_ref === null ? 'Nowe' : 'Poprawione';
+        $kind = match (true) {
+            $this->correction !== null => 'Nieaktualne',
+            $this->inquiry->corrected_ref !== null => 'Poprawione',
+            default => 'Nowe',
+        };
 
         return new Envelope(
             replyTo: $this->canReply() ? [(string) $this->inquiry->email] : [],

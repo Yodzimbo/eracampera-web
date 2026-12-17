@@ -9,6 +9,7 @@ use App\Enums\InquirySource;
 use App\Enums\InquiryStatus;
 use App\Filament\Resources\Inquiries\InquiryResource;
 use App\Integrations\Vanyard\VanyardClient;
+use App\Integrations\Vanyard\VanyardResult;
 use App\Jobs\SendInquiryToVanyard;
 use App\Models\Inquiry;
 use Illuminate\Console\Scheduling\Schedule;
@@ -68,6 +69,20 @@ it('zapytania bez danych nie da się wysłać i nie czeka ono na obsługę', fun
 
     (new SendInquiryToVanyard($inquiry))->handle(app(VanyardClient::class));
     expect($inquiry->refresh()->vanyard_payload)->toBeNull();
+});
+
+it('srv-10: odpowiedź Vanyard, która przyszła w trakcie usuwania danych, nie zapisuje ich z powrotem', function () {
+    $inquiry = Inquiry::factory()->create(['created_at' => now()->subDays(91)]);
+    $this->mock(VanyardClient::class)->shouldReceive('send')->once()->andReturnUsing(function (): VanyardResult {
+        $this->artisan('inquiries:anonymize');
+
+        return new VanyardResult(InquiryStatus::Failed, 422, 'contact.email anna@example.com odrzucony');
+    });
+
+    (new SendInquiryToVanyard($inquiry))->handle(app(VanyardClient::class));
+
+    expect($inquiry->refresh())->anonymized_at->not->toBeNull()->vanyard_message->toBeNull()->vanyard_payload->toBeNull()
+        ->vanyard_status->toBe(InquiryStatus::Failed)->vanyard_code->toBe(422);
 });
 
 it('spóźniona wysyłka z formularza nie przywraca usuniętych danych', function () {

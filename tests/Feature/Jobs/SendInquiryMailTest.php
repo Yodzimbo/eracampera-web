@@ -37,7 +37,7 @@ function inquiryData(array $changes = []): InquiryData
 
 function workQueue(): void
 {
-    test()->artisan('queue:work', ['--stop-when-empty' => true])->assertSuccessful();
+    test()->artisan('queue:work', ['--stop-when-empty' => true, '--sleep' => 0])->assertSuccessful();
 }
 
 /** @return list<Email> maile, które naprawdę przeszły przez wysyłkę */
@@ -206,6 +206,40 @@ it('bez adresu firmy w panelu kopia kończy się błędem w logu, a klient dosta
     expect($emails)->toHaveCount(1)->and($emails[0]->getTo()[0]->getAddress())->toBe('anna@example.com')
         ->and(DB::table('failed_jobs')->sole()->exception)->toContain('nie ma adresu e-mail');
     Log::shouldHaveReceived('error')->with('Mail o zapytaniu nie wyszedł.', ['external_ref' => $inquiry->external_ref, 'recipient' => 'company'])->once();
+});
+
+it('spóźniony mail o poprawionym już zapytaniu nie idzie do klienta, a firma widzi, że jest nieaktualne', function () {
+    $old = Inquiry::factory()->create(['mails_started_at' => now()]);
+    $correction = Inquiry::factory()->create(['corrected_ref' => $old->external_ref]);
+
+    (new SendInquiryMail($old, InquiryRecipient::Customer))->handle();
+    (new SendInquiryMail($old, InquiryRecipient::Company))->handle();
+
+    $emails = sentEmails();
+    expect($emails)->toHaveCount(1)
+        ->and($emails[0]->getTo()[0]->getAddress())->toBe('firma@example.com')
+        ->and($emails[0]->getSubject())->toStartWith('Nieaktualne zapytanie: ')
+        ->and($emails[0]->getTextBody())->toContain("nowe mają numer {$correction->external_ref}.");
+});
+
+it('wolny serwer poczty ma czas odpowiedzieć, a kolejka nie oddaje trwającego zadania drugi raz', function () {
+    $job = new SendInquiryMail(new Inquiry, InquiryRecipient::Company);
+
+    expect(config('mail.mailers.smtp.timeout'))->toBeGreaterThanOrEqual(60)->toBeLessThan($job->timeout)
+        ->and($job->timeout)->toBeLessThan(config('queue.connections.database.retry_after'));
+});
+
+it('bez MAIL_MAILER strona nie zapisuje maili z danymi klientów do logu', function () {
+    $mailer = $_ENV['MAIL_MAILER'];
+    unset($_ENV['MAIL_MAILER'], $_SERVER['MAIL_MAILER']);
+    putenv('MAIL_MAILER');
+
+    try {
+        expect((require config_path('mail.php'))['default'])->toBe('smtp');
+    } finally {
+        $_ENV['MAIL_MAILER'] = $_SERVER['MAIL_MAILER'] = $mailer;
+        putenv("MAIL_MAILER={$mailer}");
+    }
 });
 
 it('po usunięciu danych klienta żaden mail nie wychodzi', function () {

@@ -1,4 +1,8 @@
 {{-- Zwykły tekst, nie HTML: bez zamiany znaków, bo „&” wyszłoby jako „&amp;”. --}}
+@if ($correction)
+To zapytanie jest nieaktualne. Klient poprawił dane, nowe mają numer {!! $correction !!}.
+
+@endif
 @if ($inquiry->corrected_ref)
 Klient poprawił zapytanie. To zastępuje numer {!! $inquiry->corrected_ref !!}.
 
