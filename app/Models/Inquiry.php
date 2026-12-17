@@ -92,7 +92,8 @@ class Inquiry extends Model
 
     /**
      * Zapytania, którymi musi się zająć obsługa: z błędem albo bez żadnej zmiany od dwóch dób. Najdłuższa przerwa między
-     * próbami to doba, więc takie nie ma już zadania w kolejce. Ten sam warunek ma needsResend().
+     * próbami to doba, więc coś tu utknęło. Gdy stała cała kolejka, dawne zadanie jeszcze czeka, ale drugie nie szkodzi:
+     * zadanie pomija dostarczone zapytanie, a numer zgłoszenia jest ten sam. Ten sam warunek ma needsResend().
      *
      * @param  Builder<self>  $query
      */

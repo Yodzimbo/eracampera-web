@@ -16,3 +16,6 @@ Zostaje przegląd kodu i odbiór przez właściciela.
 2026-12-17. Po przeglądzie PR #41 (bez uwag blokujących, 1 major, 5 minor, wszystkie poprawione z testami): test pilnuje, że treść zapisuje się przed połączeniem i poza transakcją; spóźniony błąd nie cofa „Wysłane”; wysyłkę, która utknęła, można ponowić po dwóch dobach; wiadomość do 5000 znaków nie jest skracana bez potrzeby; urwana odpowiedź liczy się według kodu; panel nie obiecuje wysyłki, której nie ma.
 Blokad wierszy testy nie sprawdzają. Przegląd sprawdził je na prawdziwych procesach: worker zabity w trakcie, 25 równoległych zapisów i 10 równoczesnych „Wyślij ponownie” bez zgubionych i podwójnych wysyłek.
 Zostaje odbiór przez właściciela.
+
+2026-12-17. Drugie sprawdzenie PR #41 bez uwag blokujących. Trzy drobne poprawione: filtr „Do wysłania ponownie” pokazuje to, co liczy menu, testy pilnują progu dwóch dób i domyślnego stanu w bazie, komentarz mówi prawdę o zatrzymanej kolejce.
+Zostaje odbiór przez właściciela.

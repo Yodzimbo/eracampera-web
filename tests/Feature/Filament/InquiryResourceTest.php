@@ -11,6 +11,7 @@ use App\Jobs\SendInquiryToVanyard;
 use App\Models\Inquiry;
 use App\Models\User;
 use Filament\Actions\Testing\TestAction;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 
 use function Pest\Laravel\actingAs;
@@ -116,12 +117,33 @@ it('wysyłkę, która utknęła na ponad dwie doby, widać w menu i można ją p
 
     expect($staff->can('resend', $inquiry))->toBeFalse()->and(InquiryResource::getNavigationBadge())->toBeNull();
 
-    $this->travel(49)->hours();
+    // Vanyard może poprosić o dobę przerwy, więc po niej zadanie jeszcze czeka w kolejce.
+    $this->travel(25)->hours();
+    expect($staff->can('resend', $inquiry))->toBeFalse()->and(InquiryResource::getNavigationBadge())->toBeNull();
+
+    $this->travel(24)->hours();
 
     expect($staff->can('resend', $inquiry))->toBe($stuck)->and(InquiryResource::getNavigationBadge())->toBe($stuck ? '1' : null)
         ->and(app(ResendInquiry::class)->handle($inquiry))->toBe($stuck)
         ->and($staff->can('resend', $inquiry->refresh()))->toBeFalse();
 })->with([[InquiryStatus::Pending, true], [InquiryStatus::Retrying, true], [InquiryStatus::Sent, false], [InquiryStatus::Duplicate, false]]);
+
+it('filtr „Do wysłania ponownie” pokazuje to samo, co liczy menu', function () {
+    actingAs(User::factory()->staff()->create());
+    $stuck = Inquiry::factory()->create(['updated_at' => now()->subDays(3)]);
+    $failed = Inquiry::factory()->create(['vanyard_status' => InquiryStatus::Failed]);
+    $waiting = Inquiry::factory()->create();
+
+    livewire(ListInquiries::class)->filterTable('undelivered')
+        ->assertCanSeeTableRecords([$stuck, $failed])->assertCanNotSeeTableRecords([$waiting]);
+    expect(InquiryResource::getNavigationBadge())->toBe('2');
+});
+
+it('zapytanie zapisane bez dodania do kolejki czeka na obsługę', function () {
+    DB::table('inquiries')->insert(collect(Inquiry::factory()->raw())->except(['vanyard_status', 'utm'])->all());
+
+    expect(Inquiry::query()->sole()->needsResend())->toBeTrue();
+});
 
 it('„Wyślij ponownie” nie obiecuje wysyłki, gdy zapytanie doszło w międzyczasie', function () {
     Queue::fake();
