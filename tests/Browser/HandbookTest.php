@@ -40,3 +40,13 @@ it('s13-1, s00-4: spis działa z klawiatury, a fokus jest widoczny', function ()
     $page->keys('a[href="#truma"]', 'Enter')->assertFragmentIs('truma');
     expect($page->script('document.querySelector("#rozdzial-truma-h2").getBoundingClientRect().top'))->toBeLessThan(844);
 });
+
+it('na komputerze rozdziały zajmują całą szerokość treści, tak jak spis', function () {
+    $this->seed(DatabaseSeeder::class);
+
+    $page = visit('/ksiega-pokladowa')->resize(1440, 900);
+    $right = fn (string $selector): int => (int) round($page->script("document.querySelector('{$selector}').getBoundingClientRect().right"));
+
+    expect($right('#toaleta .msg-warning'))->toBe($right('nav[aria-labelledby="rozdzialy-h2"]'))
+        ->and($right('main .hint'))->toBe($right('nav[aria-labelledby="rozdzialy-h2"]'));
+});

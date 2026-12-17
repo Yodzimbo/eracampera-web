@@ -6,7 +6,7 @@
             <x-page-header id="ksiega-h1" :title="__('handbook.title')" :breadcrumb="__('handbook.breadcrumb')">{{ $chapters->isEmpty() ? __('handbook.empty') : __('handbook.intro') }}</x-page-header>
 
             @if ($chapters->isNotEmpty())
-                <div class="hint mt-6 max-w-4xl">
+                <div class="hint mt-6">
                     <x-status-icon type="info" />
                     <p class="min-w-0"><strong class="font-semibold">{{ __('handbook.install.title') }}</strong> {{ __('handbook.install.text') }}</p>
                 </div>
@@ -29,7 +29,7 @@
 
         @foreach ($chapters as $chapter)
             <x-page-section :id="'rozdzial-'.$chapter['anchor'].'-h2'" :anchor="$chapter['anchor']" :kicker="__('handbook.chapter', ['number' => $loop->iteration])" :title="$chapter['title']">
-                <div class="mt-4 grid max-w-4xl gap-y-4">
+                <div class="mt-4 grid gap-y-4">
                     @foreach ($chapter['blocks'] as $block)
                         @if ($block['type'] === HandbookBlockType::Warning)
                             <div class="msg msg-warning">
@@ -61,7 +61,7 @@
         @endforeach
 
         <div class="pt-(--space-section)">
-            <p class="max-w-4xl">{{ __('handbook.question') }}</p>
+            <p>{{ __('handbook.question') }}</p>
             <p class="mt-8"><a href="{{ route('inquiries.create') }}" class="btn max-sm:w-full">{{ __('navigation.links.inquiry') }}</a></p>
         </div>
     </div>

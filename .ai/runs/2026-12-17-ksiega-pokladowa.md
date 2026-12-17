@@ -15,3 +15,5 @@ Zostaje przegląd kodu i odbiór przez właściciela.
 
 2026-12-17. Po przeglądzie (bez uwag blokujących, 1 major, 3 minor, 1 nit), wszystkie uwagi poprawione z testami: telefon awaryjny zostaje, gdy zniknie tekst pod nim; rozdziału `#awaria` nie da się usunąć; nazwa w spisie nie powtarza `id` innej części strony; test `#awaria` naprawdę wchodzi pod adres z `#` (`visitAnchor()`, bo `visit()` gubi tę część; tak samo poprawiony test s05-6 formularza); po „?” i „!” nie ma dwukropka.
 Został odbiór i zgoda właściciela na scalenie.
+
+2026-12-17. Na prośbę właściciela treść rozdziałów, podpowiedź i końcowe pytanie zajmują całą szerokość strony, bo wąska kolumna zostawiała pustkę po prawej. Został odbiór wyglądu i zgoda na scalenie.
