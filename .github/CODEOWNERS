@@ -1,0 +1,17 @@
+# .github/CODEOWNERS
+# Zmiana plików, które konfigurują agentów, wymaga akceptacji właściciela (faza 09).
+# Wymuszenie zależy od ochrony gałęzi main: zob. decyzje bramki 09 w karcie projektu.
+
+/.claude/            @Yodzimbo
+/.mcp.json           @Yodzimbo
+/.agents/            @Yodzimbo
+/.codex/             @Yodzimbo
+/CLAUDE.md           @Yodzimbo
+/AGENTS.md           @Yodzimbo
+/.github/workflows/  @Yodzimbo
+/.github/CODEOWNERS  @Yodzimbo
+
+# Poza wzorem z kursu: nadpisania skilli, konfiguracja procesu agentów i przypięta wersja skilli.
+/.ai/skills/              @Yodzimbo
+/.ai/agentic.config.json  @Yodzimbo
+/skills-lock.json         @Yodzimbo
