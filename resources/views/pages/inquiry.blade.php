@@ -7,12 +7,12 @@
                 <div class="min-w-0 rounded-lg border border-line bg-surface-raised p-(--space-panel) lg:col-span-7">
                     <x-inquiry-panel :phone="$company->phone" />
                 </div>
-                <aside class="min-w-0 lg:col-span-5" aria-labelledby="dalej-h2">
+                <section class="min-w-0 lg:col-span-5" aria-labelledby="dalej-h2">
                     <h2 id="dalej-h2" class="text-body font-semibold leading-snug">{{ __('inquiry.steps_title') }}</h2>
                     <x-next-steps />
                     <p class="mt-8">{{ __('inquiry.other_term') }}</p>
                     <x-call-us :phone="$company->phone" class="mt-6 border-t border-line-strong pt-4" />
-                </aside>
+                </section>
             </div>
         </div>
     </section>

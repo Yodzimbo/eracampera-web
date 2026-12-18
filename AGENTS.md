@@ -27,13 +27,13 @@ Laravel 13 i PHP 8.5, Filament 5 (panel), Livewire 4, Blade, Tailwind 4, Postgre
 | `.ai/runs/` | dzienniki zadań |
 | `.ai/lessons.md`, `.ai/lessons/` | wnioski: spis i szczegóły |
 | `.agents/skills/`, `skills-lock.json` | skille `om-*` z `open-mercato/skills`, przypięte do commita; `.claude/skills/` to linki do nich. Nie edytuj: zmiany dla projektu idą do `.ai/skills/<nazwa>/SKILL.md` |
-| `docs/design/` | tokeny, zasady wyglądu, mapy, kryteria ekranów; zacznij od `README.md` |
+| `docs/design/` | tokeny, zasady wyglądu, katalog komponentów, mapy, kryteria ekranów; zacznij od `README.md` |
 | `docs/publikacja.md` | lista na dzień publikacji: treść, serwer, wdrożenie; zaczyna się od `php artisan site:check` |
 | `prototypes/makiety/` | zatwierdzony wzór wyglądu i zachowania; nie kopiuj z niego kodu JS |
 
 ## Zanim zaczniesz
 
-1. Przeczytaj `.ai/lessons.md`, specyfikację zadania i „Zasady EraCampery” w `SDLC.md`. Gdy zmieniasz adres, bazę, polecenie albo CI, także `BACKWARD_COMPATIBILITY.md`. Przy widokach także `docs/design/zasady-strony.md` i kryteria danego ekranu w `docs/design/kryteria-ekranow.md`.
+1. Przeczytaj `.ai/lessons.md`, specyfikację zadania i „Zasady EraCampery” w `SDLC.md`. Gdy zmieniasz adres, bazę, polecenie albo CI, także `BACKWARD_COMPATIBILITY.md`. Przy widokach także `docs/design/zasady-strony.md`, katalog komponentów `docs/design/komponenty.md` i kryteria danego ekranu w `docs/design/kryteria-ekranow.md`.
 2. Zadanie, które zmienia więcej niż jeden obszar, schemat bazy albo integrację, zaczyna się od planu i specyfikacji w `.ai/specs/`. Poprawka jednego miejsca nie wymaga specyfikacji.
 3. Gdy praca idzie w złą stronę, zatrzymaj się i popraw plan, zamiast dokładać obejścia.
 4. Gdy brakuje decyzji właściciela (cena, zasada najmu, tekst prawny), zapytaj. Nie wymyślaj treści ani liczb.
@@ -47,7 +47,7 @@ Laravel 13 i PHP 8.5, Filament 5 (panel), Livewire 4, Blade, Tailwind 4, Postgre
 
 ## Sprawdzanie zmian
 
-- Zanim powiesz „gotowe”, uruchom sprawdzenia i podaj ich wynik: `composer lint`, `composer coverage`, `npm run build`, a po zmianie widoku także `composer test:browser` (po buildzie). Sam `composer test` wystarcza w trakcie pracy.
+- Zanim powiesz „gotowe”, uruchom sprawdzenia i podaj ich wynik: `composer lint`, `bash .github/scripts/tokens.sh`, `composer coverage`, `npm run build`, a po zmianie widoku także `composer test:browser` (po buildzie). `test:browser` sprawdza też dostępność każdej strony (axe). Sam `composer test` wystarcza w trakcie pracy.
 - **Każda nowa funkcja ma 100% pokrycia testami.** Pilnuje tego `composer coverage`, także w CI. Pokrycie nie zastępuje sprawdzenia ważnych zachowań i błędów.
 - Ważne ścieżki użytkownika mają test w przeglądarce w `tests/Browser/`.
 - Nie scalamy PR-a, dopóki wszystkie sprawdzenia dla jego najnowszego commita nie są zielone: `gh pr checks <numer>`. Pilnuje tego ochrona gałęzi `main`; nowe zadanie w CI dopisz do jej wymaganych sprawdzeń (zmianę ustawień zatwierdza właściciel).

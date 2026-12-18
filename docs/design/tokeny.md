@@ -43,7 +43,7 @@ Jeden motyw: jasny (`color-scheme: light`). Ciemnego motywu nie ma.
 | `action-secondary-hover` | `orzech-900` 84% + biel | D35 | najechanie na `btn-dark` | |
 | `on-action-secondary` | `krem-100` | D35 | tekst i strzałka na `btn-dark` | |
 | `line` | `krem-300` | §4 | obrys kart, podziały wewnątrz bloków (tabele, listy cen, kroki), linie menu | obrys pól i kontrolek (za słaby kontrast), podział sekcji |
-| `line-strong` | `orzech-400` | §4 | obrys pól, checkboxów, przycisku menu, znaczniki `tag` | ozdobne podziały |
+| `line-strong` | `orzech-400` | §4 | obrys pól, checkboxów, przycisku menu | ozdobne podziały |
 | `focus` | `orzech-900` | | obrys fokusu 2 px, odsunięty 3 px | |
 | `danger` | `czerwien-700` | D69 | błąd pola (obrys 2 px + komunikat), komunikat błędu wysyłki | dekoracja; samo podkreślenie kolorem bez tekstu |
 | `success` | `zielen-700` | D69 | „Zapytanie wysłane”, potwierdzenia | dekoracja |
@@ -88,7 +88,7 @@ Ruch: `duration-hover` 200 ms (przesunięcie strzałki, podkreślenie), `duratio
 |---|---|---|
 | `btn-min-h` | 48 px | `btn` (zapytanie) |
 | `btn-lg-min-h` | 56 px | `btn-dark btn-lg` („Zobacz …”) |
-| `btn-sm-min-h` | 44 px | `btn-sm` (przycisk w nagłówku) |
+| `btn-sm-min-h` | 44 px | `btn-sm` (przycisk w nagłówku i w ciasnej tabeli, np. porównanie kamperów) |
 | `field-min-h` | 44 px | `field` |
 | `link-underline` / `link-underline-offset` | 2 px / 6 px | `tlink` (D64) |
 
@@ -126,8 +126,20 @@ Zasady (pełne w `zasady-strony.md`):
 
 Cechy komponentów:
 - Wzór komunikatów (D73): błąd i brak sieci = ramka z ikoną i lewą krawędzią 4 px w kolorze stanu, tekst w `ink`; podpowiedź = pole `surface-alt` z ikoną „i”; „Co dalej” na potwierdzeniu = oś kroków jak „Cztery kroki” z ikoną sukcesu w `success` (DS-01, DS-04).
-- `btn`, `btn-dark` (strzałka przesuwa się 3 px przy najechaniu), `tlink`, `field` (błąd: `aria-invalid`), `check`, `kicker`, `tag`, `credit`, karta `rounded-lg border-line bg-surface-raised`.
+- `btn`, `btn-dark` (strzałka przesuwa się 3 px przy najechaniu), `tlink`, `field` (błąd: `aria-invalid`), `check`, `kicker`, `credit`, karta `rounded-lg border-line bg-surface-raised`.
 - Brakujące komponenty: luki DS-02…DS-19 w `docs/design/mapa-ekranow.md` § 5; powstają przy S4 z tych tokenów.
+
+## Sprawdzanie w CI (D127)
+
+`bash .github/scripts/tokens.sh` (job „Wartości spoza tokenów”) przeszukuje `resources/views`, `resources/css` i `resources/js`. Zatrzymuje PR, gdy znajdzie kolor wpisany wprost (hex, `rgb`/`hsl`/`oklch`), klasę palety Tailwinda (`text-red-500`), `white`/`black` albo rozmiar w `[px]`. Dopuszczone:
+
+- rozmiary układu w `[rem]`, np. `max-w-[40rem]`: to miary jednego miejsca, nie decyzje wyglądu;
+- maile w `resources/views/mail`: klienci poczty nie czytają zmiennych CSS, więc kolory są tam wartościami tokenów wpisanymi ręcznie;
+- `<meta name="theme-color">`, bo przeglądarka nie przyjmie tam zmiennej.
+
+Kod PHP w `app/` nie jest sprawdzany. Kolory manifestu (`WebAppController`) i panelu (`AdminPanelProvider`) to wartości `krem-100` i `rdza-600`; przy zmianie tokenu popraw je ręcznie.
+
+Dostępność: `tests/Browser/AccessibilityTest.php` uruchamia axe na każdej stronie dla klienta (390 i 1440 px), w formularzu z błędami i w otwartym menu. Każde naruszenie, także drobne, zatrzymuje `Testy w przeglądarce`.
 
 ## Do zrobienia przy wdrożeniu (S4)
 

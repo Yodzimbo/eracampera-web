@@ -9,6 +9,7 @@
     "commands": [
       "npm run build",
       "composer lint",
+      "bash .github/scripts/tokens.sh",
       "composer coverage"
     ]
   },

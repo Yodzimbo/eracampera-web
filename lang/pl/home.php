@@ -9,7 +9,11 @@ return [
     'description' => 'Kampery czekają w Kamieńcu Wrocławskim, tuż pod Wrocławiem. Na weekend, wakacje albo dłuższą podróż.',
     'inquiry' => [
         'title' => 'Zapytaj o termin i cenę',
-        'label' => 'Szybkie zapytanie: daty i liczba osób',
+        // Dwa takie formularze na jednej stronie potrzebują różnych nazw dla czytnika ekranu (axe: landmark-unique).
+        'label' => [
+            'wstep' => 'Szybkie zapytanie: daty i liczba osób',
+            'final' => 'Szybkie zapytanie na końcu strony: daty i liczba osób',
+        ],
         'pickup_date' => 'Odbiór',
         'return_date' => 'Zwrot',
         'people' => 'Osoby',
