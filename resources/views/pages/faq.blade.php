@@ -2,13 +2,15 @@
 <x-layout :title="__('faq.seo_title')" :description="__('faq.description')">
     <div class="wrap pb-(--space-section) wrap-anywhere">
         <section class="pt-(--space-section)" aria-labelledby="faq-h1">
-            <x-page-header id="faq-h1" :title="__('faq.title')" :breadcrumb="__('faq.breadcrumb')">{{ $groups ? __('faq.intro') : __('faq.empty') }}</x-page-header>
+            <x-page-header id="faq-h1" :title="__('faq.title')" :breadcrumb="__('faq.breadcrumb')">{{ __('faq.intro') }}</x-page-header>
 
-            @if ($groups)
+            @if (! $groups)
+                <p class="mt-(--space-content)">{{ __('faq.empty') }}</p>
+            @else
                 <nav class="mt-(--space-content)" aria-label="{{ __('faq.index') }}">
                     <ul class="flex flex-wrap gap-x-6 gap-y-1">
                         @foreach ($groups as $group)
-                            <li><a href="#{{ $group->anchor() }}" class="inline-flex min-h-11 items-center font-semibold underline decoration-line-strong underline-offset-4 hover:decoration-action">{{ $group->getLabel() }}</a></li>
+                            <li><a href="#{{ $group->anchor() }}" class="qlink inline-flex min-h-11 items-center font-semibold">{{ $group->getLabel() }}</a></li>
                         @endforeach
                     </ul>
                 </nav>
@@ -30,9 +32,8 @@
             </x-page-section>
         @endforeach
 
-        <div class="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4">
-            <a href="{{ route('inquiries.create') }}" class="btn max-sm:w-full">{{ __('navigation.links.inquiry') }}</a>
+        <x-inquiry-cta>
             <a href="{{ route('contact') }}" class="tlink">{{ __('faq.ask') }} <x-arrow /></a>
-        </div>
+        </x-inquiry-cta>
     </div>
 </x-layout>

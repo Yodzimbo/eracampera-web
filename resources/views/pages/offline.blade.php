@@ -12,7 +12,7 @@
             @if ($contact)
                 <dl class="mt-6 border-b border-line-strong">
                     @foreach ($contact as $key => $value)
-                        <div class="border-t border-line-strong py-3">
+                        <div class="list-row">
                             <dt class="text-small text-ink-muted">{{ __("pwa.offline.{$key}") }}</dt>
                             <dd class="mt-0.5">
                                 @if ($key === 'address')

@@ -14,7 +14,7 @@
             @if ($company->phone || $company->email || $company->pickup_address)
                 <dl class="mt-(--space-content) grid gap-x-10 border-b border-line-strong lg:auto-cols-fr lg:grid-flow-col">
                     @if ($company->phone)
-                        <div class="min-w-0 border-t border-line-strong py-4">
+                        <div class="list-row min-w-0">
                             <dt class="text-small text-ink-muted">{{ __('pages.contact.phone') }}</dt>
                             <dd class="mt-2"><x-phone-link :phone="$company->phone" icon class="btn btn-dark btn-lg max-sm:w-full" /></dd>
                             @if ($company->contact_hours)
@@ -23,20 +23,20 @@
                         </div>
                     @endif
                     @if ($company->email)
-                        <div class="min-w-0 border-t border-line-strong py-4">
+                        <div class="list-row min-w-0">
                             <dt class="text-small text-ink-muted">{{ __('pages.contact.email') }}</dt>
                             <dd class="mt-2"><a href="mailto:{{ $company->email }}" class="tlink"><span class="min-w-0">{{ $company->email }}</span></a></dd>
                         </div>
                     @endif
                     @if ($company->pickup_address)
-                        <div class="min-w-0 border-t border-line-strong py-4">
+                        <div class="list-row min-w-0">
                             <dt class="text-small text-ink-muted">{{ __('pages.contact.address') }}</dt>
                             <dd class="mt-2">{{ $company->pickup_address }}</dd>
                         </div>
                     @endif
                 </dl>
             @endif
-            <p class="mt-8"><a href="{{ route('inquiries.create') }}" class="btn max-sm:w-full">{{ __('navigation.links.inquiry') }}</a></p>
+            <x-inquiry-cta />
         </section>
 
         <x-page-section id="dojazd-h2" anchor="dojazd" :title="__('pages.contact.directions')">

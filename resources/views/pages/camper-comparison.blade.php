@@ -3,7 +3,7 @@
     $campers = $comparison->campers;
     $addable = $comparison->addable();
     $ready = $comparison->isReady();
-    $quietLink = 'inline-flex min-h-11 items-center text-small text-ink-muted underline decoration-line-strong underline-offset-4 hover:text-ink';
+    $quietLink = 'qlink inline-flex min-h-11 items-center text-small text-ink-muted';
     $sameHidden = 'group-has-[#tylko-roznice:checked]/compare:hidden';
 @endphp
 <x-layout :title="__('compare.title')" noindex>

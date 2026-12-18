@@ -1,7 +1,7 @@
 {{-- Dokument prawny (s14): jeden szablon dla wszystkich. W podglądzie w panelu projekt ma pasek. --}}
 @php
     // Odstępy i listy w treści z Markdowna. Numer, od którego zaczyna się lista, zostaje z dokumentu.
-    $prose = '[&>*]:mt-4 [&_h3]:font-semibold [&_h4]:font-semibold [&_li]:mt-2 [&_li]:pl-1 [&_a]:underline [&_a]:decoration-action [&_a]:underline-offset-4 [&_table]:w-full [&_:is(th,td)]:border-t [&_:is(th,td)]:border-line [&_:is(th,td)]:py-2 [&_:is(th,td)]:pr-4 [&_:is(th,td)]:text-left [&_:is(th,td)]:align-top';
+    $prose = '[&>*]:mt-4 [&_h3]:font-semibold [&_h4]:font-semibold [&_li]:mt-2 [&_li]:pl-1 [&_a]:underline [&_a]:decoration-action [&_a]:underline-offset-4 [&_table]:w-full [&_:is(th,td)]:border-t [&_:is(th,td)]:border-line-strong [&_:is(th,td)]:py-2 [&_:is(th,td)]:pr-4 [&_:is(th,td)]:text-left [&_:is(th,td)]:align-top';
 @endphp
 <x-layout :title="$document->title" :description="__('legal.descriptions.'.$document->key->value)" :noindex="$isPreview">
     <div class="wrap pb-(--space-section) wrap-anywhere">

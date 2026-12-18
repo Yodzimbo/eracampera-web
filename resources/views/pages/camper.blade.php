@@ -154,7 +154,7 @@
             <table class="mt-6 w-full border-t border-ink text-left" aria-labelledby="parametry-h2">
                 <tbody>
                     @foreach ($page->specs() as $label => $value)
-                        <tr class="border-b border-line align-baseline">
+                        <tr class="border-b border-line-strong align-baseline">
                             <th scope="row" class="w-[46%] py-3 pr-4 font-normal text-ink-muted">{{ $label }}</th>
                             <td class="py-3">{{ $value }}</td>
                         </tr>

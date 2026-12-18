@@ -10,8 +10,19 @@
 | `mapa-witryny.md` | adresy, nawigacja, zasoby CMS |
 | `mapa-ekranow.md` | 18 ekranów i ich stany |
 | `kryteria-ekranow.md` | 118 kryteriów akceptacji |
+| `zasady-strony.md` § 5–6, § 10 | strona bez treści, lista na podstronie, koniec podstrony, rodzaje linków, daty |
 
 Brief: `.ai/specs/product-brief.md`. Klikalny prototyp: `prototypes/makiety/`.
+
+## Nowa strona: co dopisać poza widokiem
+
+1. Trasa w `routes/web.php` (adres polski, nazwa angielska, `engineering-standards.md` § 1) i kontroler.
+2. Teksty w `lang/pl/<strona>.php`; tytuł i opis dla wyszukiwarki (s00-8).
+3. Link w menu lub stopce: `App\View\Navigation`, nie w widoku.
+4. Mapa witryny: `App\View\SitemapPages` (albo świadomie poza nią, jak strony z `noindex`).
+5. Działanie bez sieci: `App\View\OfflinePages` albo wyjątek w `WebAppTest` (`engineering-standards.md` § 2).
+6. Test strony z numerami kryteriów; test dostępności (`tests/Browser/AccessibilityTest.php`) obejmuje każdą stronę z listy publicznych adresów.
+7. Podgląd przy 390 i 1440 px, `bash .github/scripts/tokens.sh`.
 
 ## Oznaczenia
 

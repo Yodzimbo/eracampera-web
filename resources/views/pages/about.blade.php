@@ -32,9 +32,8 @@
             </x-page-section>
         @endif
 
-        <div class="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4">
-            <a href="{{ route('inquiries.create') }}" class="btn max-sm:w-full">{{ __('navigation.links.inquiry') }}</a>
+        <x-inquiry-cta>
             <a href="{{ route('campers.index') }}" class="tlink">{{ __('pages.about.campers') }} <x-arrow /></a>
-        </div>
+        </x-inquiry-cta>
     </div>
 </x-layout>
