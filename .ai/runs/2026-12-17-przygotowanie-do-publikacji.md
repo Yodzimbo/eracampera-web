@@ -1,7 +1,7 @@
 # Przygotowanie strony do publikacji
 
 - **Cele:** strona widoczna w wyszukiwarce, szybka i bezpieczna; drugi składnik logowania do panelu; lista braków przed publikacją (zgłoszenie #30; kryteria s00-1 do s00-8, s15-2, § 7).
-- **Specyfikacja:** `.ai/specs/2026-12-17-przygotowanie-do-publikacji.md`
+- **Specyfikacja:** `.ai/specs/implemented/2026-12-17-przygotowanie-do-publikacji.md`
 
 Status: done
 
