@@ -27,6 +27,7 @@ Laravel 13 i PHP 8.5, Filament 5 (panel), Livewire 4, Blade, Tailwind 4, Postgre
 | `.ai/lessons.md`, `.ai/lessons/` | wnioski: spis i szczegóły |
 | `.agents/skills/`, `skills-lock.json` | skille `om-*` z `open-mercato/skills`, przypięte do commita; `.claude/skills/` to linki do nich. Nie edytuj: zmiany dla projektu idą do `.ai/skills/<nazwa>/SKILL.md` |
 | `docs/design/` | tokeny, zasady wyglądu, mapy, kryteria ekranów; zacznij od `README.md` |
+| `docs/publikacja.md` | lista na dzień publikacji: treść, serwer, wdrożenie; zaczyna się od `php artisan site:check` |
 | `prototypes/makiety/` | zatwierdzony wzór wyglądu i zachowania; nie kopiuj z niego kodu JS |
 
 ## Zanim zaczniesz

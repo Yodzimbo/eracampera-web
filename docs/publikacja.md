@@ -1,0 +1,44 @@
+# Publikacja strony
+
+Lista na dzień, w którym strona trafia na serwer. Wybór hostingu i samo wdrożenie to osobny krok (faza 24). Lista zbiera uwagi z zadań #22–#30.
+
+Najpierw na serwerze: `php artisan site:check`. Polecenie wypisuje braki, które widać z aplikacji: ustawienia `.env`, dokumenty prawne bez zatwierdzenia, puste albo przykładowe dane w panelu i tekst roboczy na stronach z mapy witryny (s00-7). Kończy się błędem, dopóki coś znajduje. Wszystko poniżej sprawdza człowiek.
+
+## 1. Przed wdrożeniem: treść i materiały
+
+Robi obsługa w panelu albo właściciel. Pełna lista jest w `docs/design/kryteria-ekranow.md` § 7.
+
+- [ ] Właściciele: ceny i terminy sezonów, minimum dób, limit km, zwierzęta, opłata serwisowa, ceny dodatków, dane firmy, telefony i adres. Dane z seederów są przykładowe.
+- [ ] Prawnik: polityka prywatności i klauzula w formularzu zapytania (bez nich strona nie startuje, D74), ogólne warunki najmu z progami rezygnacji, wzór umowy, regulamin serwisu, polityka cookies. Obsługa wkleja zatwierdzone teksty w panelu i oznacza je jako zatwierdzone.
+- [ ] Polityka cookies wspomina o porównaniu kamperów zapamiętanym w przeglądarce i o stronach zapisanych do działania bez sieci (uwaga dla prawnika).
+- [ ] Zdjęcia: własne zdjęcia obu modeli, zdjęcia strony głównej z potwierdzoną licencją, większe rzuty, dane i zdjęcia Baron 65. Obsługa dodaje je w panelu.
+- [ ] Logo w SVG. Po nim podmiana ikon w `public/icons/` (ikona na telefonie i w karcie przeglądarki).
+- [ ] Klasy `baron-573` i `baron-65` są założone w Vanyard (D84).
+
+## 2. Serwer
+
+- [ ] HTTPS i przekierowanie z `www` na adres bez `www` (ustawienie serwera, nie aplikacji).
+- [ ] `.env` produkcji: `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL` z `https://`, własne `APP_KEY` i hasło bazy, `SESSION_SECURE_COOKIE=true`. `SEARCH_INDEXING` i `SERVICE_WORKER` w produkcji są domyślnie włączone; nie wpisuj `false`.
+- [ ] Maile: `MAIL_MAILER` inny niż `log` (log zapisałby dane klientów), dane serwera poczty i `MAIL_FROM_ADDRESS` w domenie firmy.
+- [ ] Vanyard: `VANYARD_ENDPOINT`, `VANYARD_SECRET`, `VANYARD_TEST=false`.
+- [ ] Kolejka: stale działający `php artisan queue:work` (np. Supervisor), który wstaje po awarii i po restarcie serwera. Bez niego zapytania nie idą do Vanyard, a maile nie wychodzą.
+- [ ] Harmonogram: `php artisan schedule:run` co minutę z crona. Usuwa dane osobowe z zapytań po 90 dniach.
+- [ ] Serwer pośredni: jeśli przed aplikacją stoi pośrednik (load balancer, Cloudflare), dodaj jego adresy jako zaufane (`trustProxies` w `bootstrap/app.php`). Inaczej limit zapytań liczy wszystkich klientów jako jeden adres IP, a aplikacja nie widzi HTTPS.
+- [ ] Kopia zapasowa: baza, `storage/app/public` (zdjęcia) i `storage/app/private/legal` (wzór umowy w PDF). Raz odtwórz kopię na próbę.
+
+## 3. Wdrożenie
+
+- [ ] `composer install --no-dev --optimize-autoloader`, `npm ci`, `npm run build`.
+- [ ] `php artisan migrate --force`, `php artisan storage:link`.
+- [ ] Teksty startowe (tylko przy pierwszym wdrożeniu, nie nadpisują zmian z panelu): `php artisan db:seed --class=FaqItemSeeder` i `php artisan db:seed --class=HandbookChapterSeeder`.
+- [ ] `php artisan optimize`.
+- [ ] Konto obsługi: przy pierwszym logowaniu panel każe dodać aplikację z kodami (D121). Kody zapasowe trzymaj poza telefonem. Gdy zginą i telefon, i kody: `php artisan staff:reset-two-factor {email}`.
+- [ ] `php artisan site:check` kończy się bez błędu.
+
+## 4. Po wdrożeniu
+
+- [ ] Wyślij próbne zapytanie z karty kampera i z szybkiego formularza: dociera do Vanyard, klient i firma dostają maile.
+- [ ] `/robots.txt` pokazuje `Disallow: /admin` i adres mapy witryny, `/sitemap.xml` ma wszystkie strony i kampery. Odpowiedzi nie mają nagłówka `X-Robots-Tag`.
+- [ ] Działanie bez sieci: na Androidzie i na iPhonie otwórz stronę, potem Księgę Pokładową, włącz tryb samolotowy i otwórz Księgę jeszcze raz. Księga to obiecuje, więc to musi działać przed publikacją.
+- [ ] Pomiar Lighthouse w trybie telefonu z ostatecznym zdjęciem głównym: strona główna, karta kampera, `/zapytanie`, Księga. Cel: LCP do 2,5 s, CLS do 0,1. Lokalny pomiar z 18.12 dał na głównej 3,7 s przez zastępcze zdjęcie (dziennik `.ai/runs/2026-12-17-przygotowanie-do-publikacji.md`).
+- [ ] Strona i mapa witryny dodane w Google Search Console.

@@ -10,6 +10,7 @@ Początek prac: szkielet z panelem, pierwszy przykład (sezony i ceny: panel `/a
 - Wygląd, mapy i kryteria: [`docs/design/`](docs/design/README.md)
 - Standardy kodu: [`.ai/specs/engineering-standards.md`](.ai/specs/engineering-standards.md)
 - Klikalny prototyp: [`prototypes/makiety/`](prototypes/makiety/README.md)
+- Lista na dzień publikacji: [`docs/publikacja.md`](docs/publikacja.md)
 
 ## Zakres
 

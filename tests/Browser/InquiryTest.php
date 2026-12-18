@@ -203,7 +203,7 @@ it('s03-14: bez sieci pokazuje telefon i niczego nie wysyła samo', function () 
 it('obsługa czyta wysłane zapytanie w panelu', function () {
     fillInquiry(visit('/zapytanie?kamper=baron-65'), $this->pickup, $this->return)->fill('#pole-message', 'Jedziemy w góry.')->click('button[type=submit]')->assertSee('Dziękujemy');
 
-    $this->actingAs(User::query()->sole());
+    $this->actingAs(User::factory()->staff()->create());
     visit('/admin/inquiries')->assertSee('Anna Przykładowa')->assertSee('Elnagh Baron 65');
     visit('/admin/inquiries/'.Inquiry::query()->sole()->id)->assertSee('Jedziemy w góry.')->assertSee('anna@example.com')->assertNoJavaScriptErrors();
 });

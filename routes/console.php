@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Actions\AnonymizeInquiries;
+use App\Actions\FindPublicationGaps;
 use App\Models\User;
 use Illuminate\Support\Facades\Artisan;
 
@@ -25,3 +26,27 @@ Artisan::command('staff:reset-two-factor {email}', function (string $email): int
 
     return 0;
 })->purpose('Kasuje drugi składnik logowania, gdy obsługa straciła telefon i kody zapasowe');
+
+Artisan::command('site:check', function (FindPublicationGaps $gaps): int {
+    $found = $gaps->handle();
+
+    foreach ($found as $area => $items) {
+        $this->newLine();
+        $this->line("<options=bold>{$area}</>");
+
+        foreach ($items as $item) {
+            $this->line("  - {$item}");
+        }
+    }
+
+    if ($found !== []) {
+        $this->newLine();
+        $this->error('Strona nie jest gotowa do publikacji. Resztę listy (serwer, kopia, telefon) ma docs/publikacja.md.');
+
+        return 1;
+    }
+
+    $this->info('Aplikacja nie widzi braków. Sprawdź jeszcze listę w docs/publikacja.md.');
+
+    return 0;
+})->purpose('Pokazuje, czego brakuje do publikacji strony: ustawienia, dokumenty prawne, dane w panelu i tekst roboczy');
