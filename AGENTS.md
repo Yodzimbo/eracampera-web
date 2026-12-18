@@ -36,7 +36,7 @@ Laravel 13 i PHP 8.5, Filament 5 (panel), Livewire 4, Blade, Tailwind 4, Postgre
 1. Przeczytaj `.ai/lessons.md`, specyfikację zadania i „Zasady EraCampery” w `SDLC.md`. Gdy zmieniasz adres, bazę, polecenie albo CI, także `BACKWARD_COMPATIBILITY.md`. Przy widokach także `docs/design/zasady-strony.md`, katalog komponentów `docs/design/komponenty.md` i kryteria danego ekranu w `docs/design/kryteria-ekranow.md`.
 2. Zadanie, które zmienia więcej niż jeden obszar, schemat bazy albo integrację, zaczyna się od planu i specyfikacji w `.ai/specs/`. Poprawka jednego miejsca nie wymaga specyfikacji.
 3. Gdy praca idzie w złą stronę, zatrzymaj się i popraw plan, zamiast dokładać obejścia.
-4. Gdy brakuje decyzji właściciela (cena, zasada najmu, tekst prawny), zapytaj. Nie wymyślaj treści ani liczb. Wyjątek: krótki tekst pustego stanu albo komunikatu według `docs/design/zasady-strony.md` § 1, wypisany w opisie PR do zatwierdzenia.
+4. Gdy brakuje decyzji właściciela (cena, zasada najmu, tekst prawny), zapytaj. Nie wymyślaj treści ani liczb. Wyjątek: tekst pustego stanu, komunikatu, wstępu podstrony albo opisu dla wyszukiwarki według `docs/design/zasady-strony.md` § 1, wypisany w opisie PR do zatwierdzenia.
 
 ## Dziennik zadania
 
