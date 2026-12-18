@@ -1,5 +1,12 @@
 {
   "skills": {
+    "eliminate-no-op": {
+      "commit": "14d38641712de95bad51d2a7dcb24a44940391e6",
+      "computedHash": "a56bd11b54ad82ea0714e08543887859252aa61bd6a22f3162c2a729f6c8aeff",
+      "skillPath": "skills/eliminate-no-op/SKILL.md",
+      "source": "pat-lewczuk/skills",
+      "sourceType": "github"
+    },
     "om-ai-context-maintenance": {
       "commit": "b889984c62b0f4271cf6c1e2edf57ab422eaf8c5",
       "computedHash": "9046bb9f9e915f9b7bb1698ccaf1b8090ef5b53567b789706caa295c8180cd85",
@@ -614,6 +621,13 @@
       "ref": "b889984c62b0f4271cf6c1e2edf57ab422eaf8c5",
       "skillPath": "skills/om-verify-in-repo/SKILL.md",
       "source": "open-mercato/skills",
+      "sourceType": "github"
+    },
+    "task-router": {
+      "commit": "14d38641712de95bad51d2a7dcb24a44940391e6",
+      "computedHash": "17ec52cc9d6f3b3f718add3a169083df1080a6172ac3cc8fd70ba22991fe3a07",
+      "skillPath": "skills/task-router/SKILL.md",
+      "source": "pat-lewczuk/skills",
       "sourceType": "github"
     }
   },
