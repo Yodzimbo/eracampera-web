@@ -21,6 +21,7 @@ Laravel 13 i PHP 8.5, Filament 5 (panel), Livewire 4, Blade, Tailwind 4, Postgre
 | `CODE_REVIEW.md` | jak oceniamy zmianę i co blokuje scalenie |
 | `BACKWARD_COMPATIBILITY.md` | czego nie wolno zmienić bez opisanej drogi: adresy, baza, polecenia, nazwy w CI |
 | `.ai/specs/` | aktywne specyfikacje, nazwa `YYYY-MM-DD-slug.md`; wyjątki o stałej nazwie: `product-brief.md`, `engineering-standards.md` |
+| `.ai/specs/backlog.md`, `.ai/specs/research/` | backlog według epików z linkami do zgłoszeń; notatki z badań (bez analizy rynku, repozytorium jest publiczne) |
 | `.ai/specs/implemented/` | specyfikacje wdrożone i odebrane |
 | `.ai/specs/archive/` | odrzucone; nie stosuj ich |
 | `.ai/runs/` | dzienniki zadań |
