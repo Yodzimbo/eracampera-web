@@ -43,7 +43,7 @@ Jeden motyw: jasny (`color-scheme: light`). Ciemnego motywu nie ma.
 | `action-secondary-hover` | `orzech-900` 84% + biel | D35 | najechanie na `btn-dark` | |
 | `on-action-secondary` | `krem-100` | D35 | tekst i strzałka na `btn-dark` | |
 | `line` | `krem-300` | §4 | obrys kart, podziały wewnątrz bloków (tabele, listy cen, kroki), linie menu | obrys pól i kontrolek (za słaby kontrast), podział sekcji |
-| `line-strong` | `orzech-400` | §4 | obrys pól, checkboxów, przycisku menu, znaczniki `tag` | ozdobne podziały |
+| `line-strong` | `orzech-400` | §4 | obrys pól, checkboxów, przycisku menu | ozdobne podziały |
 | `focus` | `orzech-900` | | obrys fokusu 2 px, odsunięty 3 px | |
 | `danger` | `czerwien-700` | D69 | błąd pola (obrys 2 px + komunikat), komunikat błędu wysyłki | dekoracja; samo podkreślenie kolorem bez tekstu |
 | `success` | `zielen-700` | D69 | „Zapytanie wysłane”, potwierdzenia | dekoracja |
@@ -88,7 +88,7 @@ Ruch: `duration-hover` 200 ms (przesunięcie strzałki, podkreślenie), `duratio
 |---|---|---|
 | `btn-min-h` | 48 px | `btn` (zapytanie) |
 | `btn-lg-min-h` | 56 px | `btn-dark btn-lg` („Zobacz …”) |
-| `btn-sm-min-h` | 44 px | `btn-sm` (przycisk w nagłówku) |
+| `btn-sm-min-h` | 44 px | `btn-sm` (przycisk w nagłówku i w ciasnej tabeli, np. porównanie kamperów) |
 | `field-min-h` | 44 px | `field` |
 | `link-underline` / `link-underline-offset` | 2 px / 6 px | `tlink` (D64) |
 
@@ -126,7 +126,7 @@ Zasady (pełne w `zasady-strony.md`):
 
 Cechy komponentów:
 - Wzór komunikatów (D73): błąd i brak sieci = ramka z ikoną i lewą krawędzią 4 px w kolorze stanu, tekst w `ink`; podpowiedź = pole `surface-alt` z ikoną „i”; „Co dalej” na potwierdzeniu = oś kroków jak „Cztery kroki” z ikoną sukcesu w `success` (DS-01, DS-04).
-- `btn`, `btn-dark` (strzałka przesuwa się 3 px przy najechaniu), `tlink`, `field` (błąd: `aria-invalid`), `check`, `kicker`, `tag`, `credit`, karta `rounded-lg border-line bg-surface-raised`.
+- `btn`, `btn-dark` (strzałka przesuwa się 3 px przy najechaniu), `tlink`, `field` (błąd: `aria-invalid`), `check`, `kicker`, `credit`, karta `rounded-lg border-line bg-surface-raised`.
 - Brakujące komponenty: luki DS-02…DS-19 w `docs/design/mapa-ekranow.md` § 5; powstają przy S4 z tych tokenów.
 
 ## Sprawdzanie w CI (D127)

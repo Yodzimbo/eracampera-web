@@ -273,7 +273,7 @@ Klasy z `@layer components` w `resources/css/app.css`. Kolory i rozmiary w nich 
 
 ### `btn-sm`
 - **Do czego:** mały przycisk (44 px, `text-small`): przycisk zapytania w nagłówku (tokeny `btn-sm-min-h`) i przycisk zapytania w tabeli porównania.
-- **Kiedy nie używać:** w treści sekcji. Ważne przyciski na telefonie mają pełną szerokość, a tekst przycisku to `text-body` (§ 2, § 6).
+- **Kiedy nie używać:** w treści sekcji poza ciasną tabelą (decyzja 4 niżej). Ważne przyciski na telefonie mają pełną szerokość, a tekst przycisku to `text-body` (§ 2, § 6).
 
 ### `field`
 - **Do czego:** pole formularza: obrys `line-strong`, tło `surface-raised`, `text-body`, min. 44 px. Błąd przez `aria-invalid="true"` (obrys 2 px `danger`).
@@ -331,7 +331,7 @@ Klasy z `@layer components` w `resources/css/app.css`. Kolory i rozmiary w nich 
 
 ### Klasy z dokumentów, których nie ma w kodzie
 
-- `tag` (tokeny.md, „Cechy komponentów”): w `app.css` nie ma takiej klasy i nikt jej nie używa.
+- `tag`: była w makietach; w kodzie jej nie ma (decyzja 5 niżej).
 - `btn-outline` (§ 6): klasy nie ma. Zasada zostaje: obrysowany przycisk nie służy do ważnych akcji. Przyciski strzałek i zamknięcia (karuzela, podgląd rzutu) mają obrys z klas Tailwinda w komponencie.
 
 ## Komponenty Livewire
@@ -350,14 +350,10 @@ Klasy w `app/Livewire/`, widoki w `resources/views/livewire/`. Pola i reguły za
 - **Użycie:** tylko `pages/home` (wstęp z `row` i finał).
 - **Kiedy nie używać:** na karcie kampera i na `/zapytanie`: tam pełny formularz w `<x-inquiry-panel>`. Dwa razy z tym samym `place`.
 
-## Do potwierdzenia przez właściciela
+## Decyzje właściciela do katalogu (18.12.2026)
 
-Zasady wyżej, których nie ma w dokumentach i które wynikają tylko z kodu:
-
-1. `<x-accordion-item>`: czy rozwijane odpowiedzi wolno użyć poza FAQ. Dziś jest tylko tam, a zasady mówią o FAQ (s10-2) i nic o innych stronach.
-2. `<x-amounts>`: czy lista „opis → kwota” jest tylko dla cennika. Dziś jest tylko w `pages/pricing`, a dokumenty nie opisują tego wzoru.
-3. `<x-info-box>` a `<x-facts>`: granica „krótka wartość” kontra „tytuł z opisem” wynika z kodu, nie z dokumentu.
-4. `<x-optional-text>`: czy opcjonalne opisy z panelu na podstronach mają iść przez ten komponent. Dziś używa go tylko strona główna.
-5. `btn-sm` w tabeli porównania: tokeny.md przypisują `btn-sm` tylko przyciskowi w nagłówku, a kod używa go też w `pages/camper-comparison`.
-6. `<x-photo-text>`: sekcja „Pierwszy raz kamperem?” na stronie głównej ma układ pół na pół złożony ręcznie, a nie tym komponentem. Czy nowe sekcje pół na pół mają iść tylko przez `<x-photo-text>`.
-7. `tag`: tokeny.md wymieniają tę klasę, a w kodzie jej nie ma. Usunąć z tokeny.md czy dodać klasę.
+1. Komponent wolno użyć na każdej stronie, gdy treść ma jego kształt, także jeśli dziś jest tylko w jednym miejscu: rozwijana odpowiedź `<x-accordion-item>` poza FAQ, lista „opis → kwota” `<x-amounts>` poza cennikiem, opcjonalny opis z panelu przez `<x-optional-text>` na każdej stronie.
+2. Nowa sekcja pół na pół (zdjęcie i tekst) powstaje tylko przez `<x-photo-text>`. Ręczny układ „Pierwszy raz kamperem?” na stronie głównej to wyjątek z czasu budowy, nie wzór.
+3. Granica `<x-facts>` (krótka wartość) i `<x-info-box>` (tytuł z opisem) obowiązuje tak, jak opisano wyżej.
+4. `btn-sm`: przycisk w nagłówku i przycisk w ciasnej tabeli (porównanie kamperów).
+5. Klasy `tag` nie ma; gdy będzie potrzebna, powstanie razem z wpisem w tym katalogu.
