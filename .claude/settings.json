@@ -1,0 +1,63 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(./**/*.pem)",
+      "Read(~/.ssh/**)",
+      "Read(~/.aws/**)"
+    ]
+  },
+  "sandbox": {
+    "enabled": false,
+    "allowUnsandboxedCommands": false,
+    "excludedCommands": [
+      "docker compose *",
+      "composer install",
+      "composer test",
+      "composer test *",
+      "composer test:browser",
+      "composer lint",
+      "composer coverage",
+      "php artisan *",
+      "vendor/bin/pest *",
+      "vendor/bin/pint *",
+      "vendor/bin/phpstan *",
+      "gh *",
+      "git push *",
+      "git fetch *",
+      "git pull *"
+    ],
+    "filesystem": {
+      "denyRead": [
+        "~/.ssh",
+        "~/.aws",
+        "~/.config/gh",
+        "~/.kube",
+        "~/.npmrc",
+        "~/.pypirc",
+        "~/**/.env",
+        "./.env"
+      ]
+    },
+    "network": {
+      "allowedDomains": [
+        "github.com",
+        "api.github.com",
+        "codeload.github.com",
+        "registry.npmjs.org"
+      ],
+      "deniedDomains": ["169.254.169.254", "metadata.google.internal"]
+    }
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/pre-tool-use.sh" }
+        ]
+      }
+    ]
+  }
+}
