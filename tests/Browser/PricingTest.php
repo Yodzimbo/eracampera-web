@@ -10,6 +10,7 @@ use App\Models\Season;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\SeasonSeeder;
+use PragmaRX\Google2FA\Google2FA;
 
 it('pokazuje cennik bez przewijania w bok i bez błędów', function (int $width) {
     $this->seed(DatabaseSeeder::class);
@@ -65,7 +66,7 @@ it('s00-2: są trzy rozmiary pisma, a sekcje dzieli stały odstęp', function (i
 
 it('obsługa zmienia terminy sezonu w panelu i widzi je w cenniku', function () {
     $this->seed(DatabaseSeeder::class);
-    $this->actingAs(User::query()->sole());
+    $this->actingAs(User::factory()->staff()->create());
     $season = Season::query()->where('name', 'Sezon niski')->sole();
 
     $page = visit("/admin/seasons/{$season->id}/edit")
@@ -87,6 +88,8 @@ it('obsługa zmienia cenę w panelu i widzi ją w cenniku', function () {
         ->fill('input[type=password]', 'password')
         // Ten sam napis ma nagłówek strony, dlatego selektor, a nie tekst.
         ->click('button[type=submit]')
+        // Panel sam wysyła formularz po wpisaniu szóstej cyfry kodu.
+        ->fill('input[autocomplete=one-time-code]', app(Google2FA::class)->getCurrentOtp('JBSWY3DPEHPK3PXP'))
         ->assertSee('Sezony i ceny')
         ->assertPathIs('/admin');
 

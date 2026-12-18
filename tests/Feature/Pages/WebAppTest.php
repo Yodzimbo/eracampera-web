@@ -29,7 +29,7 @@ it('bez danych firmy strona offline nie zostawia pustych etykiet', function () {
 it('zapamiętuje tylko strony z listy: każda publiczna trasa jest albo na niej, albo świadomie poza nią', function () {
     $settings = OfflinePages::settings();
     $listed = [...$settings['always'], ...$settings['visited']];
-    $never = ['/zapytanie', '/zapytanie/wyslano', '/kampery/porownaj', '/wzor-umowy-najmu', '/sw.js', '/manifest.webmanifest'];
+    $never = ['/zapytanie', '/zapytanie/wyslano', '/kampery/porownaj', '/wzor-umowy-najmu', '/sw.js', '/manifest.webmanifest', '/sitemap.xml', '/robots.txt'];
 
     $public = collect(Route::getRoutes()->getRoutes())
         ->filter(fn ($route): bool => str_starts_with((string) $route->getActionName(), 'App\\Http\\Controllers\\') && ! str_contains($route->uri(), '{'))

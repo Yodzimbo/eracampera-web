@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Providers\Filament;
 
 use App\Http\Controllers\LegalDocumentController;
+use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -30,6 +31,9 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
+            // Drugi składnik jest obowiązkowy: bez aplikacji z kodami panel prowadzi najpierw do jej dodania (D121).
+            ->multiFactorAuthentication([AppAuthentication::make()->recoverable()], isRequired: true)
+            ->profile()
             ->strictAuthorization()
             ->brandName('EraCampera')
             ->colors([
@@ -58,9 +62,12 @@ class AdminPanelProvider extends PanelProvider
             ->authMiddleware([
                 Authenticate::class,
             ])
-            // Projekt dokumentu widać tylko tutaj, po zalogowaniu (s14-2).
-            ->authenticatedRoutes(function (): void {
-                Route::get('/legal-documents/{document}/preview', [LegalDocumentController::class, 'preview'])->name('legal-documents.preview');
+            // Projekt dokumentu widać tylko tutaj, po zalogowaniu (s14-2). Wymaganego kodu z aplikacji
+            // Filament pilnuje tylko na swoich stronach, więc własna trasa dokłada go sama (#30).
+            ->authenticatedRoutes(function (Panel $panel): void {
+                Route::get('/legal-documents/{document}/preview', [LegalDocumentController::class, 'preview'])
+                    ->middleware($panel->getMultiFactorAuthenticationRequiredMiddleware())
+                    ->name('legal-documents.preview');
             });
     }
 }

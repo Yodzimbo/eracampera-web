@@ -10,6 +10,7 @@ use App\Http\Controllers\InquiryController;
 use App\Http\Controllers\LegalDocumentController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\PricingController;
+use App\Http\Controllers\SearchEngineController;
 use App\Http\Controllers\WebAppController;
 use App\Http\Middleware\RememberCampaign;
 use Illuminate\Support\Facades\Route;
@@ -17,6 +18,8 @@ use Illuminate\Support\Facades\Route;
 // Telefon pobiera je w tle, więc nie liczą się jako wejście klienta na stronę.
 Route::get('/offline', [WebAppController::class, 'offline'])->name('offline');
 Route::get('/sw.js', [WebAppController::class, 'serviceWorker'])->withoutMiddleware('web')->name('service-worker');
+Route::get('/sitemap.xml', [SearchEngineController::class, 'sitemap'])->withoutMiddleware('web')->name('sitemap');
+Route::get('/robots.txt', [SearchEngineController::class, 'robots'])->withoutMiddleware('web')->name('robots');
 Route::get('/manifest.webmanifest', [WebAppController::class, 'manifest'])->withoutMiddleware('web')->name('manifest');
 
 Route::middleware(RememberCampaign::class)->group(function (): void {
