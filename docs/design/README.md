@@ -4,6 +4,7 @@
 |---|---|
 | `tokens.css` | kolory, pisma, odstępy (Tailwind 4) |
 | `tokeny.md` | skąd są tokeny, gdzie ich używać, policzony kontrast |
+| `komponenty.md` | każdy komponent strony: do czego i kiedy go nie używać |
 | `zasady-strony.md` | zasady wyglądu i układu, obowiązują w każdym widoku |
 | `standard-karty-kampera.md` | stały układ karty kampera |
 | `mapa-witryny.md` | adresy, nawigacja, zasoby CMS |

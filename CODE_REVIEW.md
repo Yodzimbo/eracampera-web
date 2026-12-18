@@ -10,7 +10,7 @@ Czytają je ludzie i skille `om-code-review` oraz `om-auto-review-pr`. Zasady pi
 4. **Poprawność i testy.**
 5. **Czytelność i zgodność ze standardami.**
 
-Przed oceną uruchom sprawdzenia z `.ai/agentic.config.json`: `npm run build`, `composer lint`, `composer coverage`. Przy zmianie widoku także `composer test:browser`.
+Przed oceną uruchom sprawdzenia z `.ai/agentic.config.json`: `npm run build`, `composer lint`, `bash .github/scripts/tokens.sh`, `composer coverage`. Przy zmianie widoku także `composer test:browser`.
 
 ## Waga uwagi
 

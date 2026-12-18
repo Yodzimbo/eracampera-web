@@ -2,13 +2,6 @@
 
 declare(strict_types=1);
 
-use App\Enums\LegalDocumentKey;
-use App\Models\Inquiry;
-use App\View\SitemapPages;
-use Database\Seeders\DatabaseSeeder;
-use Illuminate\Support\Facades\Crypt;
-use Illuminate\Support\Facades\URL;
-
 /**
  * Elementy, które wychodzą poza szerokość okna i nie leżą w kontenerze z własnym przewijaniem albo przycięciem
  * (np. karuzela zdjęć). Taki element albo rozpycha stronę w bok, albo jest ucięty.
@@ -37,19 +30,7 @@ const OUTSIDE_VIEWPORT = <<<'JS'
     JS;
 
 it('s00-1: żadna strona nie przewija się w bok i nie ucina treści', function (int $width) {
-    $this->seed(DatabaseSeeder::class);
-    foreach (LegalDocumentKey::cases() as $key) {
-        approvedDocument($key);
-    }
-    $inquiry = Inquiry::factory()->create();
-
-    $paths = [
-        ...array_map(fn (string $url): string => (string) parse_url($url, PHP_URL_PATH) ?: '/', SitemapPages::urls()),
-        '/kampery/porownaj?modele=baron-573,baron-65',
-        URL::temporarySignedRoute('inquiries.sent', now()->addMinutes(10), ['zgloszenie' => Crypt::encryptString($inquiry->external_ref)], absolute: false),
-        '/offline',
-        '/strona-ktorej-nie-ma',
-    ];
+    $paths = everyPublicPath();
 
     $page = visit('/')->resize($width, 900);
 

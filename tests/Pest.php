@@ -6,11 +6,16 @@ use App\Enums\BodyType;
 use App\Enums\LegalDocumentKey;
 use App\Enums\LegalDocumentStatus;
 use App\Models\Camper;
+use App\Models\Inquiry;
 use App\Models\LegalDocument;
+use App\View\SitemapPages;
+use Database\Seeders\DatabaseSeeder;
 use Dom\Element;
 use Dom\HTMLDocument;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\URL;
 use Pest\Browser\Api\AwaitableWebpage;
 use Tests\TestCase;
 
@@ -67,4 +72,27 @@ function approvedDocument(LegalDocumentKey $key, array $attributes = []): LegalD
     ]);
 
     return $document;
+}
+
+/**
+ * Dane z seedera i adresy wszystkich stron dla klienta: z mapy witryny i te, których w niej nie ma
+ * (porównanie, potwierdzenie zapytania, strona bez sieci, 404).
+ *
+ * @return list<string>
+ */
+function everyPublicPath(): array
+{
+    test()->seed(DatabaseSeeder::class);
+    foreach (LegalDocumentKey::cases() as $key) {
+        approvedDocument($key);
+    }
+    $inquiry = Inquiry::factory()->create();
+
+    return [
+        ...array_map(fn (string $url): string => (string) parse_url($url, PHP_URL_PATH) ?: '/', SitemapPages::urls()),
+        '/kampery/porownaj?modele=baron-573,baron-65',
+        URL::temporarySignedRoute('inquiries.sent', now()->addMinutes(10), ['zgloszenie' => Crypt::encryptString($inquiry->external_ref)], absolute: false),
+        '/offline',
+        '/strona-ktorej-nie-ma',
+    ];
 }

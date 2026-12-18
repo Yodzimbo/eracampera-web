@@ -2,7 +2,7 @@
 @php($label = 'block text-small font-medium')
 {{-- Układ zależy od szerokości karty, a nie okna: pole daty węższe niż 146 px ucina rok. --}}
 <div class="@container">
-    <form action="{{ route('inquiries.create') }}" method="get" novalidate aria-label="{{ __('home.inquiry.label') }}" x-data="quickInquiry" x-on:submit.prevent="send" x-bind:aria-busy="sending"
+    <form action="{{ route('inquiries.create') }}" method="get" novalidate aria-label="{{ __("home.inquiry.label.{$place}") }}" x-data="quickInquiry" x-on:submit.prevent="send" x-bind:aria-busy="sending"
         @class(['grid gap-3 @min-[19rem]:grid-cols-2', '@min-[49rem]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,12rem)_auto] @min-[49rem]:items-start @min-[49rem]:gap-5' => $row])>
         {{-- Bez wire:model: odpowiedź serwera kasowałaby datę wpisaną z klawiatury do połowy. --}}
         @foreach (['pickup_date' => 'od', 'return_date' => 'do'] as $field => $name)

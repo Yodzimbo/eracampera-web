@@ -61,6 +61,7 @@ Jeśli port 5432 jest zajęty, zmień `DB_PORT` w `.env` i uruchom bazę ponowni
 composer test           # testy
 composer coverage       # testy z pokryciem, wymagane 100%
 composer lint           # styl i analiza kodu
+bash .github/scripts/tokens.sh   # kolory i rozmiary tylko z tokenów
 
 npx playwright install chromium   # raz, przed pierwszym testem w przeglądarce
 npm run build

@@ -129,6 +129,18 @@ Cechy komponentów:
 - `btn`, `btn-dark` (strzałka przesuwa się 3 px przy najechaniu), `tlink`, `field` (błąd: `aria-invalid`), `check`, `kicker`, `tag`, `credit`, karta `rounded-lg border-line bg-surface-raised`.
 - Brakujące komponenty: luki DS-02…DS-19 w `docs/design/mapa-ekranow.md` § 5; powstają przy S4 z tych tokenów.
 
+## Sprawdzanie w CI (D127)
+
+`bash .github/scripts/tokens.sh` (job „Wartości spoza tokenów”) przeszukuje `resources/views`, `resources/css` i `resources/js`. Zatrzymuje PR, gdy znajdzie kolor wpisany wprost (hex, `rgb`/`hsl`/`oklch`), klasę palety Tailwinda (`text-red-500`), `white`/`black` albo rozmiar w `[px]`. Dopuszczone:
+
+- rozmiary układu w `[rem]`, np. `max-w-[40rem]`: to miary jednego miejsca, nie decyzje wyglądu;
+- maile w `resources/views/mail`: klienci poczty nie czytają zmiennych CSS, więc kolory są tam wartościami tokenów wpisanymi ręcznie;
+- `<meta name="theme-color">`, bo przeglądarka nie przyjmie tam zmiennej.
+
+Kod PHP w `app/` nie jest sprawdzany. Kolory manifestu (`WebAppController`) i panelu (`AdminPanelProvider`) to wartości `krem-100` i `rdza-600`; przy zmianie tokenu popraw je ręcznie.
+
+Dostępność: `tests/Browser/AccessibilityTest.php` uruchamia axe na każdej stronie dla klienta (390 i 1440 px), w formularzu z błędami i w otwartym menu. Każde naruszenie, także drobne, zatrzymuje `Testy w przeglądarce`.
+
 ## Do zrobienia przy wdrożeniu (S4)
 
 - Prototyp S4 dołącza `docs/design/tokens.css` zamiast własnego `@theme`.
