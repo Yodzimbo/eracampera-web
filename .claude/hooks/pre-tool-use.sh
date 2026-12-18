@@ -17,10 +17,18 @@ cmd=$(printf '%s' "$input" | jq -er '.tool_input.command | strings') || block "n
 
 # .env.example nie zawiera sekretów, a test-env.env (plik skilli) i process.env
 # to nie odczyt pliku .env, więc wycinamy je przed sprawdzeniem wzmianek o .env.
-without_templates=${cmd//.env.example/}
-without_templates=${without_templates//.env.template/}
-without_templates=${without_templates//test-env.env/}
-without_templates=${without_templates//process.env/}
+# Wyjątek działa tylko w prostej komendzie: z potoku, podstawienia ($, `), łączenia
+# komend, xargs albo eval dałoby się złożyć z tych nazw ścieżkę do prawdziwego .env.
+without_templates=$cmd
+case "$cmd" in
+  *'|'*|*';'*|*'&'*|*'$'*|*'`'*|*'<('*|*xargs*|*eval*|*$'\n'*) ;;
+  *)
+    without_templates=${without_templates//.env.example/}
+    without_templates=${without_templates//.env.template/}
+    without_templates=${without_templates//test-env.env/}
+    without_templates=${without_templates//process.env/}
+    ;;
+esac
 
 case "$cmd" in
   *"curl"*"|"*"sh"*|*"wget"*"|"*"sh"*) block "pobieranie skryptu prosto do powłoki" ;;
