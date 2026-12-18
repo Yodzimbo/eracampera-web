@@ -3,7 +3,7 @@
 - **Cele:** skille `om-*` w projekcie, konfiguracja procesu, dokumenty `SDLC.md`, `CODE_REVIEW.md`, `BACKWARD_COMPATIBILITY.md`, jedno dopasowanie skilla, próba na małym zadaniu.
 - **Specyfikacja:** brak, konfiguracja narzędzi
 
-Status: in-progress
+Status: done
 
 ## Wpisy
 
@@ -20,3 +20,6 @@ Zostało: dopasowanie jednego skilla i próba na małym zadaniu.
 Sprawdzone: żaden skill nie odczytuje nagłówków zgłoszenia po nazwie. `om-followup-issue-from-pr` szuka tytułu `Implement:` albo ścieżki specyfikacji w treści, dlatego ścieżka jest w szablonie.
 Porównanie: #6 bez dopasowania, #7 z dopasowaniem.
 Zostało: realizacja zgłoszeń #6 i #7.
+
+2026-12-18. Zadanie zamknięte przy bramce 08: próba na małym zadaniu to #6 i #7 (PR 9 i 10), cały plan #31 zrealizowany tym procesem. Status nie został zmieniony po PR 10.
+Przegląd Codexem (inna rodzina modeli) ścieżki zapytania, PR 39–42: bez uwag, wszystkie sprawdzenia zielone.
