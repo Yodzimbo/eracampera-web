@@ -60,12 +60,12 @@ Kontekst wejścia: przeważnie telefon, często z reklamy albo wyszukiwarki. [ZA
 
 ## 6. Czego nie robimy (non-goals)
 
-- Bez kalendarza dostępności, rezerwacji natychmiastowej i płatności online. Klient wysyła zapytanie, a obsługa odpowiada w Vanyard. [DECYZJA D2]
-- Strona nie przechowuje floty, rezerwacji ani dostępności i nie zmienia Vanyard. Kamper w CMS-ie to opis marketingowy, zdjęcia i klucz klasy w Vanyard. [DECYZJA D1, D84]
-- Bez konta klienta i logowania na stronie.
-- Nie publikujemy dokumentów prawnych jako zatwierdzonych, dopóki nie sprawdzi ich prawnik.
-- Nie kontynuujemy wyglądu obecnej strony. [DECYZJA D7]
-- Nie projektujemy wyglądu Filamenta, tylko zasoby i pola.
+- **N01.** Bez kalendarza dostępności, rezerwacji natychmiastowej i płatności online. Klient wysyła zapytanie, a obsługa odpowiada w Vanyard. [DECYZJA D2]
+- **N02.** Strona nie przechowuje floty, rezerwacji ani dostępności i nie zmienia Vanyard. Kamper w CMS-ie to opis marketingowy, zdjęcia i klucz klasy w Vanyard. [DECYZJA D1, D84]
+- **N03.** Bez konta klienta i logowania na stronie.
+- **N04.** Nie publikujemy dokumentów prawnych jako zatwierdzonych, dopóki nie sprawdzi ich prawnik.
+- **N05.** Nie kontynuujemy wyglądu obecnej strony. [DECYZJA D7]
+- **N06.** Nie projektujemy wyglądu Filamenta, tylko zasoby i pola.
 
 ## 7. PWA: co działa offline
 
@@ -96,3 +96,21 @@ Adres, podpisywanie żądań i opis pól kontraktu są w dokumentacji Vanyard, p
 - ~~**Długa strona główna.**~~ Rozstrzygnięte: strona główna jest krótka, szczegóły są na podstronach (D27–D29).
 - **Brak danych od klientów.** Segmenty i kolejność pytań pochodzą z treści zespołu i z researchu. Jedno badanie z osobą spoza projektu (S5.1) to minimum.
 - **Krytyczne placeholdery** (ceny, sezony, adres, telefon, dane firmy, klauzula RODO) zostają widoczne w makietach i blokują publikację, nie makiety.
+
+## 11. Zasady działania (business rules)
+
+Zasady, które obowiązują każdą zmianę strony. Zmiana zasady wymaga decyzji jej właściciela zapisanej w tym samym PR (`SDLC.md`, „Product decisions as a protected contract”). Szczegóły i kryteria są w `docs/design/kryteria-ekranow.md`, a liczby w panelu.
+
+| ID | Zasada | Właściciel | Status | Źródło |
+|---|---|---|---|---|
+| R01 | Klient wysyła zapytanie, a nie rezerwację. Termin i auto potwierdza obsługa w Vanyard. | właściciel produktu | active | D2 |
+| R02 | Cena, kaucja, zadatek, wiek kierowcy i czas odpowiedzi mają po jednym polu w panelu i są takie same na każdej stronie. | właściciel produktu | active | s00-6 |
+| R03 | Cena za dobę zależy od sezonu. Sezony to okresy dni w roku, wspólne dla wszystkich kamperów. Kwoty za cały pobyt nie pokazujemy, bo stawka ma zależeć też od limitu km, którego jeszcze nie ma (D44, wstępnie). | właściciel produktu | active | D44, D45, #19 |
+| R04 | Z karty kampera zapytanie dotyczy modelu (`class`), z ogólnego przycisku „Bez znaczenia” (`any`). Konkretne auto przydziela obsługa. | właściciel produktu | active | D84, srv-7 |
+| R05 | Zapytanie nie może zginąć: najpierw zapis w bazie strony, potem wysyłka do Vanyard z ponawianiem i kopia mailem do firmy. | właściciel produktu | active | D12, srv-2, srv-3, srv-5 |
+| R06 | Dane osobowe w zapytaniach są usuwane po 90 dniach. | właściciel produktu; ekspert dziedzinowy (prawnik) potwierdza w polityce prywatności | active | D15, srv-10 |
+| R07 | Klient widzi tylko dokument prawny zatwierdzony przez prawnika. Bez polityki prywatności strona nie startuje. | ekspert dziedzinowy (prawnik) | active | D74 |
+| R08 | Do panelu wchodzi tylko konto obsługi, hasłem i kodem z aplikacji w telefonie. | właściciel produktu | active | D121 |
+
+Daty przeglądu zasad ustali właściciel przy najbliższym `om-discover --refresh`.
+

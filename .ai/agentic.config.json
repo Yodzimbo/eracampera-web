@@ -155,5 +155,9 @@
     "minSeverity": "high",
     "ignore": []
   },
-  "prTitleTemplate": "{prefix}({area}): {summary}{issueRef}"
+  "prTitleTemplate": "{prefix}({area}): {summary}{issueRef}",
+  "discovery": {
+    "enabled": true,
+    "roles": { "domainExpert": true, "designer": false }
+  }
 }
