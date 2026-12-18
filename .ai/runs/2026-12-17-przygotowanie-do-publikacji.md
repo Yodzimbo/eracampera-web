@@ -3,7 +3,7 @@
 - **Cele:** strona widoczna w wyszukiwarce, szybka i bezpieczna; drugi składnik logowania do panelu; lista braków przed publikacją (zgłoszenie #30; kryteria s00-1 do s00-8, s15-2, § 7).
 - **Specyfikacja:** `.ai/specs/2026-12-17-przygotowanie-do-publikacji.md`
 
-Status: in-progress
+Status: done
 
 ## Wpisy
 
@@ -26,3 +26,6 @@ Po (z kompresją): główna LCP 3,7 s, karta 2,5 s, zapytanie 2,1 s, Księga 1,5
 2026-12-18. Krok 5: `php artisan site:check` (`FindPublicationGaps`) wypisuje braki pogrupowane według miejsca poprawki i kończy się błędem: ustawienia `.env`, dokumenty bez zatwierdzenia, puste pola danych firmy i warunków najmu, brak sezonów i kamperów, tekst roboczy na stronach z mapy witryny (s00-7, strony składane przez jądro HTTP, bez skryptów). Poza specyfikacją doszły: adres Vanyard i klucz, nadawca maili z `example.com`, `SERVICE_WORKER` i hasło bazy z `.env.example`. Dane firmy z seedera („Przykładowa”, numery z zer) też są brakiem, bo inaczej przeszłyby jako wypełnione.
 `docs/publikacja.md`: lista na dzień publikacji ze wszystkimi uwagami do wdrożenia z #22–#30. Test s00-1 (`AllPagesTest`) przechodzi po wszystkich stronach przy 320/360/390/1440 i szuka też elementów poza oknem, które nie leżą w karuzeli; sprawdzony na wstawionym szerokim akapicie.
 Pułapka: trzy testy panelu w przeglądarce nie przechodziły od kroku 2 (wymagany kod z aplikacji), bo wtedy uruchomiłem tylko testy funkcji. Poprawione: konto z fabryki `staff()`, a logowanie hasłem wpisuje kod (panel sam wysyła formularz po szóstej cyfrze). Dalej: PR.
+
+2026-12-18. Właściciel odebrał zmiany i zgodził się na scalenie PR 51 (`main` = `e2a6578`). Zadanie zamknięte, a z nim cały plan #31.
+W CI raz nie przeszedł test PDF umowy w panelu (limit 15 s), po ponownym uruchomieniu przeszedł. Przy kolejnym razie podnieść mu limit. Wpis dodany w PR z usunięciem `seasons.dates_label`.

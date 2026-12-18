@@ -27,14 +27,31 @@ it('nowy sezon trafia na koniec listy', function () {
     expect(Season::query()->ordered()->pluck('name')->all())->toBe(['Pierwszy', 'Drugi']);
 });
 
-it('migrację okresów da się cofnąć, gdy sezon nie ma już tekstu z terminami', function () {
+it('kolumny z tekstem terminów już nie ma, a jej usunięcie da się cofnąć', function () {
     Season::factory()->create();
-    $migration = require database_path('migrations/2026_12_16_220000_add_periods_to_seasons_table.php');
+    $migration = require database_path('migrations/2026_12_18_081558_drop_dates_label_from_seasons_table.php');
+
+    expect(Schema::hasColumn('seasons', 'dates_label'))->toBeFalse();
 
     $migration->down();
+    expect(DB::table('seasons')->value('dates_label'))->toBeNull();
+
+    $migration->up();
+    expect(Schema::hasColumn('seasons', 'dates_label'))->toBeFalse()
+        ->and(Season::query()->count())->toBe(1);
+});
+
+it('migrację okresów da się cofnąć, gdy sezon nie ma już tekstu z terminami', function () {
+    Season::factory()->create();
+    $dropLabel = require database_path('migrations/2026_12_18_081558_drop_dates_label_from_seasons_table.php');
+    $periods = require database_path('migrations/2026_12_16_220000_add_periods_to_seasons_table.php');
+
+    $dropLabel->down();
+    $periods->down();
     expect(Schema::hasColumn('seasons', 'periods'))->toBeFalse()
         ->and(DB::table('seasons')->value('dates_label'))->toBe('');
 
-    $migration->up();
+    $periods->up();
+    $dropLabel->up();
     expect(Season::query()->sole()->periods)->toBe([]);
 });
