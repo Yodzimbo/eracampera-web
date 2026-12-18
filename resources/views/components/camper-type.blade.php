@@ -12,7 +12,7 @@
     <p class="mt-1 text-small text-ink-muted">{{ __("{$text}.audience") }} · {{ trans_choice('units.up_to_people', $campers->max('seats')) }}</p>
     <p class="mt-2"><strong class="font-semibold">{{ __("{$text}.lead") }}</strong> {{ __("{$text}.text") }}</p>
     @if ($campers->count() > 1)
-        <a href="{{ route('campers.index', ['typ' => $type->urlKey()]) }}" class="tlink mt-2">{{ __('campers.see_type', ['type' => __("{$text}.plural"), 'count' => $campers->count()]) }}</a>
+        <a href="{{ route('campers.index', ['typ' => $type->urlKey()]) }}" class="qlink mt-2 inline-flex min-h-11 items-center font-semibold">{{ __('campers.see_type', ['type' => __("{$text}.plural"), 'count' => $campers->count()]) }}</a>
     @else
         <a href="{{ route('campers.show', $campers->first()->slug) }}" class="tlink mt-2">{{ __('campers.see', ['name' => $campers->first()->model_name]) }} <x-arrow /></a>
     @endif

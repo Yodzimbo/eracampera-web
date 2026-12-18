@@ -9,7 +9,7 @@ Zebrane z przeglądu strony głównej i karty kampera z właścicielami, 13.12.2
 - **Prosto, w ładnej szacie graficznej.** Premium minimal, ciepło i jasno: powietrze, mocne zdjęcia, oszczędna typografia. „Wow” daje kadr i skala, a nie ozdobniki.
 - **Ważne elementy są wyróżnione:** ceny, wezwanie do zapytania, przejście do szczegółów (cennik, kamper). Wszystko inne jest spokojne.
 - **Ton:** spokojny, konkretny, po ludzku („Prosto. Jasno. Po ludzku.”). Bez wymyślonych obietnic; treść z materiałów firmy.
-- **Tekst, którego nie ma w materiałach** (pusty stan, komunikat, podpowiedź): agent pisze go sam według wzoru „co się stało + co zrobić”, bez obietnic i bez liczb spoza panelu, w `lang/pl`. W opisie PR wypisuje takie teksty, a właściciel zatwierdza je przy odbiorze (2026-12-18). Ceny, zasady najmu i teksty prawne nadal tylko od właściciela.
+- **Tekst, którego nie ma w materiałach** (pusty stan, komunikat, podpowiedź, wstęp podstrony, tytuł i opis dla wyszukiwarki): agent pisze go sam, w `lang/pl`, tonem strony, bez obietnic i bez liczb spoza panelu. Pusty stan i komunikat według wzoru „co się stało + co zrobić”. W opisie PR wypisuje takie teksty, a właściciel zatwierdza je przy odbiorze (2026-12-18). Ceny, zasady najmu i teksty prawne nadal tylko od właściciela.
 
 ## 2. Typografia: 3 rozmiary w treści (D32, D33)
 
@@ -66,11 +66,11 @@ Zebrane z przeglądu strony głównej i karty kampera z właścicielami, 13.12.2
 
 - **Na telefonie listy, które rosną, przewijamy w bok** (D48): flota (i podobne zestawy kart) jako pasek kart z brzegiem następnej, licznikiem „X z N” i strzałkami; strona nie wydłuża się z każdym nowym kamperem. Na komputerze siatka. Dotyczy zestawu kart w sekcji strony z inną treścią. Gdy lista jest całą treścią strony (np. przyszłe opinie), pozycje idą jedna pod drugą, także na telefonie (decyzja właściciela 2026-12-18).
 
-- **Strona bez treści** (decyzja właściciela 2026-12-18): nagłówek i wstęp zostają, a w miejscu treści stoi jedno zdanie (`<p class="mt-(--space-content)">`), na końcu `<x-inquiry-cta>`. Strona i link w menu zostają. Tak robią cennik, lista kamperów, FAQ i Księga.
+- **Strona bez treści** (decyzja właściciela 2026-12-18): nagłówek i wstęp zostają, a w miejscu treści stoi jedno zdanie (`<p class="mt-(--space-content)">`), na końcu `<x-inquiry-cta>`. Strona i link w menu zostają. Tak robią cennik, lista kamperów, FAQ i Księga. Wstęp piszemy tak, żeby był prawdziwy także bez treści: nie mówi o filtrze ani o liczbie pozycji (jak w cenniku).
 
 - **Parametr w adresie z nieznaną wartością** (np. `?typ=`, `?modele=`) nie daje błędu: strona pokazuje widok domyślny. 404 jest tylko dla nieznanego adresu (s02-6).
 
-- **Lista na podstronie:** pozycja z własnym tytułem ma nagłówek o poziom niżej niż miejsce, w którym stoi (pod H1: H2, w `<x-page-section>`: H3), w `text-body font-semibold`. Treść bez własnego tytułu stoi pod H1 w jego sekcji (jak sezony w cenniku); `<x-page-section>` tylko dla części z tytułem H2.
+- **Lista na podstronie:** pozycja z własnym tytułem ma nagłówek o poziom niżej niż miejsce, w którym stoi (pod H1: H2, w `<x-page-section>`: H3), w `text-body font-semibold`. Treść bez własnego tytułu stoi pod H1 w jego sekcji (jak sezony w cenniku); `<x-page-section>` tylko dla części z tytułem H2. Pozycja bez własnego tytułu (np. opinia, podpis zamiast tytułu) nie dostaje nagłówka: lista to `<ul>`/`<li>`, a czytnik ogłasza liczbę pozycji.
 
 - **Koniec podstrony:** `<x-inquiry-cta>` („Sprawdź wolny termin”), obok najwyżej jedno przejście, które odpowiada na następne pytanie klienta po tej stronie: FAQ „Zadaj pytanie”, O nas „kampery”, Jak to działa „Wolisz zadzwonić?”.
 
@@ -82,9 +82,9 @@ Zebrane z przeglądu strony głównej i karty kampera z właścicielami, 13.12.2
 
 - **Rdzawy pełny** (`btn`) = wyślij zapytanie („Sprawdź wolny termin”, „Wyślij zapytanie”, „Zapytaj o ten kamper”). To jedyne wezwanie do działania w tym kolorze.
 - **Ciemny pełny** (`btn btn-dark btn-lg` + strzałka) = zobacz szczegóły („Zobacz cennik i warunki”, „Zobacz Baron 65”).
-- **Link w pozycji listy** (np. kamper przy pozycji): `tlink` ze strzałką w osobnym wierszu na końcu pozycji, tekst z danych „Zobacz <nazwa>” (D78), nie w wierszu metadanych.
-- **Spokojny link** (`qlink`) = pomocnicze przejścia bez strzałki: okruszki, stopka, spis grup FAQ i rozdziałów, „Wyczyść”, „Usuń z porównania”. Podkreślenie w `line-strong`, po najechaniu rdzawe. Nie do przejść na inną stronę w treści (to `tlink`).
-- **Link z podkreśleniem** (`tlink`) = drugorzędne przejścia. **Jeden wygląd (D64):** każdy link prowadzący na inną stronę („Zobacz kampera”, „Zobacz cennik i warunki”, „Zobacz Baron 65”, „Poznaj Księgę Pokładową”) ma rozmiar tekstu treści (20/18 px), pogrubienie, podkreślenie i strzałkę →. Ten sam link w dwóch miejscach wygląda identycznie. Wyjątki: stopka (mały tekst stopki, też ze strzałką), linki w obrębie strony („Najpierw zobacz kampery”) i w polach formularza („zmień”) bez strzałki. Link w obrębie strony to kotwica na tej stronie albo ten sam adres z innym parametrem (np. „Pokaż wszystkie”).
+- **Link w pozycji listy** (np. kamper przy pozycji): `tlink` ze strzałką w osobnym wierszu na końcu pozycji, tekst z danych „Zobacz <nazwa>” (D78), nie w wierszu metadanych. Gdy wszystkie pozycje albo wybrany filtr prowadzą w to samo miejsce, link znika z pozycji, a pod listą stoi jeden „Zobacz <nazwa>” ze strzałką.
+- **Spokojny link** (`qlink`) = pomocnicze przejścia bez strzałki: okruszki, stopka, spis grup FAQ i rozdziałów, „Wyczyść”, „Usuń z porównania”. Podkreślenie w `line-strong`, po najechaniu rdzawe. Nie do przejść na inną stronę w treści (to `tlink`). **Zmiana widoku tej samej strony to zawsze `qlink`:** filtr listy, „Pokaż wszystkie”, „Dodaj do porównania” w tabeli, każdy link na ten sam adres z innym parametrem. Wybrana opcja filtra to tekst bez linku z `aria-current` (wygląd do ustalenia w S12).
+- **Link z podkreśleniem** (`tlink`) = drugorzędne przejścia. **Jeden wygląd (D64):** każdy link prowadzący na inną stronę („Zobacz kampera”, „Zobacz cennik i warunki”, „Zobacz Baron 65”, „Poznaj Księgę Pokładową”) ma rozmiar tekstu treści (20/18 px), pogrubienie, podkreślenie i strzałkę →. Ten sam link w dwóch miejscach wygląda identycznie. Wyjątki: stopka (mały tekst stopki, też ze strzałką), kotwica w tekście („Najpierw zobacz kampery”) i link w polu formularza („zmień”) bez strzałki. Link na ten sam adres z innym parametrem to `qlink`, nie `tlink`.
 - **Obrysowany przycisk** (`btn-outline`) nie służy do ważnych akcji (był za słaby).
 - **Na telefonie** ważne przyciski zajmują całą szerokość. Pola dat (odbiór, zwrot) poniżej 384 px stoją jedno pod drugim (D75).
 

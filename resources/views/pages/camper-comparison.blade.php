@@ -61,7 +61,7 @@
                                     <td class="w-[18%] pb-4 pl-6 max-sm:hidden">
                                         <p class="text-small text-ink-muted">{{ __('compare.add_title') }}</p>
                                         @foreach ($addable as $camper)
-                                            <a href="{{ $comparison::url($comparison->slugsWith($camper)) }}" class="tlink mt-2" data-compare-save="{{ $comparison->slugsWith($camper) }}">{{ __('compare.add', ['name' => $camper->model_name]) }}</a>
+                                            <a href="{{ $comparison::url($comparison->slugsWith($camper)) }}" class="{{ $quietLink }} mt-2" data-compare-save="{{ $comparison->slugsWith($camper) }}">{{ __('compare.add', ['name' => $camper->model_name]) }}</a>
                                         @endforeach
                                     </td>
                                 @endif

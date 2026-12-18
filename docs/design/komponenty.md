@@ -87,6 +87,7 @@ Pliki w `resources/views/components/`. Komponenty z klasą w `app/View/Component
 - **Propsy:** `title`; opis w slocie jako `<dd>`.
 - **Użycie:** `pages/pricing` (dodatki, zasady), `pages/about`.
 - **Kiedy nie używać:** poza `<dl>` (komponent daje `<dt>`, więc bez `<dl>` znacznik jest błędny). Do krótkiej wartości: użyj `<x-facts>`.
+- **Wyjątek od `list-row`:** to kafel w siatce (kolumny z odstępem `gap-y-6`), nie wiersz listy, więc ma tylko linię u góry i `pt-3`, bez odstępu pod spodem i bez linii zamykającej listę (§ 4).
 
 #### `<x-check-list>`
 - **Do czego:** lista z ptaszkami: wyposażenie „W cenie, bez dopłat” (D43), co jest w cenie, co spakować, lista kontrolna w Księdze.
@@ -264,10 +265,10 @@ Klasy z `@layer components` w `resources/css/app.css`. Kolory i rozmiary w nich 
 
 ### `tlink`
 - **Do czego:** link drugorzędny i każdy link na inną stronę: pogrubiony, rdzawe podkreślenie, z `<x-arrow />` (§ 6, D64).
-- **Kiedy nie używać:** do wysłania zapytania lub przejścia do niego: `btn`. Do głównego „Zobacz …” w sekcji: `btn btn-dark btn-lg`. Link w obrębie strony i „zmień” w formularzu mają `tlink` bez strzałki. W stopce linki mają mały tekst stopki, nie `tlink`.
+- **Kiedy nie używać:** do wysłania zapytania lub przejścia do niego: `btn`. Do głównego „Zobacz …” w sekcji: `btn btn-dark btn-lg`. Do zmiany widoku tej samej strony (filtr, „Pokaż wszystkie”, ten sam adres z innym parametrem): `qlink`. Bez strzałki zostają tylko kotwica w tekście („Najpierw zobacz kampery”) i „zmień” w formularzu. W stopce linki mają mały tekst stopki, nie `tlink`.
 
 ### `qlink`
-- **Do czego:** spokojny link bez strzałki: podkreślenie `line-strong` (4 px pod tekstem), po najechaniu rdzawe (§ 6). Okruszki, stopka, spis grup FAQ, `<x-contents>`, „Wyczyść” i „Usuń” w porównaniu. Sama klasa daje wygląd; link stojący samodzielnie dostaje też `inline-flex min-h-11 items-center` (cel dotyku 44 px).
+- **Do czego:** spokojny link bez strzałki: podkreślenie `line-strong` (4 px pod tekstem), po najechaniu rdzawe (§ 6). Okruszki, stopka, spis grup FAQ, `<x-contents>`, „Wyczyść”, „Usuń” i „Dodaj” w porównaniu, „Zobacz <typy> (n)” w `<x-camper-type>`. Każda zmiana widoku tej samej strony (filtr, „Pokaż wszystkie”, ten sam adres z innym parametrem) to `qlink` (D134). Sama klasa daje wygląd; link stojący samodzielnie dostaje też `inline-flex min-h-11 items-center` (cel dotyku 44 px).
 - **Kiedy nie używać:** do przejścia na inną stronę w treści (`tlink` ze strzałką). Do zapytania (`btn`).
 
 ### `list-row`
@@ -357,6 +358,16 @@ Decyzja właściciela 2026-12-18 po teście 06.12: powstaną razem z ekranem opi
 - opinia jako cytat i podpis autora (imię i inicjał),
 - filtr listy: wygląd, wybrana pozycja, pusty wynik („brak opinii dla kampera”) i odstęp filtra od listy (DS-07),
 - pola opinii w panelu: `mapa-witryny.md` § 4.11 ma kierunek podróży i źródło, test 06.12 zakładał miesiąc wyjazdu i model; ustalić w specyfikacji.
+
+Po drugim teście 06.12 (decyzja właściciela 2026-12-18) dochodzą:
+
+- wygląd wybranej opcji filtra (dziś tylko: tekst bez linku z `aria-current`, § 6) i czy filtr ma widoczną etykietę,
+- pusty wynik filtra jako jedno zdanie i jedno przejście `qlink`, bez powtarzania tej samej myśli,
+- opinia bez treści (sama ocena): czy ją pokazujemy,
+- opinia o kamperze, którego nie ma już na stronie: zostaje bez linku czy znika,
+- domyślna kolejność opinii (np. od najnowszego wyjazdu) i od ilu opinii stronicowanie,
+- cudzysłów wokół treści opinii,
+- czy jest podstrona `/opinie` (mapa witryny zna tylko sekcję S12 na stronie głównej) i czy próg 2 opinii (s01-8) dotyczy też jej.
 
 ## Komponenty Livewire
 
