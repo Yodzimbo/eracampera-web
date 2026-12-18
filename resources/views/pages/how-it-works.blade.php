@@ -39,7 +39,7 @@
             <x-page-section id="wymagania-h2" :title="__('pages.how_it_works.requirements')">
                 <dl class="mt-6 grid gap-x-10 border-b border-line-strong sm:grid-cols-3">
                     @foreach ($requirements as $label => $text)
-                        <div class="min-w-0 border-t border-line-strong py-3 lg:py-5">
+                        <div class="list-row min-w-0">
                             <dt class="font-semibold">{{ __("pages.how_it_works.{$label}") }}</dt>
                             <dd class="mt-1 text-ink-muted">{{ $text }}</dd>
                         </div>
@@ -48,9 +48,8 @@
             </x-page-section>
         @endif
 
-        <div class="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4">
-            <a href="{{ route('inquiries.create') }}" class="btn max-sm:w-full">{{ __('navigation.links.inquiry') }}</a>
+        <x-inquiry-cta>
             <x-call-us :phone="$company->phone" />
-        </div>
+        </x-inquiry-cta>
     </div>
 </x-layout>

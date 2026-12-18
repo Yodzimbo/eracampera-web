@@ -3,9 +3,11 @@
 <x-layout :title="__('handbook.seo_title')" :description="__('handbook.description')">
     <div class="wrap pb-(--space-section) wrap-anywhere">
         <section class="pt-(--space-section)" aria-labelledby="ksiega-h1">
-            <x-page-header id="ksiega-h1" :title="__('handbook.title')" :breadcrumb="__('handbook.breadcrumb')">{{ $chapters->isEmpty() ? __('handbook.empty') : __('handbook.intro') }}</x-page-header>
+            <x-page-header id="ksiega-h1" :title="__('handbook.title')" :breadcrumb="__('handbook.breadcrumb')">{{ __('handbook.intro') }}</x-page-header>
 
-            @if ($chapters->isNotEmpty())
+            @if ($chapters->isEmpty())
+                <p class="mt-(--space-content)">{{ __('handbook.empty') }}</p>
+            @else
                 <div class="hint mt-6">
                     <x-status-icon type="info" />
                     <p class="min-w-0"><strong class="font-semibold">{{ __('handbook.install.title') }}</strong> {{ __('handbook.install.text') }}</p>
@@ -50,7 +52,7 @@
 
         <div class="pt-(--space-section)">
             <p>{{ __('handbook.question') }}</p>
-            <p class="mt-8"><a href="{{ route('inquiries.create') }}" class="btn max-sm:w-full">{{ __('navigation.links.inquiry') }}</a></p>
+            <x-inquiry-cta />
         </div>
     </div>
 </x-layout>

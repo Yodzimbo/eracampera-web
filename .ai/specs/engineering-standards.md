@@ -87,7 +87,7 @@ Komponenty Livewire zapisujemy jako klasy, nie w jednym pliku z widokiem: Larast
 
 - Reguły zapytania są w jednej klasie, `InquiryFields`. Używają ich obie wersje formularza (strona `/zapytanie/` i karta kampera) oraz szybki formularz na stronie głównej.
 - Serwer sprawdza wszystko od nowa, niezależnie od przeglądarki. Komunikaty są po polsku, przy polach.
-- Teksty błędów i przycisków są w `lang/pl`.
+- Wszystkie stałe teksty strony (nagłówki, opisy, przyciski, błędy, puste stany) są w `lang/pl/<strona>.php`; w widoku nie ma polskiego tekstu. Teksty, których nie ma w materiałach, opisuje `docs/design/zasady-strony.md` § 1.
 
 ### Zapytanie nie może zginąć
 

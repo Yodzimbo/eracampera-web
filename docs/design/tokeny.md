@@ -42,8 +42,8 @@ Jeden motyw: jasny (`color-scheme: light`). Ciemnego motywu nie ma.
 | `action-secondary` | `orzech-900` | D35 | ciemny przycisk „Zobacz …” (`btn-dark`) | wysłanie zapytania |
 | `action-secondary-hover` | `orzech-900` 84% + biel | D35 | najechanie na `btn-dark` | |
 | `on-action-secondary` | `krem-100` | D35 | tekst i strzałka na `btn-dark` | |
-| `line` | `krem-300` | §4 | obrys kart, podziały wewnątrz bloków (tabele, listy cen, kroki), linie menu | obrys pól i kontrolek (za słaby kontrast), podział sekcji |
-| `line-strong` | `orzech-400` | §4 | obrys pól, checkboxów, przycisku menu | ozdobne podziały |
+| `line` | `krem-300` | §4 | obrys kart i podziały wewnątrz kart (kafel kampera), linie menu, pasek porównania | wiersze list i tabel poza kartą (2026-12-18), obrys pól i kontrolek (za słaby kontrast), podział sekcji |
+| `line-strong` | `orzech-400` | §4 | obrys pól, checkboxów, przycisku menu; linie między wierszami list i tabel (`list-row`, 2026-12-18); podkreślenie `qlink` | obrys kart, podział sekcji |
 | `focus` | `orzech-900` | | obrys fokusu 2 px, odsunięty 3 px | |
 | `danger` | `czerwien-700` | D69 | błąd pola (obrys 2 px + komunikat), komunikat błędu wysyłki | dekoracja; samo podkreślenie kolorem bez tekstu |
 | `success` | `zielen-700` | D69 | „Zapytanie wysłane”, potwierdzenia | dekoracja |
@@ -75,6 +75,7 @@ Skala Tailwinda (4 px): 4, 8, 12, 16, 20, 24, 28, 32, 40, 48, 56, 72. Przypisani
 | `space-content`: opis → treść sekcji | 40 px | 56 px | §3 |
 | `space-panel`: wnętrze karty | 20 px (28 od 640 px) | 36 px | K2 (`p-5 sm:p-7 lg:p-9`) |
 | `space-section`: między treścią sekcji | 48 px | 72 px | D31, D33 |
+| `space-row`: góra i dół wiersza listy z linią (`list-row`) | 12 px | 20 px | cennik (zasady najmu), 2026-12-18 |
 | `gutter`: margines strony | 20 px | 48 px | K2 `.wrap` |
 | `content-max`: szerokość treści | 1240 px | 1240 px | K2 `.wrap` |
 | `header-h`: wysokość nagłówka | 56 px | 72 px | K2 |
@@ -91,6 +92,7 @@ Ruch: `duration-hover` 200 ms (przesunięcie strzałki, podkreślenie), `duratio
 | `btn-sm-min-h` | 44 px | `btn-sm` (przycisk w nagłówku i w ciasnej tabeli, np. porównanie kamperów) |
 | `field-min-h` | 44 px | `field` |
 | `link-underline` / `link-underline-offset` | 2 px / 6 px | `tlink` (D64) |
+| `link-quiet-underline-offset` | 4 px | `qlink` (okruszki, stopka, spisy), 2026-12-18 |
 
 ## Pary kolorów i kontrast
 
@@ -131,7 +133,7 @@ Cechy komponentów:
 
 ## Sprawdzanie w CI (D127)
 
-`bash .github/scripts/tokens.sh` (job „Wartości spoza tokenów”) przeszukuje `resources/views`, `resources/css` i `resources/js`. Zatrzymuje PR, gdy znajdzie kolor wpisany wprost (hex, `rgb`/`hsl`/`oklch`), klasę palety Tailwinda (`text-red-500`), `white`/`black` albo rozmiar w `[px]`. Dopuszczone:
+`bash .github/scripts/tokens.sh` (job „Wartości spoza tokenów”) nie sprawdza klas ze skali Tailwinda (`py-5`, `underline-offset-4`): te są dozwolone, ale powtarzany wzór ma mieć klasę albo komponent z katalogu. Skrypt przeszukuje `resources/views`, `resources/css` i `resources/js`. Zatrzymuje PR, gdy znajdzie kolor wpisany wprost (hex, `rgb`/`hsl`/`oklch`), klasę palety Tailwinda (`text-red-500`), `white`/`black` albo rozmiar w `[px]`. Dopuszczone:
 
 - rozmiary układu w `[rem]`, np. `max-w-[40rem]`: to miary jednego miejsca, nie decyzje wyglądu;
 - maile w `resources/views/mail`: klienci poczty nie czytają zmiennych CSS, więc kolory są tam wartościami tokenów wpisanymi ręcznie;

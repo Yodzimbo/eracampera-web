@@ -43,7 +43,7 @@ it('pytania są w kolejności z panelu, bez szkiców i bez pustych grup', functi
 it('s00-6: odpowiedź bierze liczby z panelu, a pytanie bez odpowiedzi znika razem z grupą', function () {
     FaqItem::factory()->create(['question' => 'Ile wynosi kaucja?', 'answer' => '<p>{kaucja} – zwrotna.</p>', 'group' => FaqGroup::Deposit]);
     $this->get('/faq')->assertOk()->assertDontSeeText('Ile wynosi kaucja?')->assertDontSee('Grupy pytań')
-        ->assertSeeText('Pytania właśnie uzupełniamy.')->assertDontSeeText('Zebraliśmy pytania');
+        ->assertSeeTextInOrder(['Zebraliśmy pytania', 'Pytania właśnie uzupełniamy.']);
 
     RentalTerms::current()->update(['deposit_grosze' => 4500_00]);
     $this->get('/faq')->assertSeeTextInOrder(['Ile wynosi kaucja?', "4500\u{00A0}zł – zwrotna."]);

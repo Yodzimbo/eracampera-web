@@ -90,6 +90,7 @@
   --space-title: 1rem;          /* 16 px: tytuł → opis */
   --space-content: 2.5rem;      /* 40 px: opis → treść sekcji */
   --space-panel: 1.25rem;       /* 20 px: wnętrze karty */
+  --space-row: 0.75rem;         /* 12 px: góra i dół wiersza listy z linią (.list-row) */
   --gutter: 1.25rem;            /* 20 px: margines strony */
   --content-max: 1240px;
   --header-h: 3.5rem;           /* 56 px */
@@ -105,6 +106,7 @@
     --space-section: 4.5rem;    /* 72 px */
     --space-content: 3.5rem;    /* 56 px */
     --space-panel: 2.25rem;     /* 36 px */
+    --space-row: 1.25rem;       /* 20 px */
     --gutter: 3rem;             /* 48 px */
     --header-h: 4.5rem;         /* 72 px */
   }
@@ -118,4 +120,5 @@
   --field-min-h: 2.75rem;       /* 44 px */
   --link-underline: 2px;        /* tlink: grubość podkreślenia w kolorze action */
   --link-underline-offset: 6px;
+  --link-quiet-underline-offset: 4px; /* qlink: podkreślenie w kolorze line-strong */
 }

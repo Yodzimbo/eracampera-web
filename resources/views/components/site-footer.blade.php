@@ -55,6 +55,6 @@
                 </div>
             @endif
         </div>
-        <p class="mt-10 border-t border-line-strong pt-5 text-ink-muted">© {{ now()->year }} {{ config('app.name') }}@foreach ($registration as $item) · {{ $item }}@endforeach @if ($privacyUrl)· <a href="{{ $privacyUrl }}" class="inline-flex min-h-11 items-center underline decoration-line-strong underline-offset-4 hover:text-ink">{{ __('legal.names.privacy_policy') }}</a>@endif</p>
+        <p class="mt-10 border-t border-line-strong pt-5 text-ink-muted">© {{ now()->year }} {{ config('app.name') }}@foreach ($registration as $item) · {{ $item }}@endforeach @if ($privacyUrl)· <a href="{{ $privacyUrl }}" class="qlink inline-flex min-h-11 items-center">{{ __('legal.names.privacy_policy') }}</a>@endif</p>
     </div>
 </footer>

@@ -35,6 +35,9 @@
   .tlink:hover { text-decoration-color: var(--color-ink); }
   .tlink svg { flex-shrink: 0; transition: transform var(--duration-hover); }
   .tlink:hover svg { transform: translateX(3px); }
+  /* Spokojny link bez strzałki: okruszki, stopka, spisy na stronie, „Wyczyść”, „Usuń” (§ 6). Układ (min-h-11) daje miejsce użycia */
+  .qlink { text-decoration: underline; text-decoration-color: var(--color-line-strong); text-underline-offset: var(--link-quiet-underline-offset); transition: color var(--duration-hover), text-decoration-color var(--duration-hover); }
+  .qlink:hover { color: var(--color-ink); text-decoration-color: var(--color-action); }
 
   /* Przyciski (§ 6): rdzawy tylko do zapytania, ciemny prowadzi do szczegółów */
   .btn { display: inline-flex; align-items: center; justify-content: center; min-height: var(--btn-min-h); padding: .75rem 1.5rem; border-radius: var(--radius-sm); background: var(--color-action); color: var(--color-on-action); font-family: var(--font-display); font-weight: 600; font-size: var(--text-body); line-height: 1.2; white-space: nowrap; transition: background-color var(--duration-hover); }
@@ -62,6 +65,9 @@
   .msg { display: flex; align-items: flex-start; gap: .75rem; padding: 1rem; border: 1px solid var(--color-line); border-left: 4px solid var(--color-danger); border-radius: var(--radius-sm); background: var(--color-surface-raised); }
   .msg-warning { border-left-color: var(--color-warning); }
   .msg svg { flex-shrink: 0; margin-top: .2rem; }
+
+  /* Wiersz listy z linią u góry (§ 4); lista kończy się border-b border-line-strong */
+  .list-row { border-top: 1px solid var(--color-line-strong); padding-block: var(--space-row); }
 
   /* Kropka na osi kroków */
   .step-dot { position: absolute; left: -1.84rem; top: .45rem; width: .6rem; height: .6rem; border-radius: 9999px; background: var(--color-ink); }

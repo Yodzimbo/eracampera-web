@@ -88,13 +88,13 @@
             <p class="mt-4 text-ink-muted">{{ $documents ? __('pricing.rules.intro_with_documents') : __('pricing.rules.intro') }}</p>
             <dl class="mt-6 grid grid-cols-2 gap-x-5 border-b border-line-strong lg:grid-cols-3 lg:gap-x-10">
                 @foreach ($page->rules() as $label => $value)
-                    <div class="flex min-w-0 flex-col-reverse justify-end border-t border-line-strong py-3 lg:py-5">
+                    <div class="list-row flex min-w-0 flex-col-reverse justify-end">
                         <dt class="text-small text-ink-muted">{{ $label }}</dt>
                         <dd class="font-semibold">{{ $value }}</dd>
                     </div>
                 @endforeach
                 @if ($page->pets())
-                    <div class="col-span-2 border-t border-line-strong py-3 lg:col-span-3 lg:py-5">
+                    <div class="list-row col-span-2 lg:col-span-3">
                         <dt class="font-semibold">{{ __('pricing.rules.pets') }}</dt>
                         <dd class="text-small text-ink-muted">{{ $page->pets() }}</dd>
                     </div>
@@ -108,7 +108,7 @@
                     @endforeach
                 </p>
             @endif
-            <p class="mt-8"><a href="{{ route('inquiries.create') }}" class="btn max-sm:w-full">{{ __('navigation.links.inquiry') }}</a></p>
+            <x-inquiry-cta />
         </x-page-section>
     </div>
 </x-layout>

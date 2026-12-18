@@ -215,6 +215,13 @@ Pliki w `resources/views/components/`. Komponenty z klasą w `app/View/Component
 - **Użycie:** `livewire/inquiry-form`, `livewire/quick-inquiry`.
 - **Kiedy nie używać:** do podsumowania błędów przy wysłaniu (to osobny blok w formularzu, s03-5). Do błędu wysyłki: `<x-sending-failure>`. Pole z błędem musi mieć też `aria-invalid="true"`, sam komunikat nie wystarcza.
 
+#### `<x-inquiry-cta>`
+- **Do czego:** koniec podstrony: rdzawy przycisk „Sprawdź wolny termin” (na telefonie na całą szerokość), obok opcjonalnie jedno przejście ze slotu (zasady § 5 „Koniec podstrony”).
+- **Propsy:** brak; slot na jedno drugorzędne przejście (`tlink` albo `<x-call-us>`).
+- **Użycie:** `pages/pricing`, `pages/faq`, `pages/how-it-works`, `pages/about`, `pages/contact`, `pages/handbook`.
+- **Kiedy nie używać:** na stronie głównej i karcie kampera (tam karta zapytania i „Zapytaj o ten kamper”), na `/zapytanie` i potwierdzeniu. Więcej niż jedno przejście w slocie.
+- Przykład: `<x-inquiry-cta><x-call-us :phone="$company->phone" /></x-inquiry-cta>`
+
 #### `<x-call-us>`
 - **Do czego:** zdanie „Wolisz zadzwonić?” z klikalnym numerem (`tlink`). Bez numeru w panelu nie rysuje nic.
 - **Propsy:** `phone`.
@@ -258,6 +265,14 @@ Klasy z `@layer components` w `resources/css/app.css`. Kolory i rozmiary w nich 
 ### `tlink`
 - **Do czego:** link drugorzędny i każdy link na inną stronę: pogrubiony, rdzawe podkreślenie, z `<x-arrow />` (§ 6, D64).
 - **Kiedy nie używać:** do wysłania zapytania lub przejścia do niego: `btn`. Do głównego „Zobacz …” w sekcji: `btn btn-dark btn-lg`. Link w obrębie strony i „zmień” w formularzu mają `tlink` bez strzałki. W stopce linki mają mały tekst stopki, nie `tlink`.
+
+### `qlink`
+- **Do czego:** spokojny link bez strzałki: podkreślenie `line-strong` (4 px pod tekstem), po najechaniu rdzawe (§ 6). Okruszki, stopka, spis grup FAQ, `<x-contents>`, „Wyczyść” i „Usuń” w porównaniu. Sama klasa daje wygląd; link stojący samodzielnie dostaje też `inline-flex min-h-11 items-center` (cel dotyku 44 px).
+- **Kiedy nie używać:** do przejścia na inną stronę w treści (`tlink` ze strzałką). Do zapytania (`btn`).
+
+### `list-row`
+- **Do czego:** wiersz listy albo `<dl>` z linią `line-strong` u góry i odstępem `space-row` (12/20 px). Lista kończy się `border-b border-line-strong` (§ 4). Używają go `<x-facts>`, zasady najmu w cenniku, wymagania w „Jak to działa”, kontakt, strona offline.
+- **Kiedy nie używać:** wewnątrz karty (tam `line`). Do ciasnych list kwot i spisu (`<x-amounts>`, `<x-contents>` mają `py-2`) i do cen sezonów (`<x-season-prices>`, większy odstęp). Do podziału sekcji (sekcje dzieli odstęp).
 
 ### `btn`
 - **Do czego:** rdzawy pełny przycisk. **Tylko** zapytanie: „Sprawdź wolny termin”, „Wyślij zapytanie”, „Zapytaj o ten kamper” (§ 6, D35, s00-3).
@@ -333,6 +348,15 @@ Klasy z `@layer components` w `resources/css/app.css`. Kolory i rozmiary w nich 
 
 - `tag`: była w makietach; w kodzie jej nie ma (decyzja 5 niżej).
 - `btn-outline` (§ 6): klasy nie ma. Zasada zostaje: obrysowany przycisk nie służy do ważnych akcji. Przyciski strzałek i zamknięcia (karuzela, podgląd rzutu) mają obrys z klas Tailwinda w komponencie.
+
+## Odłożone do ekranu opinii (S12)
+
+Decyzja właściciela 2026-12-18 po teście 06.12: powstaną razem z ekranem opinii, gdy w panelu będą co najmniej 2 prawdziwe opinie (s01-8), nie wcześniej.
+
+- ocena 1–5 (wygląd i tekst dla czytnika),
+- opinia jako cytat i podpis autora (imię i inicjał),
+- filtr listy: wygląd, wybrana pozycja, pusty wynik („brak opinii dla kampera”) i odstęp filtra od listy (DS-07),
+- pola opinii w panelu: `mapa-witryny.md` § 4.11 ma kierunek podróży i źródło, test 06.12 zakładał miesiąc wyjazdu i model; ustalić w specyfikacji.
 
 ## Komponenty Livewire
 

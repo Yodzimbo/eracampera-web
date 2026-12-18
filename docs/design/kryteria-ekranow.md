@@ -23,7 +23,7 @@ Cztery miejsca, w których zaakceptowane ekrany nie zgadzały się ze sobą albo
 
 | ID | Kryterium | Źródło | Gdzie |
 |---|---|---|---|
-| s00-1 | Przy 320, 360, 390 i 1440 px żaden ekran nie przewija się w bok i nie ucina treści. | zasady-strony § 10; D75 | P |
+| s00-1 | Przy 320, 360, 390 i 1440 px żaden ekran nie przewija się w bok i nie ucina treści. | zasady-strony § 11; D75 | P |
 | s00-2 | W treści są 3 rozmiary pisma, a odstęp między sekcjami to 72 px na komputerze i 48 px na telefonie. | D32, D33 | P |
 | s00-3 | Rdzawy pełny przycisk występuje tylko przy wysłaniu zapytania lub przejściu do niego. Przycisk do `/zapytanie/` nazywa się „Sprawdź wolny termin”, na karcie kampera „Zapytaj o ten kamper”, przy wysyłce „Wyślij zapytanie”; wyjątkiem jest „Sprawdź termin” na kaflu kampera. | K29, D35, L19 | P |
 | s00-4 | Obie drogi do wysłanego zapytania (przez kartę kampera i przez szybki formularz) da się przejść samą klawiaturą; fokus jest zawsze widoczny (kontrast co najmniej 3:1). | K03, L01; audyt | P |
