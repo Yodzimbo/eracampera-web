@@ -55,7 +55,7 @@ Feed i zdjęcia z Instagrama, Facebook, stopka, migracje, seeder z treścią sek
 
 ### Phase 3: Dokumenty
 
-- [ ] 3.1 Backlog i dokumenty projektu
+- [x] 3.1 Backlog i dokumenty projektu — f5ccb3e
 
 ### Phase 4: Sprawdzenia
 
