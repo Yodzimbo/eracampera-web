@@ -4,6 +4,7 @@
 # history:
 #   2026-12-19 generated: jednorazowy PostgreSQL w kontenerze + serwer PHP na wolnym porcie
 #              (cold z budowaniem ok. 65 s, cold bez budowania 3 s, przebudowa po zmianie CSS 10 s, warm 0 s)
+#   2026-12-19 repair: PID z deskryptora bez spacji (reuse i down go nie widziały), przy błędzie zatrzymanie też workerów
 #   2026-12-19 repair: serwer PHP startuje z public/ (500: server.php szukał index.php w katalogu repo); sprzątanie kontenera przy błędzie startu
 #
 # Środowisko do QA i testów integracyjnych: osobna baza (nie dotyka bazy z docker-compose),
@@ -51,7 +52,7 @@ for arg in "$@"; do
 done
 
 now() { date -u +%FT%TZ; }
-json_get() { sed -n "s/.*\"$1\": *\"\{0,1\}\([^\",}]*\)\"\{0,1\}.*/\1/p" "$2" | head -1; }
+json_get() { sed -n "s/.*\"$1\": *\"\{0,1\}\([^\",}]*\)\"\{0,1\}.*/\1/p" "$2" | head -1 | sed "s/ *$//"; }
 
 free_port() {
   if command -v python3 >/dev/null 2>&1; then
@@ -156,7 +157,7 @@ until docker exec "$PG_CONTAINER" pg_isready -U "$PG_USER" -d "$PG_DB" -h 127.0.
   sleep 1
 done
 
-fail() { echo "$1" >&2; [ -n "${APP_PID:-}" ] && kill "$APP_PID" 2>/dev/null; docker rm -f "$PG_CONTAINER" >/dev/null 2>&1; exit 1; }
+fail() { echo "$1" >&2; [ -n "${APP_PID:-}" ] && { pkill -P "$APP_PID" 2>/dev/null; kill "$APP_PID" 2>/dev/null; }; docker rm -f "$PG_CONTAINER" >/dev/null 2>&1; exit 1; }
 APP_PORT=$(pick_port "$APP_PORT_PREFERRED")
 BASE_URL="http://127.0.0.1:$APP_PORT"
 export APP_ENV=local APP_URL="$BASE_URL" DB_CONNECTION=pgsql DB_URL="" DB_HOST=127.0.0.1 DB_PORT="$PG_PORT" \
