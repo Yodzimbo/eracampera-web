@@ -46,7 +46,7 @@ Feed i zdjęcia z Instagrama, Facebook, stopka, migracje, seeder z treścią sek
 
 ### Phase 1: Panel
 
-- [ ] 1.1 Pola sekcji Instagram w formularzu strony głównej
+- [x] 1.1 Pola sekcji Instagram w formularzu strony głównej — ee9cccd
 
 ### Phase 2: Strona
 
