@@ -9,7 +9,7 @@
 | `standard-karty-kampera.md` | stały układ karty kampera |
 | `mapa-witryny.md` | adresy, nawigacja, zasoby CMS |
 | `mapa-ekranow.md` | 18 ekranów i ich stany |
-| `kryteria-ekranow.md` | 118 kryteriów akceptacji |
+| `kryteria-ekranow.md` | 109 kryteriów akceptacji |
 | `zasady-strony.md` § 5–6, § 10 | strona bez treści, lista na podstronie, koniec podstrony, rodzaje linków, daty |
 
 Brief: `.ai/specs/product-brief.md`. Klikalny prototyp: `prototypes/makiety/`.
