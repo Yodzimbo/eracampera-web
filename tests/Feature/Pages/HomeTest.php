@@ -168,6 +168,7 @@ describe('sekcja Instagram', function () {
         'Instagram w ścieżce innej domeny' => ['https://example.com/instagram.com/example', 'Instagram'],
         'bez ścieżki' => ['https://www.instagram.com', 'Instagram'],
         'post zamiast profilu' => ['https://www.instagram.com/p/C0abc123/', 'Instagram'],
+        'strona logowania' => ['https://www.instagram.com/accounts/login/?next=%2Fexample%2F', 'Instagram'],
         'znaki spoza nazwy profilu' => ['https://www.instagram.com/przykład/', 'Instagram'],
     ]);
 });

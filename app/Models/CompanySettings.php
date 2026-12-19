@@ -46,8 +46,8 @@ use Illuminate\Support\Str;
 ])]
 class CompanySettings extends Model
 {
-    /** Pierwsze części adresów Instagrama, które nie są nazwą profilu. */
-    private const array INSTAGRAM_PATHS = ['p', 'reel', 'reels', 'stories', 'explore', 'tv'];
+    /** Pierwsze części adresów Instagrama, które nie są nazwą profilu, np. strona logowania skopiowana bez zalogowania. */
+    private const array INSTAGRAM_PATHS = ['p', 'reel', 'reels', 'stories', 'explore', 'tv', 'accounts', '_u', 'direct'];
 
     public static function current(): self
     {
@@ -64,7 +64,7 @@ class CompanySettings extends Model
 
     /**
      * Nazwa profilu z adresu na Instagramie, np. „eracampera” z https://www.instagram.com/eracampera/?igsh=….
-     * Null, gdy adres prowadzi poza Instagram albo nie do profilu (strona główna, post, rolka).
+     * Null, gdy adres prowadzi poza Instagram albo nie do profilu (strona główna, post, rolka, logowanie).
      */
     public function instagramProfile(): ?string
     {
