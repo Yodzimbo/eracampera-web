@@ -1,0 +1,7 @@
+# Testy
+
+- Naprawiając błąd, najpierw napisz test, który go pokazuje, potem poprawkę.
+- `tests/Feature/`: zachowanie strony i panelu (wzór: `tests/Feature/Pages/PricingTest.php`, `tests/Feature/Filament/SeasonResourceTest.php`). Testy stron podają numery kryteriów z `docs/design/kryteria-ekranow.md`.
+- `tests/Browser/`: ważne ścieżki użytkownika i dostępność (`tests/Browser/AccessibilityTest.php` obejmuje każdą stronę z listy publicznych adresów). Uruchamiasz je po `npm run build`: `composer test:browser`.
+- Pojedynczy plik albo test: `vendor/bin/pest --compact <ścieżka>` albo `--filter=<nazwa>`. Całość: `composer test`; pokrycie: `composer coverage` (próg 100%).
+- Dane zmyślone, adresy w domenie `example.com`. Modele z fabryk.

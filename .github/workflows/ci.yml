@@ -50,6 +50,17 @@ jobs:
       # Kolory i rozmiary tylko z docs/design/tokens.css (D127); wyjątki opisuje skrypt.
       - run: bash .github/scripts/tokens.sh
 
+  agents:
+    name: Instrukcje agentów
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Długość plików AGENTS.md i wniosków oraz istnienie tras routera (faza 10); progi w skrypcie.
+      - run: bash .github/scripts/agents-check.sh
+
   tests:
     name: Testy
     runs-on: ubuntu-24.04

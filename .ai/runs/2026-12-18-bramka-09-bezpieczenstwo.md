@@ -3,7 +3,7 @@
 - **Cele:** reguły `deny` na pliki z sekretami, hook `PreToolUse` na groźne komendy, konfiguracja sandboksa, `CODEOWNERS` dla plików konfiguracji agentów, zasada przeglądu Codexem w `SDLC.md`.
 - **Specyfikacja:** brak, konfiguracja narzędzi. Raport z audytu jest poza repozytorium, w karcie projektu.
 
-Status: in-progress
+Status: done
 
 ## Wpisy
 
@@ -18,3 +18,5 @@ Hook przetestowany na przypadkach obejść jako dane, bez wykonywania; zdanie-pu
 
 2026-12-18. Po drugim sprawdzeniu Codexem (1 bloker): wyjątek dla `.env.example`, `.env.template`, `test-env.env` i `process.env` działa tylko w prostej komendzie, bez potoku, podstawienia, łączenia komend, `xargs` i `eval`, bo z wycinanych nazw dało się złożyć ścieżkę do `.env`.
 Nowy `.claude/hooks/pre-tool-use.test.sh` sprawdza hook bez wykonywania komend: zwykła praca, blokady, próby złożenia ścieżki i znane obejścia; uruchamiać po każdej zmianie hooka.
+
+2026-12-19. Dziennik zamknięty w PR fazy 10: bramka 09 zamknięta (PR 59 scalony), dalsze zmiany hooka idą jako osobne zadania.
