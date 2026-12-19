@@ -3,6 +3,7 @@
 # regenerate with: om-prepare-test-env --regenerate
 # history:
 #   2026-12-19 generated: zatrzymuje serwer PHP i usuwa kontener bazy QA
+#   2026-12-19 repair: PID z deskryptora bez spacji na końcu i zatrzymanie workerów (serwery zostawały po restarcie)
 #
 # Zatrzymuje tylko to, co uruchomił test-env-up.sh: proces z deskryptora i kontener
 # eracampera-web-qa-postgres. Bezpieczne przy ponownym uruchomieniu. Uruchom: sh .ai/scripts/test-env-down.sh
@@ -15,12 +16,13 @@ DESCRIPTOR=".ai/qa/test-env.json"
 QUIET=0
 [ "${1:-}" = "--quiet" ] && QUIET=1
 
-json_get() { sed -n "s/.*\"$1\": *\"\{0,1\}\([^\",}]*\)\"\{0,1\}.*/\1/p" "$2" | head -1; }
+json_get() { sed -n "s/.*\"$1\": *\"\{0,1\}\([^\",}]*\)\"\{0,1\}.*/\1/p" "$2" | head -1 | sed "s/ *$//"; }
 
 if [ -f "$DESCRIPTOR" ] && [ "$(json_get startedByThisRepo "$DESCRIPTOR")" = true ]; then
   pid=$(json_get pid "$DESCRIPTOR")
   if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null \
-     && tr '\0' ' ' < "/proc/$pid/cmdline" 2>/dev/null | grep -q 'Foundation/resources/server.php'; then
+     && tr '\0' ' ' 2>/dev/null < "/proc/$pid/cmdline" | grep -q 'Foundation/resources/server.php'; then
+    pkill -P "$pid" 2>/dev/null || true   # workery PHP_CLI_SERVER_WORKERS
     kill "$pid" 2>/dev/null || true
   fi
   sed -i 's/"status": "running"/"status": "stopped"/' "$DESCRIPTOR"
