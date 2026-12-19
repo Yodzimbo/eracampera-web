@@ -38,7 +38,7 @@ Cztery miejsca, w których zaakceptowane ekrany nie zgadzały się ze sobą albo
 
 | ID | Kryterium | Stan | Źródło | Gdzie |
 |---|---|---|---|---|
-| s01-1 | Kolejność: zdjęcie z tytułem, wstęp z kartą zapytania, kampery, cennik, cztery kroki, pierwszy raz kamperem, finał z kartą zapytania, stopka. | s01.1 | K18, D27–D29 | P |
+| s01-1 | Kolejność: zdjęcie z tytułem, wstęp z kartą zapytania, kampery, cennik, cztery kroki, pierwszy raz kamperem, finał z kartą zapytania, Instagram (gdy jest, s01-9), stopka. | s01.1 | K18, D27–D29 | P |
 | s01-2 | Karta zapytania ma odbiór, zwrot i osoby oraz zdanie „To zapytanie, a nie rezerwacja. Nic nie płacisz.” Obie karty (pod wstępem i w finale) obiecują odpowiedź w ciągu 24 godzin. | s01.1 | K12, L03 | P |
 | s01-3 | Odbiór w przeszłości i zwrot nie później niż odbiór dają błąd pod polem od razu po wyborze daty. Puste daty dają błąd dopiero po kliknięciu przycisku. | s01.2 | L12, D81 | P |
 | s01-4 | Poprawne dane otwierają `/zapytanie/` z tymi samymi datami i liczbą osób. Nic nie jest jeszcze wysyłane. | s01.3 | K12 | P |
@@ -46,6 +46,8 @@ Cztery miejsca, w których zaakceptowane ekrany nie zgadzały się ze sobą albo
 | s01-6 | Menu na telefonie otwiera się z każdego miejsca strony głównej. | s01.5 | K19 | P |
 | s01-7 | Bez sieci odwiedzona wcześniej strona główna otwiera się z pamięci, nieodwiedzona pokazuje stronę offline. | s01.6 | brief § 7 | S |
 | s01-8 | Sekcji opinii nie ma, dopóki w CMS nie ma co najmniej 2 prawdziwych opinii. | s01.1 | K26 | S |
+| s01-9 | Sekcji Instagram nie ma, dopóki w panelu nie ma adresu profilu (dane firmy) i tytułu sekcji (strona główna). Wtedy jest ostatnia przed stopką, po zakończeniu. | s01.1 | brief § 5, właściciel 2026-12-19 | S |
+| s01-10 | Sekcja Instagram ma tytuł, opcjonalny tekst i link „@nazwa na Instagramie” (albo „Instagram”, gdy nazwy nie da się odczytać z adresu); bez zdjęć i skryptów z Instagrama. | s01.1 | właściciel 2026-12-19 | S |
 
 ### s02 Karta kampera Elnagh Baron 573
 
