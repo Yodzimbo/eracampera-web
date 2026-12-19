@@ -2,6 +2,7 @@
 
 Jedna linia na wniosek, najnowsze na górze: data, co się stało, jak tego uniknąć. Szczegóły w `.ai/lessons/`.
 
+- 2026-12-19: przy sprawdzaniu, czy test łapie błąd, `git checkout -- plik` cofnął razem z próbną zmianą całą niezacommitowaną pracę w tym pliku. Przed taką próbą zrób commit albo cofnij tylko próbną zmianę tym samym poleceniem, którym ją wprowadziłeś.
 - 2026-12-17: service worker pod `127.0.0.1:8000` obejmuje każdy projekt na tym porcie i zostaje po wyłączeniu serwera. Lokalnie jest wyłączony; do prób użyj osobnego portu.
 - 2026-12-17: strona pobierana w tle z ciasteczkami mogłaby nadpisać sesję w chwili wysyłania zapytania. Pobieranie w tle rób z `credentials: 'omit'`.
 - 2026-12-17: test „pasek nie zasłania fokusu” ustawiał fokus przez `focus()` i przechodził bez zabezpieczenia. Przejdź elementy klawiszem `Tab`, a rezerwę pod paskiem licz z jego wysokości, bo rośnie z treścią.

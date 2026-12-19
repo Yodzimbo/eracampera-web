@@ -65,3 +65,4 @@ Feed i zdjęcia z Instagrama, Facebook, stopka, migracje, seeder z treścią sek
 
 - 2026-12-19: plan runu `om-auto-create-pr` dla #62. Decyzja: odstęp nad stopką na kontenerze strony zamiast w sekcji finału. Zostało: wszystko z Progress.
 - 2026-12-19: panel, sekcja „Instagram” w formularzu strony głównej (tytuł bez zmiennych, maks. 80, niewymagany; tekst jak w innych sekcjach). Pułapka: testy w worktree potrzebują konfiguracji bazy przez zmienne środowiskowe (dane z `compose.yaml`). Zostało: strona, dokumenty, bramka.
+- 2026-12-19: strona, sekcja „Instagram” po zakończeniu (`<x-page-section>`, `<x-optional-text>`, `tlink`), nazwa profilu z `CompanySettings::instagramProfile()`. Decyzje: adresy posta, rolki i relacji (`/p/`, `/reel/`, `/stories/`…) dają podpis „Instagram”; odstęp nad stopką przeniesiony z finału na całą treść. Pułapka: `git checkout` przy próbie testu cofnął widok (wniosek w `.ai/lessons.md`). Zostało: test w przeglądarce, dokumenty, bramka.
