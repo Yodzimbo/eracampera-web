@@ -47,7 +47,7 @@ Pliki w `resources/views/components/`. Komponenty z klasą w `app/View/Component
 #### `<x-page-section>`
 - **Do czego:** sekcja podstrony z H2 i stałym odstępem 72/48 px nad treścią (§ 3, `space-section`). `anchor` daje adres sekcji, np. `/cennik#dodatki`.
 - **Propsy:** `id` (id H2), `title`, `anchor`, `kicker`.
-- **Użycie:** `pages/pricing`, `pages/faq`, `pages/handbook`, `pages/legal-document`, `pages/home` (flota).
+- **Użycie:** `pages/pricing`, `pages/faq`, `pages/handbook`, `pages/legal-document`, `pages/home` (flota, Instagram).
 - **Kiedy nie używać:** do sekcji ze zdjęciem obok tekstu: użyj `<x-photo-text>`. Nie dodawaj dolnego paddingu ani tła sekcji, sekcje dzieli odstęp (§ 3, § 4). `kicker` tylko wtedy, gdy niesie treść, nigdy jako powtórzenie tytułu (§ 2).
 
 #### `<x-photo-text>`
@@ -59,7 +59,7 @@ Pliki w `resources/views/components/`. Komponenty z klasą w `app/View/Component
 #### `<x-optional-text>`
 - **Do czego:** opis z panelu pod tytułem, w `ink-muted`. Gdy pole jest puste, nie rysuje nic i nie zostawia odstępu.
 - **Propsy:** `text`.
-- **Użycie:** tylko `pages/home` (wstęp, cennik, pierwszy raz, finał).
+- **Użycie:** tylko `pages/home` (wstęp, cennik, pierwszy raz, finał, Instagram).
 - **Kiedy nie używać:** do tekstu z edytora z pogrubieniami i listami: użyj `<x-rich-text>`. Do stałego tekstu z plików `lang/`: zwykły `<p>`.
 
 ### Treść i listy
