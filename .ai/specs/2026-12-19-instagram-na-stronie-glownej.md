@@ -1,7 +1,7 @@
 # Instagram na stronie głównej
 
 - **Data:** 2026-12-19
-- **Zgłoszenie:** uzupełnić po założeniu
+- **Zgłoszenie:** #62
 - **Kryteria:** s01-9, s01-10, s00-1; panel: `docs/design/mapa-witryny.md` § 4 (blok „Instagram”, S15)
 - **Status:** zaakceptowana przez właściciela 2026-12-19 (miejsce, zawartość i widoczność wybrane w oknie pytań)
 
