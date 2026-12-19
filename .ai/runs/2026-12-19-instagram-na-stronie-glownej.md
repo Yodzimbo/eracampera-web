@@ -50,7 +50,7 @@ Feed i zdjęcia z Instagrama, Facebook, stopka, migracje, seeder z treścią sek
 
 ### Phase 2: Strona
 
-- [ ] 2.1 Sekcja Instagram na stronie głównej
+- [x] 2.1 Sekcja Instagram na stronie głównej — 5f484ba
 - [ ] 2.2 Test sekcji w przeglądarce
 
 ### Phase 3: Dokumenty
