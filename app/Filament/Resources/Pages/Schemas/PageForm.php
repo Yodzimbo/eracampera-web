@@ -86,6 +86,12 @@ class PageForm
                 self::text('content.final_text')->label('Tekst w karcie zapytania'),
                 self::photo('content.final_photo', 'Zdjęcie'),
             ]),
+            Section::make('Instagram')
+                ->description('Sekcja pokaże się, gdy wpiszesz tytuł, a w danych firmy jest adres profilu na Instagramie.')
+                ->components([
+                    VariableFields::plain('content.instagram_title')->label('Tytuł')->maxLength(80),
+                    self::text('content.instagram_text')->label('Tekst'),
+                ]),
         ];
     }
 

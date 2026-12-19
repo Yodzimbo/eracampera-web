@@ -155,6 +155,31 @@ describe('obsługa', function () {
         $this->get('/')->assertSeeText('Nowe hasło')->assertSee('alt="Kamper w górach"', escape: false)->assertDontSeeText('zdjęcie poglądowe');
     });
 
+    it('s01-9: strona główna ma niewymagany tytuł i tekst sekcji Instagram', function () {
+        $page = Page::for(PageKey::Home);
+
+        livewire(EditPage::class, ['record' => $page->id])
+            ->assertSeeText('Sekcja pokaże się, gdy wpiszesz tytuł, a w danych firmy jest adres profilu na Instagramie.')
+            ->fillForm(['content.instagram_title' => str_repeat('a', 81), 'content.instagram_text' => 'Odpiszemy {czas}.'])
+            ->call('save')->assertHasFormErrors(['content.instagram_title' => 'max', 'content.instagram_text']);
+
+        livewire(EditPage::class, ['record' => $page->id])
+            ->fillForm(['content.instagram_title' => 'Kaucja {kaucja}'])
+            ->call('save')->assertHasFormErrors(['content.instagram_title' => 'not_regex']);
+
+        livewire(EditPage::class, ['record' => $page->id])
+            ->fillForm(['content.instagram_title' => ' Zajrzyj na nasz profil ', 'content.instagram_text' => "Pokazujemy trasy.\nOdpowiadamy {czas_odpowiedzi}."])
+            ->call('save')->assertHasNoFormErrors();
+
+        expect($page->refresh()->content)->toMatchArray(['instagram_title' => 'Zajrzyj na nasz profil', 'instagram_text' => "Pokazujemy trasy.\nOdpowiadamy {czas_odpowiedzi}."]);
+
+        livewire(EditPage::class, ['record' => $page->id])
+            ->fillForm(['content.instagram_title' => '', 'content.instagram_text' => ''])
+            ->call('save')->assertHasNoFormErrors();
+
+        expect($page->refresh()->text('instagram_title'))->toBeNull();
+    });
+
     it('pusty edytor zapisuje brak tekstu', function () {
         livewire(EditPage::class, ['record' => Page::for(PageKey::About)->id])->fillForm(['content.who_text' => '<p></p>'])->call('save')->assertHasNoFormErrors();
 
