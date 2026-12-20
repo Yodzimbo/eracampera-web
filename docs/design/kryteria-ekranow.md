@@ -77,7 +77,7 @@ Stan s02.7 (dawna wersja C) jest wycofany decyzją D80 i nie ma kryterium.
 | s03-7 | Odbiór przed dzisiejszym dniem (czas polski) daje „Data odbioru nie może być w przeszłości.” | s03.4 | K10 | P |
 | s03-8 | Zwrot w dniu odbioru albo wcześniej daje „Data zwrotu musi być późniejsza niż data odbioru.” | s03.5 | K10 | P |
 | s03-9 | 5 osób w Baron 573 pokazuje podpowiedź z linkiem do Baron 65. Zapytanie i tak da się wysłać. | s03.6 | L07 | P |
-| s03-10 | Termin krótszy niż minimum sezonu pokazuje informację z wymaganą liczbą dób. Zapytanie i tak da się wysłać. | s03.7 | L08 | P |
+| s03-10 | Termin krótszy niż minimum sezonu pokazuje informację z wymaganą liczbą dób. Zapytanie i tak da się wysłać. Przy terminie na przełomie sezonów oznaczenie i minimum bierze sezon odbioru (decyzja właściciela 2026-12-20). | s03.7 | L08 | P |
 | s03-11 | W czasie wysyłki przycisk jest zablokowany i pokazuje „Wysyłamy…”. Dwa szybkie kliknięcia tworzą jedno zapytanie. | s03.8 | L20 | P |
 | s03-12 | Gdy serwer strony zapisał zapytanie, klient zawsze widzi zwykłe potwierdzenie, także gdy Vanyard nie odpowiada lub zwraca błąd. | s03.9, s03.10 | K07, D12, L05 | S |
 | s03-13 | Gdy serwer strony nie przyjął zapytania, widać „Nie udało się wysłać zapytania. Zadzwoń:” z klikalnym numerem. Wpisane dane zostają, można wysłać ponownie. | s03.11 | L05 | P |
