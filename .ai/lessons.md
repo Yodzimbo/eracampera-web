@@ -3,7 +3,8 @@
 Jedna linia na wniosek, najnowsze na górze: data, co się stało, jak tego uniknąć. Szczegóły w `.ai/lessons/`.
 
 - 2026-12-20: w sesji agenta Pest sam przechodzi na wynik JSON (wykrywa `CLAUDECODE`, `AI_AGENT`, `CODEX_*`), więc raport z CI widać dopiero po `env -u CLAUDECODE -u AI_AGENT -u CLAUDE_CODE`. Przy pokryciu poniżej progu JSON podaje `"result":"passed"`; porażkę pokazują tylko kod wyjścia i linia `FAIL Code coverage below expected` w `raw`.
-
+- 2026-12-20: bufor buildu `test-env-up.sh` patrzył tylko na CSS i JS, więc klasa Tailwinda dodana w widoku nie trafiała do stylów środowiska QA (#70). `BUILD_INPUTS` ma obejmować każde źródło klas Tailwinda (`resources/views`, `app`) i każdy plik z `@import` w `app.css`.
+- 2026-12-20: `test-env-up.sh` i `test-env-down.sh` w każdym worktree używają tej samej nazwy kontenera, więc start albo stop w worktree usuwa bazę środowiska QA z innego katalogu. Przed startem sprawdź `docker ps` i `pgrep -af server.php`; gdy działa cudze środowisko, sprawdzaj na kopii skryptów z inną nazwą kontenera.
 - 2026-12-19: w worktree bez pliku konfiguracji testy nie łączą się z bazą, a `test-env-up.sh` daje 500 (brak klucza aplikacji, potem angielskie tłumaczenia psują stopkę). Podaj w zmiennych środowiskowych dane bazy z `compose.yaml`, jednorazowy `APP_KEY`, `APP_NAME=EraCampera` i `APP_LOCALE=pl`; testy przeglądarki potrzebują też `php artisan storage:link`.
 - 2026-12-19: przy sprawdzaniu, czy test łapie błąd, `git checkout -- plik` cofnął razem z próbną zmianą całą niezacommitowaną pracę w tym pliku. Przed taką próbą zrób commit albo cofnij tylko próbną zmianę tym samym poleceniem, którym ją wprowadziłeś.
 - 2026-12-17: service worker pod `127.0.0.1:8000` obejmuje każdy projekt na tym porcie i zostaje po wyłączeniu serwera. Lokalnie jest wyłączony; do prób użyj osobnego portu.

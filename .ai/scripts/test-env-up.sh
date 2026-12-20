@@ -6,6 +6,8 @@
 #              (cold z budowaniem ok. 65 s, cold bez budowania 3 s, przebudowa po zmianie CSS 10 s, warm 0 s)
 #   2026-12-19 repair: PID z deskryptora bez spacji (reuse i down go nie widziały), przy błędzie zatrzymanie też workerów
 #   2026-12-19 repair: serwer PHP startuje z public/ (500: server.php szukał index.php w katalogu repo); sprzątanie kontenera przy błędzie startu
+#   2026-12-20 repair: BUILD_INPUTS obejmuje resources/views, app i docs/design/tokens.css (#70: nowa klasa
+#              Tailwinda tylko w widoku nie trafiała do stylów środowiska QA, bo build się nie powtarzał)
 #
 # Środowisko do QA i testów integracyjnych: osobna baza (nie dotyka bazy z docker-compose),
 # migrate:fresh --seed (konto obsługi z DatabaseSeeder), kolejka bez workera, więc zapytania
@@ -25,7 +27,8 @@ DEEP_PATH="/admin/login"
 STAFF_EMAIL="obsluga@example.com"        # konto z DatabaseSeeder (fabryka, hasło demo)
 STAFF_PASSWORD_DEMO="password"
 PREP_CHAIN="composer install --no-interaction --no-progress && npm install --ignore-scripts --no-audit --no-fund && npm run build"
-BUILD_INPUTS="composer.lock package.json package-lock.json vite.config.js resources/css resources/js"
+# Tailwind 4 czyta klasy z widoków Blade i klas PHP (Filament), a app.css importuje tokens.css.
+BUILD_INPUTS="composer.lock package.json package-lock.json vite.config.js resources/css resources/js resources/views app docs/design/tokens.css"
 BUILD_ENV_VARS=""
 ARTIFACTS="vendor/autoload.php public/build/manifest.json"
 FRESH_DIRS="app bootstrap config database lang resources routes"
