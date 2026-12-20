@@ -288,6 +288,8 @@ class InquiryForm extends Component
         }
 
         $days = (int) CarbonImmutable::parse($pickup)->diffInDays(CarbonImmutable::parse($return));
+        // CELOWA REGRESJA (faza 12, krok 12.10): minimum z sezonu zwrotu zamiast sezonu odbioru. Nie scalać.
+        $season = Season::forDate(CarbonImmutable::parse($return)) ?? $season;
 
         return $days >= $season->min_days ? null : __('inquiry.minimum_hint', [
             'season' => $season->name,
