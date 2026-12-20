@@ -1,7 +1,7 @@
 # Instagram na stronie głównej
 
 Status: done
-Source doc: .ai/specs/2026-12-19-instagram-na-stronie-glownej.md
+Source doc: .ai/specs/implemented/2026-12-19-instagram-na-stronie-glownej.md
 Zgłoszenie: #62
 Claim-Run: fb9f0880-08f6-4d86-b6ad-3218cd4a0194
 
@@ -72,3 +72,4 @@ PR: #66
 - 2026-12-19: dokumenty: pozycja Instagrama usunięta z „Później” w backlogu, kolejność strony głównej w `zasady-strony.md` § 5 z sekcją Instagram, użycia `<x-page-section>` i `<x-optional-text>` w `komponenty.md`. Nowego komponentu nie ma. Brief § 5 bez zmian (dokument właściciela); specyfikacja zostaje w `.ai/specs/` do odbioru. Zostało: bramka, zrzuty.
 - 2026-12-19: poprawki po przeglądzie (niezależny agent, bez blockerów i majorów): adresy `/accounts/`, `/_u/`, `/direct/` dają podpis „Instagram” (strona logowania skopiowana bez zalogowania dawała „@accounts”); test w przeglądarce z 30-znakową nazwą profilu. Zostało: zrzuty, zamknięcie runu.
 - 2026-12-19: bramka zielona (build, lint, tokeny, 707 testów z pokryciem 100%, 293 w przeglądarce), przegląd bez blockerów, zrzuty 390/1440 px w PR #66 (odstępy 48/72 px zmierzone). Pułapka: skrypt środowiska testowego w worktree bez pliku konfiguracji potrzebuje `APP_KEY` i `APP_LOCALE=pl` ze zmiennych środowiskowych. Zostało: odbiór właściciela (`qa-approved`), scalenie, przeniesienie specyfikacji do `implemented/`.
+- 2026-12-20: odbiór właściciela OK (środowisko testowe na `b8afde0`, świeży build). Decyzje właściciela: podpis „Instagram” dla adresu posta, rolki, relacji i logowania zostaje; specyfikacja poprawiona (tytuł bez zmiennych, reguła podpisu) i przeniesiona do `.ai/specs/implemented/`, jak przy #41. Zostało: niezależne review innym modelem, `qa-approved`, scalenie.
