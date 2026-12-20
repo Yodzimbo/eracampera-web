@@ -1,0 +1,13 @@
+# Testy: --compact w skryptach composer
+
+Status: in-progress
+Zgłoszenie: #72 (bez specyfikacji: poprawka jednego miejsca)
+
+## Cele
+
+- `composer test`, `composer coverage` i `composer test:browser` uruchamiają Pest z `--compact`.
+- Nieudany test dalej pokazuje nazwę i przyczynę, a `composer coverage` dalej kończy się błędem przy pokryciu poniżej 100%.
+
+## Dziennik
+
+- 2026-12-20: `--compact` w trzech skryptach `composer.json`, test `tests/Feature/ComposerScriptsTest.php` pilnuje flagi i progu `--min=100`. Sprawdzone na chwilowo zepsutym teście i niepokrytej klasie (bez commitu): nazwa, przyczyna i miejsce błędu widoczne, próg daje kod 1 w obu trybach. Pułapka: w sesji agenta Pest sam daje JSON, więc raport z CI oglądałem bez zmiennych agenta (wniosek w `.ai/lessons.md`). Wynik `composer test` dla człowieka/CI: 807 → 18 linii; w trybie agenta tabela pokrycia skraca się z 6,3 kB do 0,4 kB. Nazwy poleceń bez zmian, więc `AGENTS.md`, README, CI i `.ai/agentic.config.json` zostają. Bramka: build, lint, tokeny, pokrycie 100% (713 testów), `test:browser` (297) zielone. Zostało: PR, CI, review.
