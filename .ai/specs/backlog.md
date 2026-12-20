@@ -75,5 +75,4 @@ Z briefu § 5 „Później”. Zgłoszenie powstaje, gdy pojawi się warunek z n
 - Sekcja opinii (co najmniej 2 prawdziwe opinie). Razem z nią: ocena 1–5, opinia jako cytat, filtr z pustym wynikiem i pola opinii; lista w `docs/design/komponenty.md` „Odłożone do ekranu opinii (S12)”.
 - FAQ i instrukcje kamperów z API Vanyard (etap 3 Vanyard).
 - Strony sezonowe i poradniki.
-- Instagram na stronie (adres profilu).
 - Kampery z Vanyard: zakres danych do ustalenia z właścicielem (D99).

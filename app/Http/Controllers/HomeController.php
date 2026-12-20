@@ -17,6 +17,7 @@ class HomeController extends Controller
     public function __invoke(): View
     {
         $seasons = Season::query()->ordered()->get();
+        $company = CompanySettings::current();
 
         return view('pages.home', [
             'page' => Page::for(PageKey::Home),
@@ -24,7 +25,9 @@ class HomeController extends Controller
             'campers' => Camper::query()->published()->ordered()->get(),
             'seasons' => $seasons,
             'priceFrom' => $seasons->min('price_per_day_grosze'),
-            'responseTime' => CompanySettings::current()->response_time,
+            'responseTime' => $company->response_time,
+            'instagramUrl' => $company->instagram_url,
+            'instagramProfile' => $company->instagramProfile(),
         ]);
     }
 }

@@ -28,4 +28,9 @@ return [
         'handbook' => 'Twoja Księga Pokładowa jedzie z Tobą.',
         'link' => 'Poznaj Księgę Pokładową',
     ],
+    'instagram' => [
+        'profile' => '@:name na Instagramie',
+        // Gdy z adresu w danych firmy nie da się odczytać nazwy profilu.
+        'link' => 'Instagram',
+    ],
 ];

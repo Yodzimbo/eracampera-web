@@ -107,3 +107,68 @@ it('s00-7: bez czasu odpowiedzi, kaucji, kamperów i zdjęć nie zostają puste 
 
     expect($html)->not->toContain('<figure')->not->toMatch('~<p class="mt-\d text-ink-muted">\s*</p>~');
 });
+
+describe('sekcja Instagram', function () {
+    beforeEach(function () {
+        $this->seed(DatabaseSeeder::class);
+        $this->showInstagram = function (?string $url, ?string $title, ?string $text = null): void {
+            CompanySettings::current()->update(['instagram_url' => $url]);
+            $page = Page::for(PageKey::Home);
+            $page->update(['content' => [...$page->content, 'instagram_title' => $title, 'instagram_text' => $text]]);
+        };
+    });
+
+    it('s01-9: bez adresu profilu albo bez tytułu sekcji jej nie ma', function (?string $url, ?string $title) {
+        ($this->showInstagram)($url, $title, 'Pokazujemy trasy.');
+
+        $this->get('/')->assertOk()->assertDontSee('id="instagram-h2"', escape: false)->assertDontSeeText('Pokazujemy trasy.');
+    })->with([
+        'sam tytuł' => [null, 'Zajrzyj na nasz profil'],
+        'sam profil' => ['https://www.instagram.com/example/', null],
+        'nic' => [null, null],
+    ]);
+
+    it('s01-9, s01-1: z profilem i tytułem sekcja jest ostatnia przed stopką', function () {
+        ($this->showInstagram)('https://www.instagram.com/example/', 'Zajrzyj na nasz profil');
+
+        $this->get('/')->assertSeeInOrder(['id="final-h2"', 'quick-inquiry', 'id="instagram-h2"', 'Zajrzyj na nasz profil', '@example na Instagramie', '</main>', '<footer'], escape: false);
+    });
+
+    it('s01-10: ma tytuł, tekst ze zmiennymi i link do profilu w tej samej karcie, bez zdjęć i skryptów z Instagrama', function () {
+        CompanySettings::current()->update(['response_time' => 'w ciągu 5 godzin', 'emergency_phone' => null]);
+        ($this->showInstagram)('https://www.instagram.com/example/', 'Zajrzyj na nasz profil', "Pokazujemy trasy.\nOdpisujemy {czas_odpowiedzi}.\nW nocy dzwoń {telefon_awaryjny}.");
+
+        $html = (string) $this->get('/')->assertSeeTextInOrder(['Zajrzyj na nasz profil', 'Pokazujemy trasy. Odpisujemy w ciągu 5 godzin.', '@example na Instagramie'])->getContent();
+
+        expect($html)->toContain('<p class="text-ink-muted mt-4">Pokazujemy trasy. Odpisujemy w ciągu 5 godzin.</p>')
+            ->and(linksIn($html, 'section[aria-labelledby="instagram-h2"]'))->toBe([['@example na Instagramie', 'https://www.instagram.com/example/']])
+            ->and(substr_count($html, 'instagram.com'))->toBe(2)
+            ->and($html)->not->toContain('target="_blank"');
+    });
+
+    it('s01-10: bez tekstu zostaje sam tytuł i link', function () {
+        ($this->showInstagram)('https://www.instagram.com/example/', 'Zajrzyj na nasz profil', null);
+
+        $html = (string) $this->get('/')->getContent();
+
+        expect($html)->toMatch('~<h2 id="instagram-h2"[^>]*>Zajrzyj na nasz profil</h2>\s*<a href="https://www.instagram.com/example/" class="tlink mt-3">~');
+    });
+
+    it('s01-10: podpis linku bierze nazwę profilu z adresu albo mówi „Instagram”', function (string $url, string $label) {
+        ($this->showInstagram)($url, 'Zajrzyj na nasz profil');
+
+        expect(linksIn((string) $this->get('/')->getContent(), 'section[aria-labelledby="instagram-h2"]'))->toBe([[$label, $url]]);
+    })->with([
+        'ukośnik na końcu' => ['https://www.instagram.com/example/', '@example na Instagramie'],
+        'parametr igsh' => ['https://www.instagram.com/example?igsh=abc123', '@example na Instagramie'],
+        'bez www i http' => ['http://instagram.com/example.pl_2', '@example.pl_2 na Instagramie'],
+        'wielkie litery w domenie, dalsza ścieżka' => ['https://WWW.Instagram.com/Example/reels/', '@Example na Instagramie'],
+        'skrócony link' => ['https://instagr.am/example', 'Instagram'],
+        'inna domena' => ['https://notinstagram.com/example', 'Instagram'],
+        'Instagram w ścieżce innej domeny' => ['https://example.com/instagram.com/example', 'Instagram'],
+        'bez ścieżki' => ['https://www.instagram.com', 'Instagram'],
+        'post zamiast profilu' => ['https://www.instagram.com/p/C0abc123/', 'Instagram'],
+        'strona logowania' => ['https://www.instagram.com/accounts/login/?next=%2Fexample%2F', 'Instagram'],
+        'znaki spoza nazwy profilu' => ['https://www.instagram.com/przykład/', 'Instagram'],
+    ]);
+});

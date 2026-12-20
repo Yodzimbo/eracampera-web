@@ -12,7 +12,8 @@
     $title = 'text-h2 font-normal tracking-display';
 @endphp
 <x-layout :title="$page->seo_title ?: __('home.title')" :description="$page->seo_description ?: __('home.description')">
-    <div class="wrap-anywhere">
+    {{-- Odstęp nad stopką ma cała treść, bo ostatnia sekcja zależy od panelu (Instagram). --}}
+    <div class="wrap-anywhere pb-(--space-section)">
         <section class="relative" aria-label="{{ __('home.brand') }} {{ $page->text('tagline') }}">
             @if ($hero)
                 <x-photo-figure :photo="$hero" :illustrative="$illustrative" hero class="h-[min(76svh,46rem)] min-h-[28rem] lg:h-[calc(100svh-var(--header-h))] lg:min-h-[40rem]" image="object-[34%_50%] lg:object-[40%_50%]" />
@@ -107,7 +108,7 @@
             @if ($finalPhoto)
                 <x-photo-figure :photo="$finalPhoto" :illustrative="$illustrative" image="aspect-[1088/1445] sm:aspect-[4/3] sm:object-[50%_52%] lg:aspect-video lg:object-[50%_46%]" />
             @endif
-            <div @class(['wrap grid gap-x-16 gap-y-10 pb-(--space-section) lg:grid-cols-12 lg:items-stretch', 'pt-(--space-section)' => $finalPhoto])>
+            <div @class(['wrap grid gap-x-16 gap-y-10 lg:grid-cols-12 lg:items-stretch', 'pt-(--space-section)' => $finalPhoto])>
                 <div class="flex min-w-0 flex-col justify-center text-center lg:col-span-7">
                     @if ($page->text('final_kicker'))
                         <p class="kicker">{{ $page->text('final_kicker') }}</p>
@@ -122,5 +123,15 @@
                 </div>
             </div>
         </section>
+
+        @if ($instagramUrl && $page->text('instagram_title'))
+            {{-- Sam link do profilu, bez zdjęć i skryptów z Instagrama (s01-10). --}}
+            <div class="wrap">
+                <x-page-section id="instagram-h2" :title="$page->text('instagram_title')">
+                    <x-optional-text :text="$variables->text($page->text('instagram_text'))" class="mt-4" />
+                    <a href="{{ $instagramUrl }}" class="tlink mt-3">{{ $instagramProfile ? __('home.instagram.profile', ['name' => $instagramProfile]) : __('home.instagram.link') }} <x-arrow /></a>
+                </x-page-section>
+            </div>
+        @endif
     </div>
 </x-layout>

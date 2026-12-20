@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Enums\PageKey;
+use App\Models\CompanySettings;
 use App\Models\Page;
 use Database\Seeders\DatabaseSeeder;
 
@@ -136,3 +137,19 @@ it('s01-5: na telefonie kampery przewijają się w bok, na komputerze stoją obo
 
     $page->click('article:first-child h3 a')->assertPathIs('/kampery/baron-573');
 });
+
+it('s01-9, s01-10, s00-1: sekcja Instagram nie rozpycha strony, link działa z klawiatury i nie ma błędów dostępności', function (int $width) {
+    // Najdłuższa nazwa profilu, jaką dopuszcza Instagram (30 znaków).
+    $profile = str_repeat('example', 4).'_x';
+    CompanySettings::current()->update(['instagram_url' => "https://www.instagram.com/{$profile}/"]);
+    $home = Page::for(PageKey::Home);
+    $home->update(['content' => [...$home->content, 'instagram_title' => str_repeat('długiesłowo', 7), 'instagram_text' => str_repeat('długiesłowo', 12)]]);
+
+    $page = visit('/')->resize($width, 900)->assertSee("@{$profile} na Instagramie")->assertNoSmoke();
+    expect($page->script('document.documentElement.scrollWidth'))->toBeLessThanOrEqual($width);
+
+    $page->keys('form:has(#final-od) button[type=submit]', 'Tab');
+    expect($page->script('document.activeElement.getAttribute("href")'))->toBe("https://www.instagram.com/{$profile}/");
+
+    $page->assertNoAccessibilityIssues(level: 3);
+})->with([320, 360, 390, 1440]);
