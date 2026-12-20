@@ -180,6 +180,21 @@ it('s03-10: krótszy termin niż minimum sezonu tylko podpowiada', function () {
         ->call('submit')->assertHasNoErrors();
 });
 
+// Scenariusz: .ai/qa/zapytanie/zapytanie-001-termin-na-dwa-sezony.md
+it('s03-2, s03-10: termin od sezonu średniego do wysokiego bierze oznaczenie i minimum z sezonu odbioru', function () {
+    $medium = Season::factory()->create(['name' => 'Sezon średni', 'min_days' => 5, 'position' => 1, 'periods' => [['from' => '05-04', 'to' => '06-14']]]);
+    Season::factory()->create(['name' => 'Sezon wysoki', 'min_days' => 7, 'position' => 2, 'periods' => [['from' => '06-15', 'to' => '08-31']]]);
+
+    camperPageForm('baron-573', ['return_date' => '2027-06-16', 'name' => 'Anna Przykładowa', 'email' => 'anna@example.com', 'consent' => true])
+        ->set('fields.pickup_date', '2027-06-12')->assertDispatched('season-chosen', season: $medium->id)
+        ->assertSee('Sezon średni: minimalny najem to 5 dób, a Twój termin ma 4 doby. Zapytanie i tak możesz wysłać.')
+        // Pięć dób spełnia minimum sezonu odbioru, choć sezon zwrotu wymaga siedmiu.
+        ->set('fields.return_date', '2027-06-17')->assertDontSee('minimalny najem')
+        ->call('submit')->assertHasNoErrors();
+
+    expect(Inquiry::query()->sole())->pickup_date->toDateString()->toBe('2027-06-12')->return_date->toDateString()->toBe('2027-06-17');
+});
+
 it('s03-9: za mało miejsc podpowiada większy kamper i nie blokuje wysłania', function () {
     $form = filledForm(['camper' => 'baron-573', 'people' => '5'])
         ->assertSee('Baron 573 ma 4 miejsca, Baron 65 ma 5 miejsc.')

@@ -6,6 +6,7 @@ use App\Enums\InquirySource;
 use App\Enums\InquiryStatus;
 use App\Integrations\Vanyard\EnquiryPayload;
 use App\Models\Camper;
+use App\Models\CompanySettings;
 use App\Models\Inquiry;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
@@ -336,4 +337,41 @@ it('„zmień” z Ctrl nie wypełnia formularza przy następnym zwykłym wejśc
 
     $page->navigate('/zapytanie?kamper=baron-573')->assertSee('Co będzie dalej')->wait(1)->assertValue('#pole-name', '')
         ->navigate('/kampery/baron-573')->assertSee('Cena za dobę')->wait(1)->assertValue('#pole-name', '');
+});
+
+// Scenariusz: .ai/qa/zapytanie/zapytanie-001-termin-na-dwa-sezony.md
+it('s03-2, s03-10: na karcie termin od sezonu średniego do wysokiego ma oznaczenie i minimum sezonu odbioru, a zapytanie wychodzi', function () {
+    $year = now()->addYear()->year;
+    $page = fillInquiry(visit('/kampery/baron-573'), "{$year}-06-12", "{$year}-06-16")
+        ->assertSee('Sezon średni: minimalny najem to 5 dób, a Twój termin ma 4 doby.')
+        ->assertSeeIn('[data-active]', 'Sezon średni');
+
+    $page->click('#zapytanie button[type=submit]')->assertSee('Dziękujemy, zapytanie dotarło.');
+    expect(Inquiry::query()->sole())->pickup_date->toDateString()->toBe("{$year}-06-12")->return_date->toDateString()->toBe("{$year}-06-16");
+});
+
+// Scenariusz: .ai/qa/zapytanie/zapytanie-002-formularz-w-dwoch-kartach.md
+it('s03-11: formularze otwarte w dwóch kartach i wysłane po kolei to dwa zapytania z osobnymi numerami', function () {
+    $first = fillInquiry(visit('/zapytanie'), $this->pickup, $this->return);
+    $second = fillInquiry(visit('/zapytanie'), $this->pickup, $this->return)->fill('#pole-name', 'Jan Przykładowy');
+
+    $first->click('button[type=submit]')->assertSee('Dziękujemy, zapytanie dotarło.');
+    $second->click('button[type=submit]')->assertSee('Dziękujemy, zapytanie dotarło.');
+
+    $inquiries = Inquiry::query()->orderBy('id')->get();
+    expect($inquiries->pluck('name')->all())->toBe(['Anna Przykładowa', 'Jan Przykładowy'])
+        ->and($inquiries->pluck('external_ref')->unique())->toHaveCount(2)
+        ->and(DB::table('jobs')->where('payload', 'like', '%SendInquiryToVanyard%')->count())->toBe(2);
+});
+
+// Scenariusz: .ai/qa/zapytanie/zapytanie-003-klauzula-zmieniona-w-trakcie.md
+it('klauzula zmieniona w panelu przy otwartym formularzu nie blokuje wysłania, a zapytanie ma chwilę zgody', function () {
+    CompanySettings::current()->update(['inquiry_privacy_notice' => '<p>Stara klauzula informacyjna.</p>']);
+    $page = fillInquiry(visit('/zapytanie'), $this->pickup, $this->return)->assertSee('Stara klauzula informacyjna.');
+
+    CompanySettings::current()->update(['inquiry_privacy_notice' => '<p>Nowa klauzula informacyjna.</p>']);
+    $page->click('button[type=submit]')->assertSee('Dziękujemy, zapytanie dotarło.');
+
+    // Specyfikacja nie przechowuje wersji klauzuli: zapytanie ma tylko chwilę zgody.
+    expect(Inquiry::query()->sole()->consented_at)->not->toBeNull();
 });

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Models\Camper;
+use App\Models\Season;
 use Database\Seeders\CamperSeeder;
 use Database\Seeders\SeasonSeeder;
 
@@ -247,3 +248,14 @@ it('uszkodzony zapis nie psuje strony', function (string $saved, string $expecte
     'nie lista' => ['{"a":1}', 'Nie wybrano jeszcze kamperów'],
     'powtórzenie i śmieci' => ['["baron-65","baron-65","\\ud800",null]', 'W porównaniu jest tylko Baron 65.'],
 ]);
+
+// Scenariusz: .ai/qa/kampery/kampery-001-cena-po-zapamietaniu.md
+it('s18-4, s00-6: zapamiętane porównanie pokazuje cenę zmienioną w panelu po zapamiętaniu', function () {
+    $page = visit('/kampery')->click(COMPARE_573)->click(COMPARE_65)->assertSee('Porównaj (2)');
+    $page->navigate('/kampery/porownaj')->assertSee('od 400 zł za dobę');
+
+    Season::query()->where('name', 'Sezon niski')->sole()->update(['price_per_day_grosze' => 450_00]);
+
+    $page->navigate('/kampery/porownaj')->assertSee('Pokaż tylko różnice')->assertSee('od 450 zł za dobę')->assertDontSee('od 400 zł za dobę');
+    expect($page->url())->toEndWith(COMPARE_PAGE);
+});
