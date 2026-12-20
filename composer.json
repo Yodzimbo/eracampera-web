@@ -56,7 +56,7 @@
         ],
         "test": [
             "@php artisan config:clear --ansi @no_additional_args",
-            "@php vendor/bin/pest --testsuite=Unit,Feature"
+            "@php vendor/bin/pest --compact --testsuite=Unit,Feature"
         ],
         "lint": [
             "@php vendor/bin/pint --test",
@@ -64,11 +64,11 @@
         ],
         "coverage": [
             "@php artisan config:clear --ansi",
-            "@php vendor/bin/pest --testsuite=Unit,Feature --coverage --min=100"
+            "@php vendor/bin/pest --compact --testsuite=Unit,Feature --coverage --min=100"
         ],
         "test:browser": [
             "@php artisan config:clear --ansi",
-            "@php vendor/bin/pest --testsuite=Browser"
+            "@php vendor/bin/pest --compact --testsuite=Browser"
         ],
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
