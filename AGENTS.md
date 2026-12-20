@@ -23,6 +23,7 @@ Czytaj tylko to, czego wymaga zadanie. Długie dokumenty czytaj fragmentami: naj
 | Adres, baza, polecenie, CI | `BACKWARD_COMPATIBILITY.md` |
 | Specyfikacja, backlog | `.ai/specs/product-brief.md`, `.ai/specs/backlog.md`; wdrożone w `.ai/specs/implemented/`, odrzucone w `.ai/specs/archive/` (nie stosuj ich) |
 | Etykiety, zgłoszenia, PR, odbiór | `SDLC.md` |
+| Kolejka zadań, praca równoległa, powrót checku do agenta | `.ai/workflows/implement-and-verify.md` (limit 2 strumienie autonomiczne, N = 2) |
 | Publikacja, wdrożenie | `docs/publikacja.md` |
 | Skill `om-*` do zmiany | nie edytuj `.agents/skills/` ani `skills-lock.json`; zmiany dla projektu idą do `.ai/skills/<nazwa>/SKILL.md` |
 

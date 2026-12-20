@@ -1,0 +1,44 @@
+name: Nocne testy
+
+# Automatyzacja utrzymaniowa z fazy 13: pełne testy w przeglądarce na main trzy razy,
+# żeby złapać niestabilne testy (#65, #75). Nie jest wymaganym sprawdzeniem PR-ów.
+on:
+  schedule:
+    - cron: '0 2 * * *' # 03:00 czasu polskiego zimą, 04:00 latem
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly
+  cancel-in-progress: false
+
+jobs:
+  browser:
+    name: Testy w przeglądarce (przebieg ${{ matrix.run }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        run: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: docker compose up -d --wait
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: composer test:browser
+      - name: Zrzuty nieudanych testów
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nocne-zrzuty-${{ matrix.run }}
+          path: |
+            tests/Browser/Screenshots
+            storage/logs
+          if-no-files-found: ignore
+          retention-days: 7
