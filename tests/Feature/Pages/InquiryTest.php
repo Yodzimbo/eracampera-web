@@ -44,7 +44,7 @@ it('s05-1, s05-2, s05-5, s05-8: potwierdzenie ma trzy kroki i podsumowanie, bez 
     $inquiry = Inquiry::factory()->create(['camper_name' => 'Elnagh Baron 573', 'phone' => '600 100 200', 'people' => 4, 'flexible_days' => 1]);
     CompanySettings::current()->update(['response_time' => 'w ciągu 24 godzin']);
 
-    $response = $this->withSession([InquiryForm::SENT_INQUIRY => $inquiry->id])->get('/zapytanie/wyslano')->assertOk()
+    $response = $this->withSession([InquiryForm::SENT_INQUIRY => $inquiry->id])->get(sentInquiryUrl($inquiry))->assertOk()
         ->assertSeeTextInOrder([
             'Dziękujemy, zapytanie dotarło.', 'Co dalej', 'Odpowiedź w ciągu 24 godzin', 'Zadatek', 'Odbiór w Kamieńcu Wrocławskim',
             'Jeśli termin będzie zajęty, zaproponujemy inny albo drugi kamper.',
@@ -62,8 +62,8 @@ it('s05-4: zdanie o mailu jest tylko wtedy, gdy klient podał e-mail', function 
     $withEmail = Inquiry::factory()->create();
     $withoutEmail = Inquiry::factory()->create(['email' => null, 'phone' => '600 100 200']);
 
-    $this->withSession([InquiryForm::SENT_INQUIRY => $withEmail->id])->get('/zapytanie/wyslano')->assertSeeText("{$sentence} anna@example.com.");
-    $this->withSession([InquiryForm::SENT_INQUIRY => $withoutEmail->id])->get('/zapytanie/wyslano')->assertOk()->assertDontSeeText($sentence);
+    $this->withSession([InquiryForm::SENT_INQUIRY => $withEmail->id])->get(sentInquiryUrl($withEmail))->assertSeeText("{$sentence} anna@example.com.");
+    $this->withSession([InquiryForm::SENT_INQUIRY => $withoutEmail->id])->get(sentInquiryUrl($withoutEmail))->assertOk()->assertDontSeeText($sentence);
 });
 
 it('s05-6: potwierdzenie bez wysłanego zapytania prowadzi do formularza', function () {
@@ -82,6 +82,35 @@ it('bez sesji podpisany adres dziękuje, ale nie pokazuje danych klienta', funct
     $this->get($url.'x')->assertRedirect('/zapytanie');
     $this->travel(11)->minutes();
     $this->get($url)->assertRedirect('/zapytanie');
+});
+
+it('s05-5, s05-6, #89: dane klienta na potwierdzeniu widzi tylko sesja, która wysłała zapytanie, i tylko przez 10 minut', function () {
+    $this->travelTo('2027-02-03 12:00:00');
+    $url = Livewire::test(InquiryForm::class)->set([
+        'fields.pickup_date' => '2027-07-10', 'fields.return_date' => '2027-07-17', 'fields.name' => 'Anna Przykładowa',
+        'fields.email' => 'anna@example.com', 'fields.consent' => true,
+    ])->call('submit')->assertReturned(true)->effects['redirect'];
+    $sessionA = session()->all();
+
+    // Sesja A zaraz po wysłaniu widzi swoje dane, także po odświeżeniu.
+    $this->get($url)->assertOk()->assertSeeText('Twoje zapytanie')->assertSeeText('Anna Przykładowa');
+    $this->travel(1)->minute();
+    $this->get($url)->assertOk()->assertSeeText('Anna Przykładowa')->assertSeeText('anna@example.com');
+    $inquiry = Inquiry::query()->sole();
+    expect($inquiry->confirmed_at->toDateTimeString())->toBe('2027-02-03 12:00:00');
+
+    // Inna sesja z tym samym adresem dostaje samo podziękowanie.
+    $this->flushSession();
+    $this->get($url)->assertOk()->assertSeeText('Dziękujemy, zapytanie dotarło.')
+        ->assertDontSeeText('Twoje zapytanie')->assertDontSeeText('Anna')->assertDontSeeText('anna@example.com');
+
+    // Ta sama sesja po 10 minutach nie widzi danych ani pod adresem z historii, ani bez podpisu.
+    $this->withSession($sessionA);
+    $this->travel(10)->minutes();
+    $this->get($url)->assertDontSeeText('Anna Przykładowa')->assertRedirect('/zapytanie');
+    $this->get('/zapytanie/wyslano')->assertDontSeeText('Anna Przykładowa')->assertRedirect('/zapytanie');
+
+    expect(Inquiry::query()->sole()->getAttributes())->toBe($inquiry->getAttributes());
 });
 
 it('s00-8: strona zapytania ma jeden H1, własny tytuł i opis, a wyszukiwarka może ją pokazać', function () {

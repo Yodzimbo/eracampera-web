@@ -74,6 +74,12 @@ function approvedDocument(LegalDocumentKey $key, array $attributes = []): LegalD
     return $document;
 }
 
+/** Adres potwierdzenia, jaki dostaje klient po wysłaniu: z podpisem ważnym 10 minut. */
+function sentInquiryUrl(Inquiry $inquiry): string
+{
+    return URL::temporarySignedRoute('inquiries.sent', now()->addMinutes(10), ['zgloszenie' => Crypt::encryptString($inquiry->external_ref)], absolute: false);
+}
+
 /**
  * Dane z seedera i adresy wszystkich stron dla klienta: z mapy witryny i te, których w niej nie ma
  * (porównanie, potwierdzenie zapytania, strona bez sieci, 404).
@@ -91,7 +97,7 @@ function everyPublicPath(): array
     return [
         ...array_map(fn (string $url): string => (string) parse_url($url, PHP_URL_PATH) ?: '/', SitemapPages::urls()),
         '/kampery/porownaj?modele=baron-573,baron-65',
-        URL::temporarySignedRoute('inquiries.sent', now()->addMinutes(10), ['zgloszenie' => Crypt::encryptString($inquiry->external_ref)], absolute: false),
+        sentInquiryUrl($inquiry),
         '/offline',
         '/strona-ktorej-nie-ma',
     ];
