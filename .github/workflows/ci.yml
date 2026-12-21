@@ -89,7 +89,9 @@ jobs:
           node: 'false'
       # Każdy mutant kodu potwierdzenia zapytania (poprawka T-03, #89) ma zginąć w testach (faza 17).
       - run: docker compose up -d --wait
-      - run: composer test:mutate
+      # Pest liczy przekroczenie czasu jako zabitego mutanta, więc timeout też oblewa bramkę.
+      - run: composer test:mutate 2>&1 | tee mutate.log
+      - run: bash .github/scripts/mutation-timeouts.sh mutate.log
 
   browser:
     name: Testy w przeglądarce
