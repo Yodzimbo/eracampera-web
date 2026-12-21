@@ -629,6 +629,13 @@
       "skillPath": "skills/task-router/SKILL.md",
       "source": "pat-lewczuk/skills",
       "sourceType": "github"
+    },
+    "threat-model": {
+      "commit": "14d38641712de95bad51d2a7dcb24a44940391e6",
+      "computedHash": "e90e9866fc164e67b15ab8c981c3d76a84b8f31051149341bbe4bc7d5551b31a",
+      "skillPath": "skills/threat-model/SKILL.md",
+      "source": "pat-lewczuk/skills",
+      "sourceType": "github"
     }
   },
   "version": 2
