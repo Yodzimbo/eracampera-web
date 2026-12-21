@@ -2,7 +2,7 @@
 
 Lista na dzień, w którym strona trafia na serwer. Wybór hostingu i samo wdrożenie to osobny krok (faza 24). Lista zbiera uwagi z zadań #22–#30.
 
-Najpierw na serwerze: `php artisan site:check`. Polecenie wypisuje braki, które widać z aplikacji: ustawienia `.env`, dokumenty prawne bez zatwierdzenia, puste albo przykładowe dane w panelu i tekst roboczy na stronach z mapy witryny (s00-7). Kończy się błędem, dopóki coś znajduje. Wszystko poniżej sprawdza człowiek.
+Najpierw na serwerze: `php artisan site:check`. Polecenie wypisuje braki, które widać z aplikacji: ustawienia `.env` (także logi i adres Vanyard), dokumenty prawne bez zatwierdzenia, puste albo przykładowe dane w panelu, tekst roboczy na stronach z mapy witryny (s00-7) i zapytania, z których dane osobowe powinny już zniknąć. Kończy się błędem, dopóki coś znajduje. Wszystko poniżej sprawdza człowiek.
 
 ## 1. Przed wdrożeniem: treść i materiały
 
@@ -20,9 +20,10 @@ Robi obsługa w panelu albo właściciel. Pełna lista jest w `docs/design/kryte
 - [ ] HTTPS i przekierowanie z `www` na adres bez `www` (ustawienie serwera, nie aplikacji).
 - [ ] `.env` produkcji: `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL` z `https://`, własne `APP_KEY` i hasło bazy, `SESSION_SECURE_COOKIE=true`. `SEARCH_INDEXING` i `SERVICE_WORKER` w produkcji są domyślnie włączone; nie wpisuj `false`.
 - [ ] Maile: `MAIL_MAILER` inny niż `log` (log zapisałby dane klientów), dane serwera poczty i `MAIL_FROM_ADDRESS` w domenie firmy.
-- [ ] Vanyard: `VANYARD_ENDPOINT`, `VANYARD_SECRET`, `VANYARD_TEST=false`.
+- [ ] Vanyard: `VANYARD_ENDPOINT` z `https://`, `VANYARD_SECRET`, `VANYARD_TEST=false`. Na adres bez `https://` strona nie wyśle zapytania, także w trybie testowym.
 - [ ] Kolejka: stale działający `php artisan queue:work` (np. Supervisor), który wstaje po awarii i po restarcie serwera. Bez niego zapytania nie idą do Vanyard, a maile nie wychodzą.
-- [ ] Harmonogram: `php artisan schedule:run` co minutę z crona. Usuwa dane osobowe z zapytań po 90 dniach.
+- [ ] Harmonogram: `php artisan schedule:run` co minutę z crona. Co noc usuwa dane osobowe z zapytań po 90 dniach i nieudane zadania kolejki (`failed_jobs`) starsze niż 90 dni. Gdy cron nie działa, `site:check` pokazuje zapytania, z których dane powinny już zniknąć.
+- [ ] Logi: `LOG_STACK=daily` (albo `LOG_CHANNEL=daily`) i `LOG_DAILY_DAYS` od 1 do 90. `LOG_DAILY_DAYS` to liczba plików dziennych, a nie dni: plik powstaje tylko w dniu, w którym coś zapisano. Dlatego w cronie dodaj też codziennie, z katalogu aplikacji: `find storage/logs -maxdepth 1 -type f -name 'laravel*.log' -mtime +86 -delete`. Usuwa tylko pliki logów, najpóźniej 90 dni po wpisie. Po przejściu na `daily` usuń stary `storage/logs/laravel.log`, bo `daily` go nie czyści.
 - [ ] Serwer pośredni: jeśli przed aplikacją stoi pośrednik (load balancer, Cloudflare), dodaj jego adresy jako zaufane (`trustProxies` w `bootstrap/app.php`). Inaczej limit zapytań liczy wszystkich klientów jako jeden adres IP, a aplikacja nie widzi HTTPS.
 - [ ] PHP: `expose_php = Off`, żeby odpowiedzi nie miały nagłówka `X-Powered-By` z wersją PHP.
 - [ ] Pliki statyczne (`/build`, `/storage`) podaje serwer WWW, więc to on dokłada im te same nagłówki bezpieczeństwa co aplikacja: `X-Content-Type-Options: nosniff`, `Permissions-Policy` i `Referrer-Policy`. Ustawia się je w konfiguracji serwera WWW (wybór w fazie 24). Po wdrożeniu sprawdź nagłówki odpowiedzi jednego pliku z `/build/assets/` i jednego z `/storage/`, np. w narzędziach deweloperskich przeglądarki (zakładka Sieć).

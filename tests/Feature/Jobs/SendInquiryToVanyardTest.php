@@ -229,6 +229,48 @@ it('srv-11: bez adresu albo poprawnego klucza nic nie wysyła', function (string
     expect($inquiry)->vanyard_status->toBe(InquiryStatus::Failed)->vanyard_message->toStartWith('Brak adresu albo poprawnego klucza');
 })->with([['endpoint', ''], ['secret', null], ['secret', 'whsec_'], ['secret', 'whsec_!!!']]);
 
+it('T-11: na adres bez https:// nic nie wysyła, także w trybie testowym, a obsługa widzi błąd bez adresu', function (string $endpoint, bool $isTest) {
+    config(['services.vanyard.endpoint' => $endpoint, 'services.vanyard.test' => $isTest]);
+    Http::fake();
+    Log::spy();
+    $inquiry = Inquiry::factory()->create();
+
+    attempt($inquiry)->assertNotReleased();
+
+    Http::assertNothingSent();
+    expect($inquiry)->vanyard_status->toBe(InquiryStatus::Failed)
+        ->vanyard_message->toBe('Adres Vanyard w konfiguracji serwera nie zaczyna się od https://, więc zapytanie nie wyszło.');
+    Log::shouldHaveReceived('error')->with('Zapytanie nie dotarło do Vanyard.', ['external_ref' => $inquiry->external_ref, 'code' => null])->once();
+})->with([
+    'http' => ['http://vanyard.example.com/zapytania', false],
+    'http w trybie testowym' => ['http://vanyard.example.com/zapytania', true],
+    'bez schematu' => ['vanyard.example.com/zapytania', false],
+    'ftp' => ['ftp://vanyard.example.com/zapytania', false],
+    'https:// dalej w adresie' => ['http://vanyard.example.com/https://zapytania', false],
+]);
+
+it('T-11: schemat HTTPS wielkimi literami jest bezpieczny', function () {
+    config(['services.vanyard.endpoint' => 'HTTPS://vanyard.example.com/zapytania']);
+    Http::fake(['*' => Http::response(['id' => 'enq_1'], 201)]);
+    $inquiry = Inquiry::factory()->create();
+
+    attempt($inquiry);
+
+    Http::assertSentCount(1);
+    expect($inquiry->vanyard_status)->toBe(InquiryStatus::Sent);
+});
+
+it('T-11: przy adresie http i złym kluczu obsługa widzi najpierw brak klucza', function () {
+    config(['services.vanyard.endpoint' => 'http://vanyard.example.com/zapytania', 'services.vanyard.secret' => 'whsec_']);
+    Http::fake();
+    $inquiry = Inquiry::factory()->create();
+
+    attempt($inquiry);
+
+    Http::assertNothingSent();
+    expect($inquiry->vanyard_message)->toStartWith('Brak adresu albo poprawnego klucza');
+});
+
 it('oznaczenie testu zależy od konfiguracji', function () {
     config(['services.vanyard.test' => false]);
     Http::fake([VANYARD => Http::response(['id' => 'enq_1'], 201)]);

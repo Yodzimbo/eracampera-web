@@ -4,12 +4,17 @@ declare(strict_types=1);
 
 use App\Actions\AnonymizeInquiries;
 use App\Actions\FindPublicationGaps;
+use App\Models\Inquiry;
 use App\Models\User;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
 Artisan::command('inquiries:anonymize', function (AnonymizeInquiries $anonymize): void {
     $this->info("Usunięto dane osobowe z zapytań: {$anonymize->handle()}.");
 })->purpose('Usuwa dane osobowe z zapytań starszych niż 90 dni')->dailyAt('03:00')->timezone('Europe/Warsaw');
+
+// Nieudane zadania trzymają wyjątek i numer zapytania: znikają po tym samym czasie co dane osobowe (T-09).
+Schedule::command('queue:prune-failed --hours='.(Inquiry::PERSONAL_DATA_KEEP_DAYS * 24))->dailyAt('03:00')->timezone('Europe/Warsaw');
 
 Artisan::command('staff:reset-two-factor {email}', function (string $email): int {
     $user = User::query()->where('email', $email)->first();
@@ -49,4 +54,4 @@ Artisan::command('site:check', function (FindPublicationGaps $gaps): int {
     $this->info('Aplikacja nie widzi braków. Sprawdź jeszcze listę w docs/publikacja.md.');
 
     return 0;
-})->purpose('Pokazuje, czego brakuje do publikacji strony: ustawienia, dokumenty prawne, dane w panelu i tekst roboczy');
+})->purpose('Pokazuje, czego brakuje do publikacji strony: ustawienia (z logami i adresem Vanyard), dokumenty prawne, dane w panelu, tekst roboczy i dane osobowe po terminie');
