@@ -98,8 +98,8 @@ class InquiryForm extends Component
         $this->needsAdvice = request()->query('pomoc') === '1';
 
         $this->prefill('camper', 'kamper', fn (string $slug): bool => $this->campers->contains('slug', $slug));
-        $this->prefill('pickup_date', 'od', $this->isDate(...));
-        $this->prefill('return_date', 'do', $this->isDate(...));
+        $this->prefill('pickup_date', 'od', fn (string $date): bool => $this->passesDateRules('pickup_date', $date));
+        $this->prefill('return_date', 'do', fn (string $date): bool => $this->passesDateRules('return_date', $date));
         $this->prefill('people', 'osoby', fn (string $people): bool => in_array($people, array_map(strval(...), InquiryFields::peopleOptions($this->campers)), true));
 
         $this->startsAtName = $this->fields->pickup_date !== '' && $this->fields->return_date !== '';
@@ -304,6 +304,17 @@ class InquiryForm extends Component
         if (is_string($value) && $isValid($value)) {
             $this->fields->{$field} = $value;
         }
+    }
+
+    /**
+     * Data z adresu przechodzi te same reguły co w formularzu (#83). Zwrot bez wpisanego odbioru porównujemy z dzisiejszym dniem,
+     * bo odbiór nie może być wcześniej.
+     */
+    private function passesDateRules(string $field, string $date): bool
+    {
+        $pickup = $field === 'pickup_date' ? $date : ($this->fields->pickup_date !== '' ? $this->fields->pickup_date : InquiryFields::today());
+
+        return ! Validator::make(['pickup_date' => $pickup, 'return_date' => $date], InquiryFields::dateRules($pickup))->errors()->has($field);
     }
 
     private function isDate(string $value): bool
