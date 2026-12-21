@@ -73,6 +73,17 @@ it('s05-6: potwierdzenie bez wysłanego zapytania prowadzi do formularza', funct
     $this->withSession([InquiryForm::SENT_INQUIRY => 0])->get('/zapytanie/wyslano')->assertRedirect('/zapytanie');
 });
 
+it('#89: zamyka zapytanie z sesji, a nie to z adresu, gdy wskazują różne zapytania', function () {
+    $sent = Inquiry::factory()->create(['name' => 'Anna Przykładowa']);
+    $other = Inquiry::factory()->create(['name' => 'Jan Przykładowy']);
+
+    $this->withSession([InquiryForm::SENT_INQUIRY => $sent->id])->get(sentInquiryUrl($other))
+        ->assertOk()->assertSeeText('Anna Przykładowa')->assertDontSeeText('Jan Przykładowy');
+
+    expect($sent->refresh()->confirmed_at)->not->toBeNull()
+        ->and($other->refresh()->confirmed_at)->toBeNull();
+});
+
 it('bez sesji podpisany adres dziękuje, ale nie pokazuje danych klienta', function () {
     $inquiry = Inquiry::factory()->create();
     $url = URL::temporarySignedRoute('inquiries.sent', now()->addMinutes(10), ['zgloszenie' => Crypt::encryptString($inquiry->external_ref)], absolute: false);
