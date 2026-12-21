@@ -33,7 +33,7 @@ class InquiryController extends Controller
         $inquiry = Inquiry::query()->find(session(InquiryForm::SENT_INQUIRY));
 
         // Zapytanie, które klient widzi jako wysłane, jest zamknięte dla kolejnych wysyłek.
-        $externalRef = $inquiry->external_ref ?? Crypt::decryptString((string) $request->query('zgloszenie'));
+        $externalRef = $inquiry->external_ref ?? Crypt::decryptString($request->query->getString('zgloszenie'));
         Inquiry::query()->where('external_ref', $externalRef)->whereNull('confirmed_at')->update(['confirmed_at' => now()]);
 
         return response()

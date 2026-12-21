@@ -10,7 +10,8 @@
       "npm run build",
       "composer lint",
       "bash .github/scripts/tokens.sh",
-      "composer coverage"
+      "composer coverage",
+      "composer test:mutate"
     ]
   },
   "labels": {

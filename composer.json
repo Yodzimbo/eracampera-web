@@ -66,6 +66,10 @@
             "@php artisan config:clear --ansi",
             "@php vendor/bin/pest --compact --testsuite=Unit,Feature --coverage --min=100"
         ],
+        "test:mutate": [
+            "@php artisan config:clear --ansi",
+            "@php vendor/bin/pest --compact --testsuite=Unit,Feature --mutate --parallel --class='App\\Http\\Controllers\\InquiryController' --min=100"
+        ],
         "test:browser": [
             "@php artisan config:clear --ansi",
             "@php vendor/bin/pest --compact --testsuite=Browser"

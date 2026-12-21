@@ -2,6 +2,8 @@
 
 Jedna linia na wniosek, najnowsze na górze: data, co się stało, jak tego uniknąć. Szczegóły w `.ai/lessons/`.
 
+- 2026-12-21: w skrypcie Composera nazwę klasy w `--class=` daj w apostrofach, bo powłoka zjada ukośniki: `pest --mutate` tworzy wtedy 0 mutacji i pada z niewłaściwego powodu.
+- 2026-12-21: wynik `pest --mutate` bywa zawyżony: przekroczenie czasu liczy się jako zabity mutant, a `--processes` przy `--parallel` psuje procesy potomne i daje fałszywe 100%. Szczegóły i adnotacja `@pest-mutate-ignore`: [testy mutacyjne](lessons/testy-mutacyjne.md).
 - 2026-12-21: podpis adresu potwierdzenia (10 minut) sprawdzany był tylko bez sesji, więc identyfikator w sesji pokazywał dane klienta przez całe 120 minut jej trwania (#89). Termin dostępu do danych sprawdzaj przy każdym wejściu, nie tylko na ścieżce zapasowej, a test pisz z `travel()` poza termin.
 - 2026-12-21: przy dowodzie RED w osobnym worktree dowiązanie `vendor/` z innego worktree ładuje klasy aplikacji z tamtego katalogu (autoloader Composera liczy ścieżki od rzeczywistego położenia `vendor/`), więc RED przeszedłby na kodzie z poprawką. W worktree RED zrób własne `composer install` i sprawdź `ReflectionClass::getFileName()`.
 - 2026-12-21: daty z adresu `/zapytanie?od=…&do=…` sprawdzane tylko formatem trafiały do formularza (odbiór z przeszłości, zwrot przed odbiorem), a kursor przeskakiwał je na imię (#83). Wartość z adresu, która wypełnia pole, sprawdzaj tymi samymi regułami co formularz (`InquiryFields::dateRules()`), nie słabszą kopią.

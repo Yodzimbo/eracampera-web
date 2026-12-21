@@ -60,6 +60,7 @@ Jeśli port 5432 jest zajęty, zmień `DB_PORT` w `.env` i uruchom bazę ponowni
 ```sh
 composer test           # testy
 composer coverage       # testy z pokryciem, wymagane 100%
+composer test:mutate    # testy mutacyjne kodu potwierdzenia zapytania, wymagane 100%
 composer lint           # styl i analiza kodu
 bash .github/scripts/tokens.sh   # kolory i rozmiary tylko z tokenów
 
