@@ -33,6 +33,11 @@ class HttpVanyardClient implements VanyardClient
             return new VanyardResult(InquiryStatus::Failed, message: 'Brak adresu albo poprawnego klucza Vanyard w konfiguracji serwera.');
         }
 
+        // Także przy VANYARD_TEST: dane klienta i podpis nie idą otwartym tekstem (T-11).
+        if (! self::isSecureEndpoint((string) $this->endpoint)) {
+            return new VanyardResult(InquiryStatus::Failed, message: 'Adres Vanyard w konfiguracji serwera nie zaczyna się od https://, więc zapytanie nie wyszło.');
+        }
+
         $id = 'msg_'.Str::uuid();
         $timestamp = now()->getTimestamp();
 
@@ -58,6 +63,12 @@ class HttpVanyardClient implements VanyardClient
         }
 
         return $this->result($response);
+    }
+
+    /** Adres bezpieczny to tylko https:// (wielkość liter w schemacie bez znaczenia). Tej samej reguły używa site:check. */
+    public static function isSecureEndpoint(string $endpoint): bool
+    {
+        return stripos($endpoint, 'https://') === 0;
     }
 
     private function result(Response $response): VanyardResult

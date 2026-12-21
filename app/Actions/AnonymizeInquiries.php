@@ -11,14 +11,12 @@ use App\Models\Inquiry;
  */
 class AnonymizeInquiries
 {
-    private const int KEEP_DAYS = 90;
-
     /** @return int liczba zapytań, z których usunięto dane */
     public function handle(): int
     {
         return Inquiry::query()
             ->whereNull('anonymized_at')
-            ->where('created_at', '<=', now()->subDays(self::KEEP_DAYS))
+            ->where('created_at', '<=', now()->subDays(Inquiry::PERSONAL_DATA_KEEP_DAYS))
             ->update([
                 'name' => null,
                 'email' => null,

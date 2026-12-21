@@ -63,6 +63,12 @@ class Inquiry extends Model
 
     private const int STUCK_AFTER_DAYS = 2;
 
+    /** Po tylu dniach od przyjęcia z zapytania znikają dane osobowe (R06, srv-10). */
+    public const int PERSONAL_DATA_KEEP_DAYS = 90;
+
+    /** Zapas na przebieg anonimizacji o 3:00: dopiero po nim brak przebiegu jest błędem. */
+    public const int ANONYMIZATION_GRACE_DAYS = 1;
+
     /** Numer, pod którym zapisze się wysyłka z formularza. */
     public static function openRef(InquiryData $data): string
     {
@@ -113,6 +119,18 @@ class Inquiry extends Model
             ->orWhere(fn (Builder $query) => $query
                 ->whereIn('vanyard_status', [InquiryStatus::Pending, InquiryStatus::Retrying])
                 ->where('updated_at', '<', now()->subDays(self::STUCK_AFTER_DAYS))));
+    }
+
+    /**
+     * Zapytania, z których dane osobowe powinny już zniknąć, a nadal są (T-10): znak, że harmonogram nie działa.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function overdueForAnonymization(Builder $query): void
+    {
+        $query->whereNull('anonymized_at')
+            ->where('created_at', '<=', now()->subDays(self::PERSONAL_DATA_KEEP_DAYS + self::ANONYMIZATION_GRACE_DAYS));
     }
 
     public function needsResend(): bool

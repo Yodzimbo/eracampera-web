@@ -16,7 +16,10 @@ use Illuminate\Mail\Transport\ArrayTransport;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 use Symfony\Component\Mailer\Exception\TransportException;
+use Symfony\Component\Mailer\SentMessage;
+use Symfony\Component\Mailer\Transport\AbstractTransport;
 use Symfony\Component\Mime\Email;
 
 beforeEach(function () {
@@ -195,6 +198,41 @@ it('błąd poczty ponawia mail, a w logu i w kolejce nie ma danych klienta', fun
     expect($failed->exception)->toContain("maila o zapytaniu {$inquiry->id}", 'TransportException', '550')->not->toContain('anna@example.com')
         ->and($failed->payload)->not->toContain('anna@example.com');
     Log::shouldHaveReceived('error')->with('Mail o zapytaniu nie wyszedł.', ['external_ref' => $inquiry->external_ref, 'recipient' => 'customer'])->once();
+});
+
+it('T-09: serwer poczty odrzuca adres klienta, a adresu nie ma ani w pliku logu, ani w failed_jobs', function () {
+    $log = storage_path('logs/t09-'.Str::uuid().'.log');
+    config(['logging.default' => 't09', 'logging.channels.t09' => ['driver' => 'single', 'path' => $log]]);
+    Mail::extend('odrzuca', fn (): AbstractTransport => new class extends AbstractTransport
+    {
+        protected function doSend(SentMessage $message): void
+        {
+            throw new TransportException('550 5.1.1 <anna@example.com>: Anna Przykładowa, mailbox unavailable', 550);
+        }
+
+        public function __toString(): string
+        {
+            return 'odrzuca://';
+        }
+    });
+    config(['mail.default' => 'odrzuca', 'mail.mailers.odrzuca' => ['transport' => 'odrzuca']]);
+    $inquiry = Inquiry::factory()->create();
+    SendInquiryMail::dispatch($inquiry, InquiryRecipient::Customer);
+
+    try {
+        foreach ([0, 60, 300, 1_800, 7_200, 21_600, 43_200] as $delay) {
+            $this->travel($delay)->seconds();
+            workQueue();
+        }
+
+        $written = (string) file_get_contents($log);
+    } finally {
+        @unlink($log);
+    }
+
+    $failed = DB::table('failed_jobs')->sole();
+    expect($failed->exception)->toContain("maila o zapytaniu {$inquiry->id}", 'TransportException', '550')->not->toContain('anna@example.com')->not->toContain('Przykładowa')
+        ->and($written)->toContain("maila o zapytaniu {$inquiry->id}", 'Mail o zapytaniu nie wyszedł.')->not->toContain('anna@example.com')->not->toContain('Przykładowa');
 });
 
 it('bez adresu firmy w panelu kopia kończy się błędem w logu, a klient dostaje swój mail', function () {

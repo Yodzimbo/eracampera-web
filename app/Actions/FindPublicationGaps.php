@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Actions;
 
 use App\Enums\LegalDocumentKey;
+use App\Integrations\Vanyard\HttpVanyardClient;
 use App\Models\Camper;
 use App\Models\CompanySettings;
+use App\Models\Inquiry;
 use App\Models\LegalDocument;
 use App\Models\RentalTerms;
 use App\Models\Season;
@@ -16,13 +18,23 @@ use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Http\Request;
 
 /**
- * Braki, przez które strona nie może jeszcze trafić do klientów: ustawienia serwera, dokumenty prawne,
- * puste dane w panelu i tekst roboczy na stronach (s00-7). Tego, czego nie widać z aplikacji, tu nie ma: docs/publikacja.md.
+ * Braki, przez które strona nie może jeszcze trafić do klientów: ustawienia serwera (z logami i adresem Vanyard), dokumenty prawne,
+ * puste dane w panelu, tekst roboczy na stronach (s00-7) i dane osobowe, które powinny już zniknąć (T-10).
+ * Tego, czego nie widać z aplikacji, tu nie ma: docs/publikacja.md.
  */
 class FindPublicationGaps
 {
     /** Hasło do lokalnej bazy z .env.example i compose.yaml. */
     private const string LOCAL_DATABASE_PASSWORD = 'eracampera';
+
+    /** Kanały logów, które nie piszą do pliku w storage/logs, więc nie potrzebują rotacji (T-09). */
+    private const array LOG_CHANNELS_WITHOUT_FILE = ['stderr', 'syslog', 'errorlog', 'null'];
+
+    /** Najwięcej plików dziennych logu: tyle, ile dni żyją dane osobowe. */
+    private const int MAX_DAILY_LOG_FILES = Inquiry::PERSONAL_DATA_KEEP_DAYS;
+
+    /** Liczba plików kanału daily, gdy konfiguracja jej nie podaje (LogManager::createDailyDriver). */
+    private const int DEFAULT_DAILY_LOG_FILES = 7;
 
     /** Ślady tekstu roboczego z makiet i materiałów (K30). */
     private const array DRAFT_TEXT = [
@@ -74,6 +86,7 @@ class FindPublicationGaps
             'Dokumenty prawne' => $this->legalDocuments(),
             'Dane w panelu' => $this->panelData(),
             'Tekst roboczy na stronach' => $this->draftText(),
+            'Dane osobowe klientów' => $this->personalData(),
         ]);
     }
 
@@ -81,8 +94,9 @@ class FindPublicationGaps
     private function settings(): array
     {
         $database = config('database.connections.'.config('database.default'));
+        $vanyardEndpoint = (string) config('services.vanyard.endpoint');
 
-        return array_keys(array_filter([
+        $gaps = array_keys(array_filter([
             'APP_DEBUG jest włączone: klient zobaczyłby szczegóły błędu.' => config('app.debug'),
             'APP_URL nie zaczyna się od https://.' => ! str_starts_with((string) config('app.url'), 'https://'),
             'Maile nie wychodzą (MAIL_MAILER to „'.config('mail.default').'”).' => in_array(config('mail.default'), ['log', 'array'], true),
@@ -90,11 +104,90 @@ class FindPublicationGaps
             'Kolejka działa w trakcie zapytania (QUEUE_CONNECTION=sync).' => config('queue.default') === 'sync',
             'Zapytania idą do Vanyard jako test (VANYARD_TEST).' => (bool) config('services.vanyard.test'),
             'Brak adresu albo klucza Vanyard (VANYARD_ENDPOINT, VANYARD_SECRET).' => blank(config('services.vanyard.endpoint')) || blank(config('services.vanyard.secret')),
+            'Adres Vanyard (VANYARD_ENDPOINT) nie zaczyna się od https://: dane klientów szłyby otwartym tekstem.' => ! config('services.vanyard.test') && filled($vanyardEndpoint) && ! HttpVanyardClient::isSecureEndpoint($vanyardEndpoint),
             'Wyszukiwarka nie może pokazać strony (SEARCH_INDEXING).' => ! config('seo.indexing'),
             'Działanie bez sieci jest wyłączone (SERVICE_WORKER), a Księga Pokładowa je obiecuje.' => ! config('pwa.service_worker'),
             'Ciasteczko sesji nie ma flagi secure (SESSION_SECURE_COOKIE).' => ! config('session.secure'),
             'Baza ma hasło z .env.example.' => ($database['password'] ?? null) === self::LOCAL_DATABASE_PASSWORD,
         ]));
+
+        return [...$gaps, ...$this->logGaps()];
+    }
+
+    /**
+     * Logi mogą zawierać dane klientów, więc pliki muszą znikać jak dane z zapytań (T-09): kanał daily z 1–90 plikami.
+     *
+     * @return list<string>
+     */
+    private function logGaps(): array
+    {
+        $gaps = [];
+
+        foreach ($this->logChannels() as $name) {
+            if (in_array($name, self::LOG_CHANNELS_WITHOUT_FILE, true)) {
+                continue;
+            }
+
+            $channel = config("logging.channels.{$name}");
+
+            if (! is_array($channel) || ($channel['driver'] ?? null) !== 'daily') {
+                $gaps[] = "Logi idą do kanału „{$name}”, który nie usuwa starych plików co dzień. Ustaw LOG_STACK=daily albo LOG_CHANNEL=daily.";
+
+                continue;
+            }
+
+            $files = $channel['max_files'] ?? $channel['days'] ?? self::DEFAULT_DAILY_LOG_FILES;
+            $count = $this->logFileCount($files);
+
+            if ($count === null || $count < 1 || $count > self::MAX_DAILY_LOG_FILES) {
+                $value = is_scalar($files) ? (string) $files : '?';
+                $gaps[] = "Kanał logów „{$name}” trzyma pliki dzienne bez końca albo więcej niż ".self::MAX_DAILY_LOG_FILES." (liczba plików: „{$value}”). Ustaw LOG_DAILY_DAYS od 1 do ".self::MAX_DAILY_LOG_FILES.'.';
+            }
+        }
+
+        return $gaps;
+    }
+
+    /**
+     * Liczba plików tak, jak przyjmie ją Monolog (parametr int, PHP zamienia tekst z samą liczbą całkowitą, też z zerem na początku).
+     * Inny tekst daje TypeError i Laravel przechodzi na logger awaryjny bez rotacji, więc to null.
+     */
+    private function logFileCount(mixed $files): ?int
+    {
+        if (is_int($files)) {
+            return $files;
+        }
+
+        return is_string($files) && preg_match('/^\s*[+-]?\d+\s*$/', $files) === 1 ? (int) $files : null;
+    }
+
+    /**
+     * Kanały, do których trafiają logi: domyślny, a dla stacka każdy z jego kanałów. Nazwy przycinamy jak LogManager::parseDriver.
+     *
+     * @return list<string>
+     */
+    private function logChannels(): array
+    {
+        $default = trim((string) config('logging.default'));
+        $channel = config("logging.channels.{$default}");
+
+        if (! is_array($channel) || ($channel['driver'] ?? null) !== 'stack') {
+            return [$default];
+        }
+
+        $names = is_string($channel['channels'] ?? null) ? explode(',', $channel['channels']) : (array) ($channel['channels'] ?? []);
+
+        return array_values(array_unique(array_map(fn (mixed $name): string => trim(is_string($name) ? $name : ''), $names)));
+    }
+
+    /** @return list<string> */
+    private function personalData(): array
+    {
+        $overdue = Inquiry::query()->overdueForAnonymization()->count();
+
+        return $overdue === 0 ? [] : [
+            'Zapytania starsze niż '.Inquiry::PERSONAL_DATA_KEEP_DAYS." dni nadal mają dane osobowe: {$overdue}. Usuwanie nie ruszyło, sprawdź cron `schedule:run`.",
+        ];
     }
 
     /** @return list<string> */
