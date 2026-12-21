@@ -228,6 +228,33 @@ it('s04-2, s04-3, s04-4: wypełnia pola z adresu, a nieznane wartości pomija be
     'listy zamiast tekstu' => [['kamper' => ['a'], 'od' => ['b'], 'osoby' => ['1']], [], false],
 ]);
 
+it('s04-2: daty z adresu, które nie przechodzą reguł formularza, pomija bez błędu, a kursor nie przeskakuje dat (#83)', function (array $query, string $pickup, string $return, bool $startsAtName) {
+    $this->travelTo('2027-02-03 12:00:00');
+
+    Livewire::withQueryParams($query)->test(InquiryForm::class)
+        ->assertHasNoErrors()
+        ->assertSet('fields.pickup_date', $pickup)
+        ->assertSet('fields.return_date', $return)
+        ->assertSet('startsAtName', $startsAtName);
+})->with([
+    'odbiór w przeszłości' => [['od' => '2025-07-10', 'do' => '2025-07-17'], '', '', false],
+    'odbiór wczoraj' => [['od' => '2027-02-02', 'do' => '2027-02-10'], '', '2027-02-10', false],
+    'odbiór dziś' => [['od' => '2027-02-03', 'do' => '2027-02-10'], '2027-02-03', '2027-02-10', true],
+    'zwrot przed odbiorem' => [['od' => '2027-07-17', 'do' => '2027-07-10'], '2027-07-17', '', false],
+    'zwrot w dniu odbioru' => [['od' => '2027-07-17', 'do' => '2027-07-17'], '2027-07-17', '', false],
+    'sam zwrot w przeszłości' => [['do' => '2027-02-01'], '', '', false],
+    'sam zwrot w przyszłości' => [['do' => '2027-02-10'], '', '2027-02-10', false],
+]);
+
+it('s04-2, s03-7: „dziś” dla dat z adresu liczy się w czasie polskim (#83)', function () {
+    $this->travelTo('2027-07-09 22:30:00');
+
+    Livewire::withQueryParams(['od' => '2027-07-09', 'do' => '2027-07-17'])->test(InquiryForm::class)
+        ->assertSet('fields.pickup_date', '')->assertSet('startsAtName', false);
+    Livewire::withQueryParams(['od' => '2027-07-10', 'do' => '2027-07-17'])->test(InquiryForm::class)
+        ->assertSet('fields.pickup_date', '2027-07-10')->assertSet('startsAtName', true);
+});
+
 it('s04-4: „Pomóżcie mi wybrać” zmienia podpowiedź przy wiadomości', function () {
     livewire(InquiryForm::class)->assertSee('Dokąd jedziecie?')->assertDontSee('Podpowiemy, który');
     Livewire::withQueryParams(['pomoc' => '1'])->test(InquiryForm::class)->assertSee('Podpowiemy, który')->assertDontSee('Dokąd jedziecie?');
