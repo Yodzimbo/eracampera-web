@@ -25,7 +25,7 @@ Robi obsługa w panelu albo właściciel. Pełna lista jest w `docs/design/kryte
 - [ ] Harmonogram: `php artisan schedule:run` co minutę z crona. Usuwa dane osobowe z zapytań po 90 dniach.
 - [ ] Serwer pośredni: jeśli przed aplikacją stoi pośrednik (load balancer, Cloudflare), dodaj jego adresy jako zaufane (`trustProxies` w `bootstrap/app.php`). Inaczej limit zapytań liczy wszystkich klientów jako jeden adres IP, a aplikacja nie widzi HTTPS.
 - [ ] PHP: `expose_php = Off`, żeby odpowiedzi nie miały nagłówka `X-Powered-By` z wersją PHP.
-- [ ] Pliki statyczne (`/build`, `/storage`) podaje serwer WWW, więc to on dokłada im te same nagłówki bezpieczeństwa co aplikacja: `X-Content-Type-Options: nosniff`, `Permissions-Policy` i `Referrer-Policy`.
+- [ ] Pliki statyczne (`/build`, `/storage`) podaje serwer WWW, więc to on dokłada im te same nagłówki bezpieczeństwa co aplikacja: `X-Content-Type-Options: nosniff`, `Permissions-Policy` i `Referrer-Policy`. Ustawia się je w konfiguracji serwera WWW (wybór w fazie 24). Po wdrożeniu sprawdź nagłówki odpowiedzi jednego pliku z `/build/assets/` i jednego z `/storage/`, np. w narzędziach deweloperskich przeglądarki (zakładka Sieć).
 - [ ] Kopia zapasowa: baza, `storage/app/public` (zdjęcia) i `storage/app/private/legal` (wzór umowy w PDF). Raz odtwórz kopię na próbę.
 
 ## 3. Wdrożenie

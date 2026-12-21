@@ -22,7 +22,7 @@ beforeEach(function () {
     Queue::fake();
 });
 
-/** @param array<string, string> $fields */
+/** @param array<string, string|bool> $fields */
 function inquiryFormWith(array $fields): Testable
 {
     $fields = ['pickup_date' => '2027-07-10', 'return_date' => '2027-07-17', 'consent' => true, ...$fields];

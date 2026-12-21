@@ -103,12 +103,18 @@ it('Z1: „Wyślij ponownie” z migawki strony obsługi nie działa na koncie b
 
 it('Z1: konto bez obsługi nie nadaje sobie dostępu przez profil, a obsługa zapisuje swój profil', function () {
     $snapshot = snapshotOf(actingAs($this->staff)->get('/admin/profile')->assertOk(), EditProfile::class);
+    $outsiderBefore = $this->outsider->refresh()->getAttributes();
+    $staffBefore = $this->staff->refresh()->getAttributes();
 
     actingAs($this->outsider);
     $this->get('/admin/profile')->assertForbidden();
     $this->withHeaders(['X-Livewire' => 'true'])->postJson(Livewire::getUpdateUri(), [
         'components' => [['snapshot' => $snapshot, 'updates' => ['data.name' => 'Przejęte', 'data.is_staff' => true], 'calls' => [['path' => '', 'method' => 'save', 'params' => []]]]],
     ])->assertForbidden();
+
+    // Stan obu kont zaraz po odrzuconym żądaniu: nic się nie zmieniło.
+    expect($this->outsider->refresh()->getAttributes())->toBe($outsiderBefore)
+        ->and($this->staff->refresh()->getAttributes())->toBe($staffBefore);
 
     // Nawet gdyby formularz profilu był dostępny, pole `is_staff` nie trafia do zapisu.
     livewire(EditProfile::class)->set('data.is_staff', true)->set('data.name', 'Nowa Nazwa')->call('save');
