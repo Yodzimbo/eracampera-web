@@ -25,6 +25,7 @@ Czytaj tylko to, czego wymaga zadanie. Długie dokumenty czytaj fragmentami: naj
 | Etykiety, zgłoszenia, PR, odbiór | `SDLC.md` |
 | Kolejka zadań, praca równoległa, powrót checku do agenta | `.ai/workflows/implement-and-verify.md` (limit 2 strumienie autonomiczne, N = 2) |
 | Publikacja, wdrożenie | `docs/publikacja.md` |
+| Bezpieczeństwo, próby, model zagrożeń | `docs/security/zasady-prob.md` |
 | Skill `om-*` do zmiany | nie edytuj `.agents/skills/` ani `skills-lock.json`; zmiany dla projektu idą do `.ai/skills/<nazwa>/SKILL.md` |
 
 Wzorcowy przykład całej funkcji to `Season`: `app/Models/Season.php`, `app/Policies/SeasonPolicy.php`, `database/seeders/SeasonSeeder.php`, `app/Http/Controllers/PricingController.php`, `resources/views/pages/pricing.blade.php`, `tests/Feature/Pages/PricingTest.php`.
@@ -46,6 +47,7 @@ Wzorcowy przykład całej funkcji to `Season`: `app/Models/Season.php`, `app/Pol
 
 - W trakcie pracy: `composer test` (baza: `docker compose up -d --wait`).
 - Przed „gotowe” uruchom i podaj wynik: `composer lint`, `bash .github/scripts/tokens.sh`, `composer coverage` (każda nowa funkcja ma 100% pokrycia), `npm run build`, a po zmianie widoku także `composer test:browser`.
+- Test kontroli dostępu sprawdza ścieżkę pozytywną, odmowę odczytu i odmowę zapisu cudzych danych, razem ze stanem danych po próbie.
 - `bash .github/scripts/agents-check.sh` po zmianie plików `AGENTS.md`.
 - Jeśli czegoś nie sprawdziłeś, napisz to wprost.
 

@@ -24,6 +24,8 @@ Robi obsługa w panelu albo właściciel. Pełna lista jest w `docs/design/kryte
 - [ ] Kolejka: stale działający `php artisan queue:work` (np. Supervisor), który wstaje po awarii i po restarcie serwera. Bez niego zapytania nie idą do Vanyard, a maile nie wychodzą.
 - [ ] Harmonogram: `php artisan schedule:run` co minutę z crona. Usuwa dane osobowe z zapytań po 90 dniach.
 - [ ] Serwer pośredni: jeśli przed aplikacją stoi pośrednik (load balancer, Cloudflare), dodaj jego adresy jako zaufane (`trustProxies` w `bootstrap/app.php`). Inaczej limit zapytań liczy wszystkich klientów jako jeden adres IP, a aplikacja nie widzi HTTPS.
+- [ ] PHP: `expose_php = Off`, żeby odpowiedzi nie miały nagłówka `X-Powered-By` z wersją PHP.
+- [ ] Pliki statyczne (`/build`, `/storage`) podaje serwer WWW, więc to on dokłada im te same nagłówki bezpieczeństwa co aplikacja: `X-Content-Type-Options: nosniff`, `Permissions-Policy` i `Referrer-Policy`.
 - [ ] Kopia zapasowa: baza, `storage/app/public` (zdjęcia) i `storage/app/private/legal` (wzór umowy w PDF). Raz odtwórz kopię na próbę.
 
 ## 3. Wdrożenie
