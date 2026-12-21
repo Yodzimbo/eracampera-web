@@ -21,16 +21,16 @@ class InquiryController extends Controller
     }
 
     /**
-     * Dane klienta widzi tylko sesja, która wysłała zapytanie, i przeglądarka ich nie zapamiętuje.
-     * Podpisany adres bez sesji pokazuje samo podziękowanie.
+     * Dane klienta widzi tylko sesja, która wysłała zapytanie, i tylko pod adresem z ważnym podpisem (10 minut),
+     * a przeglądarka ich nie zapamiętuje. Podpisany adres bez sesji pokazuje samo podziękowanie (#89).
      */
     public function sent(Request $request): Response|RedirectResponse
     {
-        $inquiry = Inquiry::query()->find(session(InquiryForm::SENT_INQUIRY));
-
-        if ($inquiry === null && ! $request->hasValidRelativeSignature()) {
+        if (! $request->hasValidRelativeSignature()) {
             return redirect()->route('inquiries.create');
         }
+
+        $inquiry = Inquiry::query()->find(session(InquiryForm::SENT_INQUIRY));
 
         // Zapytanie, które klient widzi jako wysłane, jest zamknięte dla kolejnych wysyłek.
         $externalRef = $inquiry->external_ref ?? Crypt::decryptString((string) $request->query('zgloszenie'));

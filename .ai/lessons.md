@@ -2,6 +2,7 @@
 
 Jedna linia na wniosek, najnowsze na górze: data, co się stało, jak tego uniknąć. Szczegóły w `.ai/lessons/`.
 
+- 2026-12-21: podpis adresu potwierdzenia (10 minut) sprawdzany był tylko bez sesji, więc identyfikator w sesji pokazywał dane klienta przez całe 120 minut jej trwania (#89). Termin dostępu do danych sprawdzaj przy każdym wejściu, nie tylko na ścieżce zapasowej, a test pisz z `travel()` poza termin.
 - 2026-12-21: przy dowodzie RED w osobnym worktree dowiązanie `vendor/` z innego worktree ładuje klasy aplikacji z tamtego katalogu (autoloader Composera liczy ścieżki od rzeczywistego położenia `vendor/`), więc RED przeszedłby na kodzie z poprawką. W worktree RED zrób własne `composer install` i sprawdź `ReflectionClass::getFileName()`.
 - 2026-12-21: daty z adresu `/zapytanie?od=…&do=…` sprawdzane tylko formatem trafiały do formularza (odbiór z przeszłości, zwrot przed odbiorem), a kursor przeskakiwał je na imię (#83). Wartość z adresu, która wypełnia pole, sprawdzaj tymi samymi regułami co formularz (`InquiryFields::dateRules()`), nie słabszą kopią.
 - 2026-12-20: w sesji agenta Pest sam przechodzi na wynik JSON (wykrywa `CLAUDECODE`, `AI_AGENT`, `CODEX_*`), więc raport z CI widać dopiero po `env -u CLAUDECODE -u AI_AGENT -u CLAUDE_CODE`. Przy pokryciu poniżej progu JSON podaje `"result":"passed"`; porażkę pokazują tylko kod wyjścia i linia `FAIL Code coverage below expected` w `raw`.
