@@ -14,6 +14,7 @@ use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\RateLimiter;
 use RuntimeException;
 use Throwable;
 
@@ -29,6 +30,9 @@ class SendInquiryMail implements ShouldQueue
 
     /** Gdy serwer poczty zamilknie, biblioteka czeka dwa razy po limicie z config/mail.php: na odpowiedź i na pożegnanie. */
     public int $timeout = 180;
+
+    /** Najwięcej potwierdzeń na jeden adres e-mail w godzinę (#90). Zapytanie ponad limit idzie normalnie, tylko bez maila do klienta. */
+    public const CONFIRMATIONS_PER_HOUR = 3;
 
     public function __construct(public Inquiry $inquiry, public InquiryRecipient $recipient) {}
 
@@ -87,12 +91,31 @@ class SendInquiryMail implements ShouldQueue
 
         if ($this->recipient === InquiryRecipient::Customer) {
             if ($inquiry->email !== null && $correction === null) {
-                Mail::to($inquiry->email)->send(new InquiryConfirmation($inquiry, $company));
+                $this->sendConfirmation($inquiry, $inquiry->email, $company);
             }
         } elseif ($company->email === null) {
             $this->fail('W danych firmy w panelu nie ma adresu e-mail, więc kopia zapytania nie wyszła.');
         } else {
             Mail::to($company->email)->send(new InquiryCopy($inquiry, $correction));
         }
+    }
+
+    /**
+     * Formularzem można podać cudzy adres, więc potwierdzeń na jeden adres jest najwyżej kilka na godzinę.
+     * Liczy się tylko mail, który wyszedł: nieudana próba nie zużywa limitu przed ponowieniem.
+     * Klucz to skrót adresu, bo tabela pamięci podręcznej nie może trzymać danych klienta.
+     */
+    private function sendConfirmation(Inquiry $inquiry, string $email, CompanySettings $company): void
+    {
+        $key = 'inquiry-confirmation:'.hash('sha256', mb_strtolower($email));
+
+        if (RateLimiter::tooManyAttempts($key, self::CONFIRMATIONS_PER_HOUR)) {
+            Log::info('Potwierdzenie zapytania pominięte: limit na adres e-mail.', ['external_ref' => $inquiry->external_ref]);
+
+            return;
+        }
+
+        Mail::to($email)->send(new InquiryConfirmation($inquiry, $company));
+        RateLimiter::hit($key, 3_600);
     }
 }
