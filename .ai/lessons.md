@@ -2,6 +2,7 @@
 
 Jedna linia na wniosek, najnowsze na górze: data, co się stało, jak tego uniknąć. Szczegóły w `.ai/lessons/`.
 
+- 2026-12-21: przy dowodzie RED w osobnym worktree dowiązanie `vendor/` z innego worktree ładuje klasy aplikacji z tamtego katalogu (autoloader Composera liczy ścieżki od rzeczywistego położenia `vendor/`), więc RED przeszedłby na kodzie z poprawką. W worktree RED zrób własne `composer install` i sprawdź `ReflectionClass::getFileName()`.
 - 2026-12-21: daty z adresu `/zapytanie?od=…&do=…` sprawdzane tylko formatem trafiały do formularza (odbiór z przeszłości, zwrot przed odbiorem), a kursor przeskakiwał je na imię (#83). Wartość z adresu, która wypełnia pole, sprawdzaj tymi samymi regułami co formularz (`InquiryFields::dateRules()`), nie słabszą kopią.
 - 2026-12-20: w sesji agenta Pest sam przechodzi na wynik JSON (wykrywa `CLAUDECODE`, `AI_AGENT`, `CODEX_*`), więc raport z CI widać dopiero po `env -u CLAUDECODE -u AI_AGENT -u CLAUDE_CODE`. Przy pokryciu poniżej progu JSON podaje `"result":"passed"`; porażkę pokazują tylko kod wyjścia i linia `FAIL Code coverage below expected` w `raw`.
 - 2026-12-20: bufor buildu `test-env-up.sh` patrzył tylko na CSS i JS, więc klasa Tailwinda dodana w widoku nie trafiała do stylów środowiska QA (#70). `BUILD_INPUTS` ma obejmować każde źródło klas Tailwinda (`resources/views`, `app`) i każdy plik z `@import` w `app.css`.

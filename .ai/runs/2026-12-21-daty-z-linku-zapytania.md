@@ -15,3 +15,5 @@ Zostaje: PR, CI, dowód RED/GREEN na merge-base, QA w przeglądarce, przegląd C
 2026-12-21. PR #84. Dowód RED/GREEN: ten sam test na merge-base `8b98728` (6 z 8 przypadków pada na asercjach wartości pól) i na `537d689` (8/8). Przegląd `om-auto-review-pr` bez uwag blokujących; QA w przeglądarce PASS 7/7 (`om-auto-qa-pr`, tylko dowody). CI na `537d689`: 6/6 zielone.
 Pułapka: `vendor/` dowiązany do worktree z poprawką ładowałby klasy aplikacji z poprawką (autoloader liczy ścieżki od rzeczywistego katalogu), więc worktree RED ma własne `composer install`. `fill` agent-browsera nie wypełnia pól `date`.
 Zostaje dla właściciela: przegląd Codexem, dwa punkty „Do decyzji właściciela” w PR, odbiór (`qa-approved`) i scalenie. Ten commit zmienia tylko dziennik.
+
+2026-12-21. Wniosek o dowiązaniu `vendor/` w worktree RED dopisany do `.ai/lessons.md` (jedna linia).
