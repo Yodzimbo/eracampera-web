@@ -21,8 +21,15 @@ function pestStep(string $script): string
 
 it('uruchamia testy w zwięzłym raporcie', function (string $script) {
     expect(pestStep($script))->toContain(' --compact');
-})->with(['test', 'coverage', 'test:browser']);
+})->with(['test', 'coverage', 'test:browser', 'test:mutate']);
 
 it('nadal wymaga pełnego pokrycia w composer coverage', function () {
     expect(pestStep('coverage'))->toContain(' --coverage --min=100');
+});
+
+it('bramka mutacyjna wymaga zabicia każdego mutanta kodu potwierdzenia zapytania', function () {
+    expect(pestStep('test:mutate'))
+        ->toContain(' --mutate')
+        ->toContain("--class='App\\Http\\Controllers\\InquiryController'")
+        ->toContain(' --min=100');
 });
