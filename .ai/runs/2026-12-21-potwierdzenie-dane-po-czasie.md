@@ -11,3 +11,6 @@ Status: in-progress
 Decyzja: ograniczam czas (podpis 10 minut), nie liczbę wejść, bo odświeżenie zaraz po wysłaniu ma pokazywać podsumowanie. Klucza z sesji nie kasuję: bez ważnego podpisu nic nie pokazuje.
 Testy: nowy test „#89” w `tests/Feature/Pages/InquiryTest.php` (sesja A, sesja B, sesja A po 11 minutach, stan zapytania); na kodzie sprzed poprawki pada na `assertDontSeeText('Anna Przykładowa')` po upływie czasu. Testy s05-1 i s05-4 wchodzą teraz pod podpisany adres (`sentInquiryUrl()` w `tests/Pest.php`). Opis scenariusza: `.ai/qa/zapytanie/zapytanie-004-potwierdzenie-po-czasie.md`.
 Zostaje: bramka, PR, CI, dowód RED/GREEN na merge-base, QA w przeglądarce.
+
+2026-12-21. PR #94. Przegląd `om-auto-review-pr` (ten sam model): jedna uwaga minor, test kryterium nie miał numerów w nazwie (`CODE_REVIEW.md` § Testy). Nazwa testu to teraz „s05-5, s05-6, #89: …”, treść testu bez zmian; opis scenariusza zaktualizowany. Filtr `--filter='#89'` dalej działa.
+Zostaje: dowód RED/GREEN na pliku z nową nazwą, QA w przeglądarce, CI.

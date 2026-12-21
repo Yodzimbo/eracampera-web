@@ -84,7 +84,7 @@ it('bez sesji podpisany adres dziękuje, ale nie pokazuje danych klienta', funct
     $this->get($url)->assertRedirect('/zapytanie');
 });
 
-it('#89: dane klienta na potwierdzeniu widzi tylko sesja, która wysłała zapytanie, i tylko przez 10 minut', function () {
+it('s05-5, s05-6, #89: dane klienta na potwierdzeniu widzi tylko sesja, która wysłała zapytanie, i tylko przez 10 minut', function () {
     $this->travelTo('2027-02-03 12:00:00');
     $url = Livewire::test(InquiryForm::class)->set([
         'fields.pickup_date' => '2027-07-10', 'fields.return_date' => '2027-07-17', 'fields.name' => 'Anna Przykładowa',

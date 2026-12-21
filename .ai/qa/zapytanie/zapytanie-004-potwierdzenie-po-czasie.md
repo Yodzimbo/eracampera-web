@@ -3,7 +3,7 @@
 - **Priorytet:** wysoki
 - **Rodzaj:** negatywny (odczyt danych po czasie i z innej sesji)
 - **Źródło oczekiwanego wyniku:** `.ai/specs/implemented/2026-12-17-strona-zapytania.md` § „Architektura” (potwierdzenie, podpis ważny 10 minut); `docs/design/kryteria-ekranow.md` s05-5, s05-6; zgłoszenie #89
-- **Test:** [`tests/Feature/Pages/InquiryTest.php`](../../../tests/Feature/Pages/InquiryTest.php), test „#89: dane klienta na potwierdzeniu widzi tylko sesja, która wysłała zapytanie, i tylko przez 10 minut”
+- **Test:** [`tests/Feature/Pages/InquiryTest.php`](../../../tests/Feature/Pages/InquiryTest.php), test „s05-5, s05-6, #89: dane klienta na potwierdzeniu widzi tylko sesja, która wysłała zapytanie, i tylko przez 10 minut”
 - **Uruchomienie:** `vendor/bin/pest --compact tests/Feature/Pages/InquiryTest.php --filter='#89'`
 
 ## Given
