@@ -2,6 +2,7 @@
 
 Jedna linia na wniosek, najnowsze na górze: data, co się stało, jak tego uniknąć. Szczegóły w `.ai/lessons/`.
 
+- 2026-12-21: limit zapytań po IP nie chronił cudzej skrzynki przed potwierdzeniami, bo adres e-mail w formularzu może być cudzy (#90). Mail, który formularz wysyła na podany adres, ma własny limit na ten adres; liczy się udaną wysyłkę (inaczej ponowienie po błędzie poczty zużywa limit), a klucz w pamięci podręcznej to skrót adresu, nie adres.
 - 2026-12-21: w skrypcie Composera nazwę klasy w `--class=` daj w apostrofach, bo powłoka zjada ukośniki: `pest --mutate` tworzy wtedy 0 mutacji i pada z niewłaściwego powodu.
 - 2026-12-21: wynik `pest --mutate` bywa zawyżony: przekroczenie czasu liczy się jako zabity mutant, a `--processes` przy `--parallel` psuje procesy potomne i daje fałszywe 100%. Szczegóły i adnotacja `@pest-mutate-ignore`: [testy mutacyjne](lessons/testy-mutacyjne.md).
 - 2026-12-21: podpis adresu potwierdzenia (10 minut) sprawdzany był tylko bez sesji, więc identyfikator w sesji pokazywał dane klienta przez całe 120 minut jej trwania (#89). Termin dostępu do danych sprawdzaj przy każdym wejściu, nie tylko na ścieżce zapasowej, a test pisz z `travel()` poza termin.

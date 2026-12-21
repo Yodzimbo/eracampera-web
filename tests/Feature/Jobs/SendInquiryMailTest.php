@@ -255,3 +255,53 @@ it('po usunięciu danych klienta żaden mail nie wychodzi', function () {
 
     expect(sentEmails())->toBe([])->and($inquiry->refresh()->mails_started_at)->toBeNull();
 });
+
+it('T-06: ponad 3 potwierdzenia na godzinę na ten sam adres zapytanie idzie do obsługi, ale bez maila do klienta', function () {
+    Log::spy();
+    $emails = ['anna@example.com', 'Anna@Example.com', 'ANNA@EXAMPLE.COM', 'anna@EXAMPLE.com'];
+
+    foreach ($emails as $index => $email) {
+        app(SubmitInquiry::class)->handle(inquiryData(['externalRef' => "7c9e6679-7425-40de-944b-e07fc1f90ae{$index}", 'email' => $email]));
+    }
+    workQueue();
+
+    $recipients = collect(sentEmails())->map(fn (Email $mail): string => $mail->getTo()[0]->getAddress());
+    $skipped = Inquiry::query()->where('external_ref', '7c9e6679-7425-40de-944b-e07fc1f90ae3')->sole();
+
+    expect(Inquiry::query()->count())->toBe(4)
+        ->and($recipients->filter(fn (string $address): bool => $address === 'firma@example.com'))->toHaveCount(4)
+        ->and($recipients->reject(fn (string $address): bool => $address === 'firma@example.com')->values()->all())->toBe(array_slice($emails, 0, 3))
+        ->and($skipped->mails_started_at)->not->toBeNull();
+    $this->assertDatabaseCount('failed_jobs', 0);
+    Log::shouldHaveReceived('info')->with('Potwierdzenie zapytania pominięte: limit na adres e-mail.', ['external_ref' => $skipped->external_ref])->once();
+});
+
+it('T-06: limit potwierdzeń dotyczy jednego adresu i mija po godzinie', function () {
+    $inquiries = Inquiry::factory()->count(SendInquiryMail::CONFIRMATIONS_PER_HOUR + 1)->create(['email' => 'anna@example.com']);
+    $other = Inquiry::factory()->create(['email' => 'jan@example.com']);
+    $confirm = fn (Inquiry $inquiry) => (new SendInquiryMail($inquiry, InquiryRecipient::Customer))->handle();
+
+    $inquiries->each($confirm);
+    $confirm($other);
+    $this->travel(59)->minutes();
+    $confirm($inquiries->last());
+    $this->travel(1)->minutes();
+    $confirm($inquiries->last());
+
+    expect(collect(sentEmails())->map(fn (Email $mail): string => $mail->getTo()[0]->getAddress())->all())
+        ->toBe(['anna@example.com', 'anna@example.com', 'anna@example.com', 'jan@example.com', 'anna@example.com']);
+});
+
+it('T-06: nieudana wysyłka potwierdzenia nie zużywa limitu przed ponowieniem', function () {
+    $manager = app('mail.manager');
+    $inquiry = Inquiry::factory()->create(['email' => 'anna@example.com']);
+    Mail::shouldReceive('to')->times(SendInquiryMail::CONFIRMATIONS_PER_HOUR)->andThrow(new TransportException('421 Try again later', 421));
+
+    foreach (range(1, SendInquiryMail::CONFIRMATIONS_PER_HOUR) as $attempt) {
+        expect(fn () => (new SendInquiryMail($inquiry, InquiryRecipient::Customer))->handle())->toThrow(RuntimeException::class);
+    }
+    Mail::swap($manager);
+    (new SendInquiryMail($inquiry, InquiryRecipient::Customer))->handle();
+
+    expect(sentEmails())->toHaveCount(1);
+});
