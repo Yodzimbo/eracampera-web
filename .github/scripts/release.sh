@@ -125,7 +125,7 @@ case "$command" in
     ci)
         sha="${1:-}"
         [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || fail "podaj pełny SHA commita (podano: „$sha”)."
-        required=$(gh api 'repos/{owner}/{repo}/branches/main' --jq '.protection.required_status_checks.contexts[]?') ||
+        required=$(gh api 'repos/{owner}/{repo}/branches/main' --jq '[.protection.required_status_checks | (.contexts[]?), (.checks[]?.context)] | unique | .[]') ||
             fail "nie da się odczytać wymaganych sprawdzeń gałęzi main."
         [ -n "$required" ] || fail "gałąź main nie ma listy wymaganych sprawdzeń, więc nie wiadomo, co ma być zielone."
         runs=$(gh api --paginate "repos/{owner}/{repo}/commits/$sha/check-runs?per_page=100" \

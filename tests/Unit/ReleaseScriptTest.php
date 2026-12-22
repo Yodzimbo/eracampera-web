@@ -99,13 +99,16 @@ function runRelease(string $directory, array $arguments, array $env = []): array
  * @param  list<array{int, string, string, string|null}>  $checkRuns  [id, nazwa, status, wynik]
  * @return array<string, string>
  */
-function fakeGitHub(string $directory, ?array $required, array $checkRuns): array
+function fakeGitHub(string $directory, ?array $required, array $checkRuns, array $requiredChecks = []): array
 {
     $bin = "{$directory}/.fake-bin";
     $files = new Filesystem;
     $files->ensureDirectoryExists($bin);
 
-    $protection = $required === null ? new stdClass : ['protection' => ['required_status_checks' => ['contexts' => $required]]];
+    $protection = $required === null ? new stdClass : ['protection' => ['required_status_checks' => [
+        'contexts' => $required,
+        'checks' => array_map(fn (string $context): array => ['context' => $context, 'app_id' => null], $requiredChecks),
+    ]]];
     $files->put("{$bin}/branches.json", (string) json_encode($protection));
     $files->put("{$bin}/check-runs.json", (string) json_encode(['check_runs' => array_map(
         fn (array $run): array => ['id' => $run[0], 'name' => $run[1], 'status' => $run[2], 'conclusion' => $run[3]],
@@ -267,6 +270,20 @@ it('odmawia, gdy wymagane sprawdzenie nie jest zielone na tym commicie', functio
     'pominięte' => [[[2, 'Testy', 'completed', 'skipped']], '„Testy”: completed / skipped.'],
     'ponowione z błędem' => [[[2, 'Testy', 'completed', 'success'], [3, 'Testy', 'completed', 'failure']], '„Testy”: completed / failure.'],
     'brak przebiegu' => [[], '„Testy”: brak przebiegu na'],
+]);
+
+it('bierze wymagane sprawdzenia z contexts i z checks[].context, bez powtórzeń', function (array $contexts, array $checks, array $checkRuns, int $exitCode, string $message) {
+    $directory = releaseRepository();
+    $env = fakeGitHub($directory, $contexts, $checkRuns, $checks);
+
+    $result = runRelease($directory, ['ci', str_repeat('d', 40)], $env);
+
+    expect($result['exitCode'])->toBe($exitCode)
+        ->and($result['output'].$result['error'])->toContain($message);
+})->with([
+    'tylko checks' => [[], ['Build'], [[1, 'Build', 'completed', 'success']], 0, ': Build.'],
+    'oba pola, wspólna nazwa raz' => [['Build'], ['Build', 'Testy'], [[1, 'Build', 'completed', 'success'], [2, 'Testy', 'completed', 'success']], 0, ': Build, Testy.'],
+    'brak przebiegu z checks' => [['Build'], ['Testy'], [[1, 'Build', 'completed', 'success']], 1, '„Testy”: brak przebiegu na'],
 ]);
 
 it('odmawia, gdy main nie ma listy wymaganych sprawdzeń albo SHA jest niepełny', function (?array $required, string $sha, string $reason) {

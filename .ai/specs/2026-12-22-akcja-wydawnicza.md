@@ -50,7 +50,7 @@ Wybrany wariant zostawia całą zmianę plików w PR (przegląd, CI, odbiór), a
 
 - `.github/scripts/release.sh`: polecenia `next`, `bump`, `check`, `notes`, `ci`. Jeden skrypt dla człowieka (wydaniowy PR) i dla akcji, testowany w `tests/Unit/ReleaseScriptTest.php` (tymczasowe repozytorium git, atrapa `gh` z prawdziwym `jq`), więc test biegnie w zadaniu `Testy` bez nowego wymaganego sprawdzenia.
 - `.github/workflows/release.yml` (`Wydanie`): `workflow_dispatch` z wejściami `bump` (lista) i `version` (tekst). Kroki: odmowa poza `main` → `next` → `check` i `notes` → `ci` → tag przez API (`git/tags` + `git/refs`) → `gh release create --verify-tag`.
-- Lista wymaganych sprawdzeń pochodzi z `GET /repos/{repo}/branches/main` (`protection.required_status_checks.contexts`), a nie z kopii w workflow, więc nowe wymagane sprawdzenie obejmie wydanie bez zmiany akcji. Wyniki z `GET /commits/{sha}/check-runs`.
+- Lista wymaganych sprawdzeń pochodzi z `GET /repos/{repo}/branches/main` (`protection.required_status_checks`: suma `contexts` i `checks[].context`, bez powtórzeń, bo GitHub wypełnia oba pola, a starsze ustawienia mogą mieć tylko jedno), a nie z kopii w workflow, więc nowe wymagane sprawdzenie obejmie wydanie bez zmiany akcji. Wyniki z `GET /commits/{sha}/check-runs`.
 
 ### Uprawnienia `GITHUB_TOKEN`
 
