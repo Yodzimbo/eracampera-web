@@ -145,7 +145,7 @@ it('s01-9, s01-10, s00-1: sekcja Instagram nie rozpycha strony, link działa z k
     $home = Page::for(PageKey::Home);
     $home->update(['content' => [...$home->content, 'instagram_title' => str_repeat('długiesłowo', 7), 'instagram_text' => str_repeat('długiesłowo', 12)]]);
 
-    $page = visit('/')->resize($width, 900)->assertSee("@{$profile} na Instagramie")->assertNoSmoke();
+    $page = visitForAudit('/', $width)->assertSee("@{$profile} na Instagramie")->assertNoSmoke();
     expect($page->script('document.documentElement.scrollWidth'))->toBeLessThanOrEqual($width);
 
     $page->keys('form:has(#final-od) button[type=submit]', 'Tab');
