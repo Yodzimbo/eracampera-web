@@ -47,7 +47,7 @@ Taka poprawka liczy się do limitu zapytań z jednego adresu.
 
 | Zmienna | Znaczenie |
 |---|---|
-| `VANYARD_ENDPOINT` | adres, pod który idą zapytania |
+| `VANYARD_ENDPOINT` | adres, pod który idą zapytania; tylko z `https://` (wielkość liter bez znaczenia), także w trybie testowym. Pod inny adres klient nic nie wysyła, a zapytanie dostaje „Błąd do sprawdzenia” (#91, `2026-12-21-pilnowanie-danych-osobowych.md`) |
 | `VANYARD_SECRET` | klucz podpisu; tylko w `.env` serwera (srv-11) |
 | `VANYARD_TEST` | `true` oznacza wysyłki jako testowe. Bez tej zmiennej: wszędzie `true`, na produkcji `false` |
 

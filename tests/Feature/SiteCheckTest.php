@@ -116,6 +116,7 @@ it('T-09: przepuszcza logi z rotacją i retencją do 90 plików', function (arra
     'errorlog' => [['logging.channels.stack.channels' => ['errorlog']]],
     'null' => [['logging.channels.stack.channels' => ['null']]],
     'daily bez stacka' => [['logging.default' => 'daily']],
+    'nazwa kanału domyślnego ze spacją jak w LOG_CHANNEL=" daily"' => [['logging.default' => ' daily']],
     'retencja 90' => [['logging.channels.daily.max_files' => 90]],
     'retencja jako tekst z .env' => [['logging.channels.daily.max_files' => '30']],
     'retencja z zerem na początku' => [['logging.channels.daily.max_files' => '030']],
