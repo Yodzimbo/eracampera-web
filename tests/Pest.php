@@ -56,6 +56,15 @@ function visitAnchor(string $path, int $width = 390, int $height = 844): Awaitab
     return $page->navigate(rtrim($page->url(), '/').$path);
 }
 
+/**
+ * Wejście pod adres do pomiaru axe. Przeglądarka prosi o ograniczenie ruchu, więc `resources/css/app.css` wyłącza przejścia
+ * i animacje, a axe mierzy kolory końcowe. Bez tego trafiał w przejście koloru przycisku i liczył kontrast 4,22 (#65).
+ */
+function visitForAudit(string $path, int $width = 390, int $height = 900): AwaitableWebpage
+{
+    return visit($path, ['reducedMotion' => 'reduce'])->resize($width, $height);
+}
+
 /** @param array<string, mixed> $attributes */
 function publishedCamper(array $attributes = []): Camper
 {
