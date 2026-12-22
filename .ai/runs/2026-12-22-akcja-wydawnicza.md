@@ -65,6 +65,7 @@ Specyfikacja: `.ai/specs/2026-12-22-akcja-wydawnicza.md`
 ### Phase 4: Sprawdzenie
 
 - [x] 4.1 Pełna bramka walidacji — 585c4f9
+- [x] Post-review fix: wersja bez zer wiodących, wyjątek uprawnień w CODE_REVIEW.md, ruleset w specyfikacji
 
 ## Dziennik
 
@@ -73,3 +74,4 @@ Specyfikacja: `.ai/specs/2026-12-22-akcja-wydawnicza.md`
 - 2026-12-22: `.github/scripts/release.sh` (`next`, `bump`, `check`, `notes`, `ci`) i 31 testów w `tests/Unit/ReleaseScriptTest.php` (tymczasowe repozytorium, atrapa `gh` przepuszcza fixture przez to samo `--jq`). `"version": "0.1.0"` w `package.json` i obu polach `package-lock.json`, bo `npm version` przy braku pola dopisuje je na końcu pliku. Pułapka: `test()->prop[] = …` w Pest nie działa (pośrednia modyfikacja przez proxy), więc katalogi do sprzątania trzyma `ArrayObject`; pierwsze przebiegi zostawiły 32 katalogi `/tmp/release-script-*`. Shellcheck czysty po wyłączeniu SC1111 (polskie cudzysłowy) i SC2016. Zostało: workflow i dokumentacja.
 - 2026-12-22: workflow `Wydanie` (`.github/workflows/release.yml`): `permissions: {}` i w zadaniu `contents: write` + `checks: read`, checkout bez poświadczeń, wejścia przez zmienne środowiskowe, tag przez API (`git/tags` + `git/refs`, atomowo) i `gh release create --verify-tag`. `actionlint` (obraz `rhysd/actionlint`) bez uwag. Instrukcja `docs/wydania.md`, wiersz w `AGENTS.md`, nazwa workflow w `BACKWARD_COMPATIBILITY.md`, wniosek o Pest w `.ai/lessons.md`. Zostało: pełna bramka.
 - 2026-12-22: pełna bramka na `585c4f9` (baza `eracampera_testing_rel`): `npm run build`, `composer lint`, `tokens.sh`, `composer coverage` (45 plików testów, 100%), `composer test:mutate` (9 mutantów, 100%, bez timeoutów), `agents-check.sh` bez błędów. Ostrzeżenia Pest o braku pliku konfiguracji środowiska w worktree pochodzą z lokalnego środowiska. Próba: `sort -V` → `sort` i przepuszczenie `skipped` oblewają 3 testy. Zostało: przegląd `om-auto-review-pr`, przegląd Codexem (zasada 8), decyzja właściciela.
+- 2026-12-22: poprawki po przeglądzie `om-code-review` (same minor): wersja bez zer wiodących (`0.04.0` odrzucone, npm by jej nie przyjął; nowy test), wyjątek dla `contents: write` workflow `Wydanie` dopisany w `CODE_REVIEW.md` (zasada „uprawnienia zostają `contents: read`”; wyjątek do zatwierdzenia przez właściciela), w specyfikacji przypadek przeniesienia wymaganych sprawdzeń do rulesetu. Testy skryptu 32/32, shellcheck czysty. Zostało: CI na PR, przegląd Codexem (zasada 8), decyzja właściciela.

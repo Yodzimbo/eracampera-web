@@ -68,7 +68,7 @@ Wybrany wariant zostawia całą zmianę plików w PR (przegląd, CI, odbiór), a
 - **CI na `main` jeszcze trwa po scaleniu:** odmowa z nazwami sprawdzeń w toku; uruchomić ponownie po zakończeniu.
 - **Uruchomienie z innej gałęzi:** pierwszy krok odmawia.
 - **Wersja w wydaniowym PR inna niż wybór przy uruchomieniu:** `check` odmawia i podaje obie wersje.
-- **Token bez wglądu w ochronę gałęzi:** lista wymaganych sprawdzeń pusta → odmowa (nie zakładamy zielonego). Wtedy trzeba będzie wpisać listę w workflow; to sprawdzi pierwsze uruchomienie.
+- **Token bez wglądu w ochronę gałęzi:** lista wymaganych sprawdzeń pusta → odmowa (nie zakładamy zielonego). Wtedy trzeba będzie wpisać listę w workflow; to sprawdzi pierwsze uruchomienie. To samo stanie się, gdy wymagane sprawdzenia przejdą z klasycznej ochrony do rulesetu (`GET /branches/main` ich wtedy nie pokaże); przy takiej zmianie trzeba dopisać odczyt `GET /rules/branches/main`.
 
 ## 📝 Risks & Impact Review
 

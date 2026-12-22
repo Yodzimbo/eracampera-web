@@ -12,7 +12,8 @@
 # shellcheck disable=SC1111,SC2016
 set -euo pipefail
 
-semver='^[0-9]+\.[0-9]+\.[0-9]+$'
+# Bez zer wiodących (01.2.3), których npm nie przyjmie jako wersji.
+semver='^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'
 
 fail() {
     echo "Odmowa: $*" >&2

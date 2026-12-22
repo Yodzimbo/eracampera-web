@@ -174,6 +174,7 @@ it('odmawia złego numeru i wersji, która nie jest wyższa od ostatniej', funct
     'niższa od ostatniej' => [['własny', '0.2.0'], 'nie jest wyższa od ostatniej (0.3.0)'],
     'bez trzeciej liczby' => [['własny', '1.2'], 'postać X.Y.Z'],
     'z sufiksem' => [['własny', '1.0.0-rc.1'], 'postać X.Y.Z'],
+    'z zerem wiodącym' => [['własny', '0.04.0'], 'postać X.Y.Z'],
     'z wstrzyknięciem' => [['własny', '1.0.0; touch hacked'], 'postać X.Y.Z'],
     'numer przy patch' => [['patch', '1.0.0'], 'tylko z rodzajem „własny”'],
     'nieznany rodzaj' => [['duży'], 'patch, minor, major albo własny'],

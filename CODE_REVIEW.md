@@ -55,7 +55,7 @@ Uwaga ma podawać plik, linię, skutek i propozycję poprawki. Nie zgłaszaj teg
 
 ### Repozytorium i CI
 - W zmianie nie ma sekretów, danych klientów, zdjęć bez licencji ani projektów dokumentów prawnych.
-- Akcje w `.github/` są przypięte do pełnego commita, a uprawnienia zostają `contents: read`.
+- Akcje w `.github/` są przypięte do pełnego commita, a uprawnienia zostają `contents: read`. Wyjątek: workflow `Wydanie` (`.github/workflows/release.yml`) ma `contents: write` i `checks: read`, bo tworzy tag i GitHub Release (`.ai/specs/2026-12-22-akcja-wydawnicza.md`).
 - Nowy pakiet ma uzasadnienie. Nowy framework lub biblioteka interfejsu wymaga zgody właściciela.
 
 ## Wynik
