@@ -1,3 +1,19 @@
+# 0.1.1 (2026-12-22)
+
+## Najważniejsze
+Dwie poprawki w panelu treści po odbiorze wersji 0.1.0 i pierwsze wydanie przez akcję GitHub Actions. Strona dla klientów się nie zmienia.
+
+## 🐛 Poprawki
+- 🐛 Kod odzyskiwania loguje do panelu po jednym kliknięciu „Potwierdź logowanie” (fixes #112). (#116) *(@Yodzimbo)*
+- 🔒 Awatar obsługi w panelu rysowany lokalnie, bez wysyłania danych do ui-avatars.com (fixes #113). (#115) *(@Yodzimbo)*
+
+## 🚀 CI/CD i infrastruktura
+- 🚀 Ręczna akcja „Wydanie”: sprawdza wersję, `CHANGELOG.md` i wymagane sprawdzenia, potem tworzy tag i GitHub Release. (#114) *(@Yodzimbo)*
+
+## 👥 Autorzy
+
+- @Yodzimbo
+
 # 0.1.0 (2026-12-22)
 
 ## Najważniejsze
