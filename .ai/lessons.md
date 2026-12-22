@@ -2,6 +2,7 @@
 
 Jedna linia na wniosek, najnowsze na górze: data, co się stało, jak tego uniknąć. Szczegóły w `.ai/lessons/`.
 
+- 2026-12-22: w teście Pest `test()->lista[] = …` z funkcji pomocniczej nic nie zapisuje (pośrednia modyfikacja przez proxy, tylko notice), więc `afterEach` nie sprzątnął 32 katalogów tymczasowych. Stan dzielony z funkcją pomocniczą trzymaj w obiekcie (`ArrayObject`) i traktuj notice w wyniku Pest jak błąd.
 - 2026-12-22: axe w CI czasem liczył kontrast przycisku formularza w trakcie przejścia `background-color` (od szarego tła przeglądarki `#efefef` do `--color-action`), stąd 4,22 zamiast 5,2. Przejście startuje, gdy przeglądarka policzy styl przycisku, zanim dojdzie CSS. Pomiar axe zaczynaj od `visitForAudit()` (ograniczony ruch); dziwny kolor w raporcie axe porównaj z mieszanką kolorów stanu przed i po przejściu.
 - 2026-12-22: test PDF umowy w panelu czasem czekał 15 s na „Przesłano”, bo `attach()` trafiał w pierwotne `input[type=file]` w chwili, gdy FilePond je usuwał, i plik ginął (#75). Plik w panelu wysyłaj przez `attach(panelFileInput('pole'), …)`; porażkę „po limicie” sprawdź na zrzucie z CI, zanim uznasz ją za powolność.
 - 2026-12-22: dziennik #91 dostał `Status: done` w PR jeszcze przed przeglądem i odbiorem, a dziennik #90 nazwał zgłoszenie „PR #91”. `done` ustawiaj we wpisie zamykającym po scaleniu; w dziennikach PR pisz bez `#` (PR 104), a `#` zostaw dla zgłoszeń.

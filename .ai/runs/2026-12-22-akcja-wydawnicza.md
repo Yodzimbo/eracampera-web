@@ -53,9 +53,9 @@ Specyfikacja: `.ai/specs/2026-12-22-akcja-wydawnicza.md`
 
 ### Phase 2: Skrypt i testy
 
-- [ ] 2.1 Skrypt release.sh
-- [ ] 2.2 Testy skryptu
-- [ ] 2.3 Wersja 0.1.0 w plikach npm
+- [x] 2.1 Skrypt release.sh — 8fca5f8
+- [x] 2.2 Testy skryptu — 8fca5f8
+- [x] 2.3 Wersja 0.1.0 w plikach npm — 8fca5f8
 
 ### Phase 3: Workflow i dokumentacja
 
@@ -71,3 +71,4 @@ Specyfikacja: `.ai/specs/2026-12-22-akcja-wydawnicza.md`
 - 2026-12-22: plan. Wersja w `package.json` i `package-lock.json` podbijana w wydaniowym PR (razem z `CHANGELOG.md`), bo `main` przyjmuje tylko PR z zielonymi sprawdzeniami; akcja sprawdza zgodność i taguje sprawdzony commit. `prototypes/makiety/testy/package.json` to tylko przełącznik `commonjs` dla testów makiet (bez nazwy i wersji), więc skrypt go pomija. Zostało: całość planu.
 - 2026-12-22: specyfikacja `.ai/specs/2026-12-22-akcja-wydawnicza.md`: reguły wersji i odmów, wariant „podbicie w wydaniowym PR, akcja sprawdza i taguje” z trzema odrzuconymi alternatywami, uprawnienia (`contents: write`, `checks: read`), przypadki brzegowe i ryzyka. Lista wymaganych sprawdzeń z `GET /branches/main`, nie z kopii w workflow. Zostało: skrypt, testy, workflow, dokumentacja.
 - 2026-12-22: `.github/scripts/release.sh` (`next`, `bump`, `check`, `notes`, `ci`) i 31 testów w `tests/Unit/ReleaseScriptTest.php` (tymczasowe repozytorium, atrapa `gh` przepuszcza fixture przez to samo `--jq`). `"version": "0.1.0"` w `package.json` i obu polach `package-lock.json`, bo `npm version` przy braku pola dopisuje je na końcu pliku. Pułapka: `test()->prop[] = …` w Pest nie działa (pośrednia modyfikacja przez proxy), więc katalogi do sprzątania trzyma `ArrayObject`; pierwsze przebiegi zostawiły 32 katalogi `/tmp/release-script-*`. Shellcheck czysty po wyłączeniu SC1111 (polskie cudzysłowy) i SC2016. Zostało: workflow i dokumentacja.
+- 2026-12-22: workflow `Wydanie` (`.github/workflows/release.yml`): `permissions: {}` i w zadaniu `contents: write` + `checks: read`, checkout bez poświadczeń, wejścia przez zmienne środowiskowe, tag przez API (`git/tags` + `git/refs`, atomowo) i `gh release create --verify-tag`. `actionlint` (obraz `rhysd/actionlint`) bez uwag. Instrukcja `docs/wydania.md`, wiersz w `AGENTS.md`, nazwa workflow w `BACKWARD_COMPATIBILITY.md`, wniosek o Pest w `.ai/lessons.md`. Zostało: pełna bramka.
