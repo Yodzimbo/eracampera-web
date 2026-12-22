@@ -30,7 +30,7 @@ it('obsługa dodaje do kampera duże zdjęcie z telefonu', function () {
 
     visit("/admin/campers/{$camper->id}/edit")->resize(1440, 900)
         ->assertSee("Edytuj {$camper->model_name}")
-        ->attach('[wire\\:key*="main_photo.path"] input[type=file]', $photo->getPathname())
+        ->attach(panelFileInput('main_photo.path'), $photo->getPathname())
         ->assertSee('Przesłano')
         ->fill('[id="form.main_photo.alt"]', 'Kamper na łące')
         ->press('Zapisz')

@@ -48,6 +48,17 @@ function linksIn(string $html, string $selector): array
     );
 }
 
+/**
+ * Pole wysyłki pliku w panelu, do `attach()`. Celuje w pole FilePond, nie w pierwotny `input[type=file]`.
+ * FilePond podmienia pierwotne pole, gdy serwer odda listę plików. Playwright najpierw znajduje pole, a potem
+ * ustawia w nim plik, więc gdy podmiana wypadnie pomiędzy, plik trafia do usuniętego pola i ginie, a test czeka
+ * na „Przesłano” do limitu (#75). Pole FilePond powstaje dopiero po starcie FilePond, więc `attach()` na nie czeka.
+ */
+function panelFileInput(string $field): string
+{
+    return "[wire\\:key*=\"{$field}\"] input.filepond--browser";
+}
+
 /** Wejście pod adres z „#”. Sam `visit()` gubi tę część, gdy adres jest względny, a pełny adres zostawia bez zmian. */
 function visitAnchor(string $path, int $width = 390, int $height = 844): AwaitableWebpage
 {
