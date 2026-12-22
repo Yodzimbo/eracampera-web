@@ -79,7 +79,7 @@ it('obsługa dodaje w panelu PDF umowy i zatwierdza go', function () {
     // Panel rozpoznaje typ po rozszerzeniu, a plik tymczasowy go nie ma.
     $file = UploadedFile::fake()->createWithContent('umowa.pdf', "%PDF-1.4\n1 0 obj\n<<>>\nendobj\n")->move(storage_path('framework/testing'), 'umowa.pdf');
 
-    $page = visit("/admin/legal-documents/{$agreement->id}/edit")->resize(1440, 900)->attach('[wire\\:key*="file_path"] input[type=file]', $file->getPathname())->assertSee('Przesłano')
+    $page = visit("/admin/legal-documents/{$agreement->id}/edit")->resize(1440, 900)->attach(panelFileInput('file_path'), $file->getPathname())->assertSee('Przesłano')
         ->select('[id="form.status"]', 'approved')->check('[id="form.is_confirmed"]')->press('Zapisz')->assertSee('Zapisano zmiany')->assertNoJavaScriptErrors();
 
     expect($agreement->refresh())->isApproved()->toBeTrue()->file_path->toStartWith('legal/');
