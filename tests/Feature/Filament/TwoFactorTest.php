@@ -7,6 +7,7 @@ use App\Models\LegalDocument;
 use App\Models\User;
 use Filament\Auth\Pages\Login;
 use Filament\Facades\Filament;
+use Illuminate\Support\Facades\Hash;
 use PragmaRX\Google2FA\Google2FA;
 
 use function Pest\Laravel\actingAs;
@@ -51,6 +52,44 @@ it('samo hasło nie wpuszcza do panelu, hasło i kod z aplikacji tak', function 
         ->assertRedirect('/admin');
 
     expect(auth()->id())->toBe($user->id);
+});
+
+/**
+ * Pierwsze pole kodu z aplikacji w kroku drugiego składnika.
+ */
+function appCodeInput(string $html): string
+{
+    preg_match('/<input[^>]*id="multiFactorChallengeForm\.app\.code"[^>]*>/', $html, $matches);
+
+    return $matches[0] ?? '';
+}
+
+it('kod odzyskiwania loguje, bo kod z aplikacji przestaje być wymagany w przeglądarce (#112)', function () {
+    $user = User::factory()->staff()->create(['email' => 'obsluga@example.com']);
+    $user->saveAppAuthenticationRecoveryCodes([Hash::make('kod-zapasowy-1'), Hash::make('kod-zapasowy-2')]);
+
+    $login = livewire(Login::class)
+        ->fillForm(['email' => 'obsluga@example.com', 'password' => 'password'])
+        ->call('authenticate');
+
+    expect(appCodeInput($login->html()))->toContain('required');
+
+    // Przeglądarka nie zatrzyma kliknięcia „Potwierdź logowanie” na pustym kodzie z aplikacji.
+    $login->set('data.multiFactor.app.useRecoveryCode', true);
+    expect(appCodeInput($login->html()))->not->toBeEmpty()->not->toContain('required');
+
+    // Pusty formularz nadal nie przechodzi: kodu z aplikacji pilnuje serwer.
+    $login->call('authenticate')->assertHasErrors(['data.multiFactor.app.code' => 'required']);
+    expect(auth()->check())->toBeFalse();
+
+    $login->set('data.multiFactor.app.recoveryCode', 'kod-zly')->call('authenticate')
+        ->assertHasErrors(['data.multiFactor.app.recoveryCode']);
+    expect(auth()->check())->toBeFalse();
+
+    $login->set('data.multiFactor.app.recoveryCode', 'kod-zapasowy-1')->call('authenticate')
+        ->assertRedirect('/admin');
+    expect(auth()->id())->toBe($user->id)
+        ->and($user->refresh()->getAppAuthenticationRecoveryCodes())->toHaveCount(1);
 });
 
 it('wartości drugiego składnika są w bazie zaszyfrowane', function () {

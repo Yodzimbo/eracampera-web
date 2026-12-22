@@ -1,0 +1,15 @@
+# Kod odzyskiwania w panelu loguje po jednym kliknięciu (#112)
+
+Status: in-progress
+Zgłoszenie: #112 (bug, priority-low, risk-low)
+Specyfikacja: brak (poprawka jednego miejsca)
+
+## Cele
+
+- Potwierdzić przyczynę: pierwsze kliknięcie „Potwierdź logowanie” po wpisaniu kodu odzyskiwania przepada.
+- Poprawka po stronie projektu, bez zmian w `vendor/` i bez zmiany zależności (Filament v5.12.6 jest najnowszy).
+- Kod z aplikacji nadal loguje; zły kod odzyskiwania daje komunikat po pierwszym kliknięciu.
+
+## Dziennik
+
+- 2026-12-22: przyczyna potwierdzona tylko w części. `live(onBlur: true)` na `recoveryCode` (Filament, `AppAuthentication.php:462`) jest u źródła, ale kliknięcia nie zjada zablokowany przycisk: zapis zdarzeń w przeglądarce dał `click` na przycisku (`disabled=false`), potem `invalid` na `multiFactorChallengeForm.app.code` i brak `submit`. Pierwsze pole kodu z aplikacji ma atrybut `required`, dopóki serwer nie wie o kodzie odzyskiwania; Filament zdejmuje go dopiero odpowiedzią na wyjście z pola, a kliknięcie przychodzi wcześniej, więc blokuje je walidacja przeglądarki. Samo wyłączenie `live` pogarsza sprawę (dymek „Please fill out this field” przy każdym kliknięciu), więc poprawka zostawia `live` i w trybie kodu odzyskiwania zdejmuje tylko atrybut `required` z pola kodu z aplikacji (`App\Filament\Auth\AppAuthentication`, podpięta w `AdminPanelProvider`). Wymaganie kodu z aplikacji zostaje na serwerze. Testy: `tests/Browser/PanelLoginTest.php` (RED na kodzie Filament: 2 z 3 padają, kod z aplikacji przechodzi) i test w `TwoFactorTest` (atrybut, pusty formularz, zły i dobry kod). Scenariusze `.ai/qa/panel/panel-001…003`. Pułapka: kody zapasowe w teście trzeba zapisać jako `Hash::make()`. Zostało: przegląd Codexem (sesja główna), odbiór i scalenie przez właściciela.

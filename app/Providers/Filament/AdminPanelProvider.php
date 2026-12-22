@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Providers\Filament;
 
+use App\Filament\Auth\AppAuthentication;
 use App\Http\Controllers\LegalDocumentController;
-use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -32,6 +32,7 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->login()
             // Drugi składnik jest obowiązkowy: bez aplikacji z kodami panel prowadzi najpierw do jej dodania (D121).
+            // Własna klasa aplikacji z kodami, żeby kod odzyskiwania przechodził za pierwszym kliknięciem (#112).
             ->multiFactorAuthentication([AppAuthentication::make()->recoverable()], isRequired: true)
             ->profile()
             ->strictAuthorization()
