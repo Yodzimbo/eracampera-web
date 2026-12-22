@@ -139,7 +139,7 @@ Cechy komponentów:
 - maile w `resources/views/mail`: klienci poczty nie czytają zmiennych CSS, więc kolory są tam wartościami tokenów wpisanymi ręcznie;
 - `<meta name="theme-color">`, bo przeglądarka nie przyjmie tam zmiennej.
 
-Kod PHP w `app/` nie jest sprawdzany. Kolory manifestu (`WebAppController`) i panelu (`AdminPanelProvider`) to wartości `krem-100` i `rdza-600`; przy zmianie tokenu popraw je ręcznie.
+Kod PHP w `app/` nie jest sprawdzany. Kolory manifestu (`WebAppController`) i panelu (`AdminPanelProvider`) to wartości `krem-100` i `rdza-600`, a awatara obsługi w panelu (`LocalAvatarProvider`) `orzech-900` i `krem-100`; przy zmianie tokenu popraw je ręcznie.
 
 Dostępność: `tests/Browser/AccessibilityTest.php` uruchamia axe na każdej stronie dla klienta (390 i 1440 px), w formularzu z błędami i w otwartym menu. Każde naruszenie, także drobne, zatrzymuje `Testy w przeglądarce`.
 
