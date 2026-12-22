@@ -2,6 +2,7 @@
 
 Jedna linia na wniosek, najnowsze na górze: data, co się stało, jak tego uniknąć. Szczegóły w `.ai/lessons/`.
 
+- 2026-12-22: test ponawiania sprawdzał tylko 503, więc zmiana `$code >= 500` na `> 500` przeszłaby CI i odpowiedź 500 przestałaby być ponawiana (#97). Przy porównaniu z granicą testuj wartość na granicy i tuż pod nią, a przy dekodowaniu w trybie ścisłym wejście, które luźny tryb zamienia na niepusty wynik (`whsec_YWJj!!`, nie `whsec_!!!`).
 - 2026-12-21: rada `om-harness review` porównuje worktree przed recenzją i po niej, więc plik, który orkiestrator zmienił w trakcie, oznaczył Codexa jako `failed` („reviewer changed … worktree content”), a cała rada skończyła się bez werdyktu. Dopóki trwa rada, nie zmieniaj niczego w worktree poza ignorowanym katalogiem artefaktów.
 - 2026-12-21: limit zapytań po IP nie chronił cudzej skrzynki przed potwierdzeniami, bo adres e-mail w formularzu może być cudzy (#90). Mail, który formularz wysyła na podany adres, ma własny limit na ten adres; liczy się udaną wysyłkę (inaczej ponowienie po błędzie poczty zużywa limit), a klucz w pamięci podręcznej to skrót adresu, nie adres.
 - 2026-12-21: w skrypcie Composera nazwę klasy w `--class=` daj w apostrofach, bo powłoka zjada ukośniki: `pest --mutate` tworzy wtedy 0 mutacji i pada z niewłaściwego powodu.
