@@ -59,12 +59,12 @@ Specyfikacja: `.ai/specs/2026-12-22-akcja-wydawnicza.md`
 
 ### Phase 3: Workflow i dokumentacja
 
-- [ ] 3.1 Workflow Wydanie
-- [ ] 3.2 Instrukcja wydania i wpisy w dokumentach
+- [x] 3.1 Workflow Wydanie — 585c4f9
+- [x] 3.2 Instrukcja wydania i wpisy w dokumentach — 585c4f9
 
 ### Phase 4: Sprawdzenie
 
-- [ ] 4.1 Pełna bramka walidacji
+- [x] 4.1 Pełna bramka walidacji — 585c4f9
 
 ## Dziennik
 
@@ -72,3 +72,4 @@ Specyfikacja: `.ai/specs/2026-12-22-akcja-wydawnicza.md`
 - 2026-12-22: specyfikacja `.ai/specs/2026-12-22-akcja-wydawnicza.md`: reguły wersji i odmów, wariant „podbicie w wydaniowym PR, akcja sprawdza i taguje” z trzema odrzuconymi alternatywami, uprawnienia (`contents: write`, `checks: read`), przypadki brzegowe i ryzyka. Lista wymaganych sprawdzeń z `GET /branches/main`, nie z kopii w workflow. Zostało: skrypt, testy, workflow, dokumentacja.
 - 2026-12-22: `.github/scripts/release.sh` (`next`, `bump`, `check`, `notes`, `ci`) i 31 testów w `tests/Unit/ReleaseScriptTest.php` (tymczasowe repozytorium, atrapa `gh` przepuszcza fixture przez to samo `--jq`). `"version": "0.1.0"` w `package.json` i obu polach `package-lock.json`, bo `npm version` przy braku pola dopisuje je na końcu pliku. Pułapka: `test()->prop[] = …` w Pest nie działa (pośrednia modyfikacja przez proxy), więc katalogi do sprzątania trzyma `ArrayObject`; pierwsze przebiegi zostawiły 32 katalogi `/tmp/release-script-*`. Shellcheck czysty po wyłączeniu SC1111 (polskie cudzysłowy) i SC2016. Zostało: workflow i dokumentacja.
 - 2026-12-22: workflow `Wydanie` (`.github/workflows/release.yml`): `permissions: {}` i w zadaniu `contents: write` + `checks: read`, checkout bez poświadczeń, wejścia przez zmienne środowiskowe, tag przez API (`git/tags` + `git/refs`, atomowo) i `gh release create --verify-tag`. `actionlint` (obraz `rhysd/actionlint`) bez uwag. Instrukcja `docs/wydania.md`, wiersz w `AGENTS.md`, nazwa workflow w `BACKWARD_COMPATIBILITY.md`, wniosek o Pest w `.ai/lessons.md`. Zostało: pełna bramka.
+- 2026-12-22: pełna bramka na `585c4f9` (baza `eracampera_testing_rel`): `npm run build`, `composer lint`, `tokens.sh`, `composer coverage` (45 plików testów, 100%), `composer test:mutate` (9 mutantów, 100%, bez timeoutów), `agents-check.sh` bez błędów. Ostrzeżenia Pest o braku pliku konfiguracji środowiska w worktree pochodzą z lokalnego środowiska. Próba: `sort -V` → `sort` i przepuszczenie `skipped` oblewają 3 testy. Zostało: przegląd `om-auto-review-pr`, przegląd Codexem (zasada 8), decyzja właściciela.
