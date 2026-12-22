@@ -45,6 +45,8 @@ Specyfikacja: `.ai/specs/2026-12-22-akcja-wydawnicza.md`
 
 ## Progress
 
+PR: #114
+
 > Convention: `- [ ]` pending, `- [x]` done. Append ` — <commit sha>` when a step lands. Do not rename step titles.
 
 ### Phase 1: Specyfikacja
@@ -75,3 +77,4 @@ Specyfikacja: `.ai/specs/2026-12-22-akcja-wydawnicza.md`
 - 2026-12-22: workflow `Wydanie` (`.github/workflows/release.yml`): `permissions: {}` i w zadaniu `contents: write` + `checks: read`, checkout bez poświadczeń, wejścia przez zmienne środowiskowe, tag przez API (`git/tags` + `git/refs`, atomowo) i `gh release create --verify-tag`. `actionlint` (obraz `rhysd/actionlint`) bez uwag. Instrukcja `docs/wydania.md`, wiersz w `AGENTS.md`, nazwa workflow w `BACKWARD_COMPATIBILITY.md`, wniosek o Pest w `.ai/lessons.md`. Zostało: pełna bramka.
 - 2026-12-22: pełna bramka na `585c4f9` (baza `eracampera_testing_rel`): `npm run build`, `composer lint`, `tokens.sh`, `composer coverage` (45 plików testów, 100%), `composer test:mutate` (9 mutantów, 100%, bez timeoutów), `agents-check.sh` bez błędów. Ostrzeżenia Pest o braku pliku konfiguracji środowiska w worktree pochodzą z lokalnego środowiska. Próba: `sort -V` → `sort` i przepuszczenie `skipped` oblewają 3 testy. Zostało: przegląd `om-auto-review-pr`, przegląd Codexem (zasada 8), decyzja właściciela.
 - 2026-12-22: poprawki po przeglądzie `om-code-review` (same minor): wersja bez zer wiodących (`0.04.0` odrzucone, npm by jej nie przyjął; nowy test), wyjątek dla `contents: write` workflow `Wydanie` dopisany w `CODE_REVIEW.md` (zasada „uprawnienia zostają `contents: read`”; wyjątek do zatwierdzenia przez właściciela), w specyfikacji przypadek przeniesienia wymaganych sprawdzeń do rulesetu. Testy skryptu 32/32, shellcheck czysty. Zostało: CI na PR, przegląd Codexem (zasada 8), decyzja właściciela.
+- 2026-12-22: przegląd `om-auto-review-pr` na `983a94b`: APPROVED (komentarz-przegląd, bo własnego PR-a GitHub nie zatwierdzi), PR zostaje na `review` do werdyktu Codexa (zasada 8). Blokada przeglądu przez komentarz i `in-progress` zamiast refa `refs/om-locks/`, bo jego zwolnienie wymaga `git push --force-with-lease`, którego to zlecenie zabrania. Zostało: zielone CI, przegląd Codexem, zatwierdzenie wyjątku `contents: write`, scalenie za zgodą, pierwsze wydanie akcją.
