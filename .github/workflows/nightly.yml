@@ -4,7 +4,8 @@ name: Nocne testy
 # żeby złapać niestabilne testy (#65, #75). Nie jest wymaganym sprawdzeniem PR-ów.
 on:
   schedule:
-    - cron: '0 2 * * *' # 03:00 czasu polskiego zimą, 04:00 latem
+    # Poza pełną godziną: GitHub opóźnia i pomija harmonogramy o pełnej godzinie (#88).
+    - cron: '17 2 * * *' # 03:17 czasu polskiego zimą, 04:17 latem
   workflow_dispatch:
 
 permissions:
