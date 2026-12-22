@@ -108,6 +108,7 @@ it('spóźniony błąd nie zmienia zapytania, które dostarczyło inne zadanie',
     Log::shouldNotHaveReceived('error');
 });
 
+// Scenariusz: .ai/qa/zapytanie/zapytanie-005-granice-odpowiedzi-vanyard.md (granica 500/499, #97)
 it('odpowiedź urwana w połowie liczy się według kodu', function (int $code, InquiryStatus $status) {
     Http::fake(fn () => throw new RequestException(new Response(new Psr7Response($code))));
     $inquiry = Inquiry::factory()->create();
@@ -115,7 +116,7 @@ it('odpowiedź urwana w połowie liczy się według kodu', function (int $code, 
     attempt($inquiry);
 
     expect($inquiry)->vanyard_status->toBe($status)->vanyard_code->toBe($code);
-})->with([[503, InquiryStatus::Retrying], [401, InquiryStatus::Failed]]);
+})->with([[503, InquiryStatus::Retrying], [500, InquiryStatus::Retrying], [499, InquiryStatus::Failed], [401, InquiryStatus::Failed]]);
 
 it('wiadomość bez dopisków mieści się cała, aż do limitu', function () {
     $message = str_repeat('ą', 5000);
@@ -186,6 +187,21 @@ it('srv-3: przy 429 czeka tyle, o ile prosi Vanyard, ale nie krócej niż zwykle
     attempt(Inquiry::factory()->create())->assertReleased($delay);
 })->with([['600', 600], ['5', 60], ['9999999', 86_400], ['Wed, 03 Feb 2027 12:10:00 GMT', 60]]);
 
+// Scenariusz: .ai/qa/zapytanie/zapytanie-005-granice-odpowiedzi-vanyard.md
+it('srv-3, #97: od kodu 500 wysyłka wraca do kolejki, a 499 czeka na obsługę', function (int $code, InquiryStatus $status, bool $isRetried) {
+    Http::fake([VANYARD => Http::response(status: $code)]);
+    $inquiry = Inquiry::factory()->create();
+
+    $job = attempt($inquiry);
+
+    if ($isRetried) {
+        $job->assertReleased(60);
+    } else {
+        $job->assertNotReleased();
+    }
+    expect($inquiry)->vanyard_status->toBe($status)->vanyard_code->toBe($code)->vanyard_id->toBeNull();
+})->with([[500, InquiryStatus::Retrying, true], [499, InquiryStatus::Failed, false]]);
+
 it('srv-3: po siódmej nieudanej próbie czeka na obsługę', function () {
     Log::spy();
     Http::fake([VANYARD => Http::response(status: 503)]);
@@ -200,6 +216,7 @@ it('srv-3: po siódmej nieudanej próbie czeka na obsługę', function () {
     Log::shouldHaveReceived('error')->once()->with('Zapytanie nie dotarło do Vanyard.', ['external_ref' => $inquiry->external_ref, 'code' => 503]);
 });
 
+// Scenariusz: .ai/qa/zapytanie/zapytanie-005-granice-odpowiedzi-vanyard.md (pusty `id`, #97)
 it('srv-4: błąd integracji nie jest ponawiany i czeka na obsługę', function (int $code, mixed $body, ?string $message) {
     Http::fake([VANYARD => Http::response($body, $code, ['Location' => 'https://inny.example.com'])]);
     $inquiry = Inquiry::factory()->create();
@@ -216,8 +233,11 @@ it('srv-4: błąd integracji nie jest ponawiany i czeka na obsługę', function 
     [404, 'Nie ma takiej strony', null],
     [302, '', null],
     [200, '<h1>Przerwa techniczna</h1>', 'Odpowiedź bez identyfikatora zgłoszenia.'],
+    [200, ['id' => ''], 'Odpowiedź bez identyfikatora zgłoszenia.'],
+    [201, ['id' => ''], 'Odpowiedź bez identyfikatora zgłoszenia.'],
 ]);
 
+// Scenariusz: .ai/qa/zapytanie/zapytanie-005-granice-odpowiedzi-vanyard.md (klucz z niedozwolonymi znakami, #97)
 it('srv-11: bez adresu albo poprawnego klucza nic nie wysyła', function (string $key, ?string $value) {
     config(["services.vanyard.{$key}" => $value]);
     Http::fake();
@@ -227,7 +247,7 @@ it('srv-11: bez adresu albo poprawnego klucza nic nie wysyła', function (string
 
     Http::assertNothingSent();
     expect($inquiry)->vanyard_status->toBe(InquiryStatus::Failed)->vanyard_message->toStartWith('Brak adresu albo poprawnego klucza');
-})->with([['endpoint', ''], ['secret', null], ['secret', 'whsec_'], ['secret', 'whsec_!!!']]);
+})->with([['endpoint', ''], ['secret', null], ['secret', 'whsec_'], ['secret', 'whsec_!!!'], ['secret', 'whsec_YWJj!!']]);
 
 it('T-11: na adres bez https:// nic nie wysyła, także w trybie testowym, a obsługa widzi błąd bez adresu', function (string $endpoint, bool $isTest) {
     config(['services.vanyard.endpoint' => $endpoint, 'services.vanyard.test' => $isTest]);
