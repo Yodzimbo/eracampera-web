@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers\Filament;
 
+use App\Filament\AvatarProviders\LocalAvatarProvider;
 use App\Http\Controllers\LegalDocumentController;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Http\Middleware\Authenticate;
@@ -39,6 +40,8 @@ class AdminPanelProvider extends PanelProvider
             ->colors([
                 'primary' => '#A85712',
             ])
+            // Awatar bez zewnętrznej usługi: domyślny dostawca wysyłał inicjał i adres IP do ui-avatars.com (#113).
+            ->defaultAvatarProvider(LocalAvatarProvider::class)
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             ->pages([
