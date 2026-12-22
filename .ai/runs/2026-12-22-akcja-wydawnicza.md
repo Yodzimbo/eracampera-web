@@ -69,3 +69,4 @@ Specyfikacja: `.ai/specs/2026-12-22-akcja-wydawnicza.md`
 ## Dziennik
 
 - 2026-12-22: plan. Wersja w `package.json` i `package-lock.json` podbijana w wydaniowym PR (razem z `CHANGELOG.md`), bo `main` przyjmuje tylko PR z zielonymi sprawdzeniami; akcja sprawdza zgodność i taguje sprawdzony commit. `prototypes/makiety/testy/package.json` to tylko przełącznik `commonjs` dla testów makiet (bez nazwy i wersji), więc skrypt go pomija. Zostało: całość planu.
+- 2026-12-22: specyfikacja `.ai/specs/2026-12-22-akcja-wydawnicza.md`: reguły wersji i odmów, wariant „podbicie w wydaniowym PR, akcja sprawdza i taguje” z trzema odrzuconymi alternatywami, uprawnienia (`contents: write`, `checks: read`), przypadki brzegowe i ryzyka. Lista wymaganych sprawdzeń z `GET /branches/main`, nie z kopii w workflow. Zostało: skrypt, testy, workflow, dokumentacja.
