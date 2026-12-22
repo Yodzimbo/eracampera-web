@@ -3,7 +3,7 @@
 - **Cele:** `AccessibilityTest` przestaje czasem padać w CI na kontraście 4,22 przycisku szybkiego zapytania na stronie głównej. Przyczyna opisana z dowodem, test pokazuje problem, `composer test:browser` przechodzi kilka razy z rzędu. Bez obniżania progu, bez wyłączania `color-contrast`, bez zmiany kolorów marki.
 - **Specyfikacja:** brak, poprawka jednego miejsca (testy przeglądarki), zgłoszenie #65.
 
-Status: in-progress
+Status: done
 
 ## Wpisy
 
@@ -15,3 +15,5 @@ Zostaje do decyzji właściciela (poza zakresem): klient z wolnym łączem może
 2026-12-22. Scalenie `origin/main` (#105, #106, #107) do gałęzi PR 108: konflikt tylko w `.ai/lessons.md` (dwa nowe wpisy w tym samym miejscu), oba zostają. Pułapka: w świeżym worktree testy zdjęć (`CampersTest`, `CamperTest`, `OfflineTest`) padają bez `php artisan storage:link`; CI robi to w `.github/actions/setup`. Po dowiązaniu `composer test:browser` lokalnie 3 razy z rzędu: 297/297. Status zostaje `done` w sensie pracy agenta; odbiór i scalenie należą do właściciela.
 
 2026-12-22. Status wraca na `in-progress` zgodnie z nowym wnioskiem z `main` (`done` dopiero we wpisie zamykającym po scaleniu); poprzedni wpis mówił inaczej. Scalone wyżej PR-y to PR 105, 106 i 107.
+
+2026-12-22. Zamknięcie: PR 108 scalony 22.12 (`a2dfbda`) po zielonym ponowieniu testów przeglądarki. Przejście `.btn` z szarego w rdzawy przy wolnym łączu to osobne zgłoszenie #110 na kolejną wersję. Wpis w PR wydania 0.1.0 (D188).

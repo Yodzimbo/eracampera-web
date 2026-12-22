@@ -1,0 +1,81 @@
+# 0.1.0 (2026-12-22)
+
+## Najważniejsze
+Pierwsza wersja strony EraCampera, kompletna technicznie, przed publikacją. Klient przegląda kampery (lista, karta, porównanie), cennik i warunki, FAQ i Księgę Pokładową. Zapytanie z formularza trafia do Vanyard, a klient dostaje mail z potwierdzeniem. Obsługa zmienia treści w panelu. Strona działa bez sieci i można ją dodać do ekranu telefonu. Dane osobowe z zapytań znikają po 90 dniach, a `site:check` przed publikacją sprawdza ustawienia serwera.
+
+## ✨ Funkcje
+- ✨ Panel treści na PostgreSQL i wzorcowa funkcja: sezony i ceny edytowane w panelu. (#1) *(@Yodzimbo)*
+- ✨ Polska strona 404 w wyglądzie EraCampery (fixes #7). (#10) *(@Yodzimbo)*
+- ✨ Prosta strona główna z cenami sezonów (fixes #12). (#13) *(@Yodzimbo)*
+- ✨ Nagłówek, menu na telefonie i stopka na wszystkich stronach (fixes #14). (#33) *(@Yodzimbo)*
+- ✨ Dane firmy i warunki najmu w panelu, kontakt na każdej stronie (fixes #15). (#34) *(@Yodzimbo)*
+- ✨ Kampery w panelu ze zdjęciami (fixes #16). (#35) *(@Yodzimbo)*
+- ✨ Lista kamperów z dopasowaniem do potrzeb i powiększaniem rzutu (fixes #17). (#36) *(@Yodzimbo)*
+- ✨ Karta kampera ze zdjęciami, układem wnętrza, wyposażeniem i ceną (fixes #18). (#37) *(@Yodzimbo)*
+- ✨ Pełny cennik i warunki najmu (fixes #19). (#38) *(@Yodzimbo)*
+- ✨ Strona zapytania i potwierdzenie wysłania (fixes #20). (#39) *(@Yodzimbo)*
+- ✨ Formularz zapytania na karcie kampera (fixes #21). (#40) *(@Yodzimbo)*
+- ✨ Zapytania z formularza trafiają do Vanyard, z ponawianiem po błędzie po stronie Vanyard (fixes #22). (#41) *(@Yodzimbo)*
+- ✨ Maile o zapytaniu i usuwanie danych osobowych z zapytań po 90 dniach (fixes #23). (#42) *(@Yodzimbo)*
+- ✨ Strony „Jak to działa”, „O nas” i „Kontakt” (fixes #24). (#43) *(@Yodzimbo)*
+- ✨ FAQ: strona i pytania edytowane w panelu (fixes #25). (#44) *(@Yodzimbo)*
+- ✨ Księga Pokładowa: strona i rozdziały edytowane w panelu (fixes #26). (#45) *(@Yodzimbo)*
+- ✨ Treść podstron na całą szerokość strony. (#46) *(@Yodzimbo)*
+- ✨ Strona główna jak w makiecie, z tekstami edytowanymi w panelu (fixes #11). (#47) *(@Yodzimbo)*
+- ✨ Dokumenty prawne: strony, PDF umowy i panel ze statusem dokumentu (fixes #27). (#48) *(@Yodzimbo)*
+- ✨ Porównanie kamperów z wyborem na liście i na karcie kampera (fixes #28). (#49) *(@Yodzimbo)*
+- ✨ Strona działa bez sieci i można ją dodać jako ikonę na telefonie (fixes #29). (#50) *(@Yodzimbo)*
+- ✨ Przygotowanie do publikacji: dane dla wyszukiwarek, logowanie do panelu z kodem z aplikacji, nagłówki bezpieczeństwa i polecenie `site:check` (fixes #30). (#51) *(@Yodzimbo)*
+- ✨ Sekcja Instagram na stronie głównej (fixes #62). (#66) *(@Yodzimbo)*
+
+## 🔒 Bezpieczeństwo
+- 🔒 Testy granic dostępu, zasada trzech sprawdzeń i zasady prób bezpieczeństwa. (#93) *(@Yodzimbo)*
+- 🔒 Dane klienta na stronie potwierdzenia widać tylko pod ważnym podpisem adresu (fixes #89). (#94) *(@Yodzimbo)*
+- 🔒 Bramka „Testy mutacyjne” w CI na kodzie potwierdzenia zapytania. (#96) *(@Yodzimbo)*
+- 🔒 Najwyżej 3 maile z potwierdzeniem na godzinę na jeden adres e-mail (fixes #90). (#100) *(@Yodzimbo)*
+- 🔒 Skład modeli do pracy wielomodelowej i hooki `om-harness`. (#103) *(@Yodzimbo)*
+- 🔒 `site:check` pilnuje HTTPS adresu Vanyard, rotacji logów i anonimizacji, a klient Vanyard nie wysyła danych bez HTTPS (fixes #91). (#104) *(@Yodzimbo)*
+
+## 🐛 Poprawki
+- 🔧 Ponowne `composer setup` nie zmienia klucza aplikacji (fixes #6). (#9) *(@Yodzimbo)*
+- 🔧 Skrypt środowiska QA przebudowuje style po zmianie widoków i klas PHP (fixes #70). (#81) *(@Yodzimbo)*
+- 🐛 Daty z linku do zapytania przechodzą te same reguły co formularz (fixes #83). (#84) *(@Yodzimbo)*
+- 🔧 „Nocne testy” ruszają o 2:17 UTC, bo harmonogramy o pełnej godzinie GitHub opóźnia albo pomija. (#105) *(@Yodzimbo)*
+- 🐛 Testy wysyłki do Vanyard: ponowienie po odpowiedzi 500, pusty identyfikator i ścisłe dekodowanie klucza (fixes #97). (#106) *(@Yodzimbo)*
+- 🐛 Test dostępności mierzy kontrast dopiero po przejściach i animacjach (fixes #65). (#108) *(@Yodzimbo)*
+- 🖼️ Test pliku w panelu wysyła plik przez pole FilePond, bez wyścigu z jego startem (fixes #75). (#109) *(@Yodzimbo)*
+
+## 🛠️ Usprawnienia
+- 🛠️ Skille `open-mercato/skills` dla agentów. (#4) *(@Yodzimbo)*
+- 🛠️ Usunięta nieużywana kolumna `seasons.dates_label`. (#52) *(@Yodzimbo)*
+- 🛠️ Bezpieczeństwo pracy agentów: lista zakazów, hook i `CODEOWNERS`. (#59) *(@Yodzimbo)*
+- 🛠️ Testy integracyjne: skill `om-integration-tests` dopasowany do projektu i cztery nowe scenariusze. (#69) *(@Yodzimbo)*
+- 🛠️ Skrypty testów Composera z `--compact`. (#82) *(@Yodzimbo)*
+- 🛠️ Skille `open-mercato/skills` zaktualizowane do `c8bc540`. (#95) *(@Yodzimbo)*
+
+## 🧪 Testy
+- 🧪 Środowisko testowe dla QA (`om-prepare-test-env`). (#63) *(@Yodzimbo)*
+- 🧪 Środowisko testowe zatrzymuje też serwer i workery. (#64) *(@Yodzimbo)*
+
+## 📝 Specyfikacje i dokumentacja
+- 📝 Zamknięcie fundamentu repozytorium: dziennik i zasada ochrony `main`. (#3) *(@Yodzimbo)*
+- 📝 Dokumenty procesu: SDLC, przegląd kodu, zgodność wsteczna. (#5) *(@Yodzimbo)*
+- 📝 Skill `om-prepare-issue` dopasowany do projektu. (#8) *(@Yodzimbo)*
+- 📝 `AGENTS.md` i README prowadzą do dokumentów procesu. (#32) *(@Yodzimbo)*
+- 📝 Warstwa produktowa w SDLC, backlog i zasady działania w briefie. (#53) *(@Yodzimbo)*
+- 📝 Katalog komponentów, sprawdzanie wartości spoza tokenów i test dostępności wszystkich stron. (#54) *(@Yodzimbo)*
+- 📝 Zasady design systemu po teście agentem: klasy `qlink` i `list-row`, komponent `<x-inquiry-cta>`. (#55) *(@Yodzimbo)*
+- 📝 Zasady design systemu po drugim teście agentem: link zmiany widoku, puste strony, listy. (#56) *(@Yodzimbo)*
+- 📝 Specyfikacja przygotowania do publikacji przeniesiona do wdrożonych. (#57) *(@Yodzimbo)*
+- 📝 Router zadań w `AGENTS.md` i check instrukcji agentów w CI. (#60) *(@Yodzimbo)*
+- 📝 Specyfikacja sekcji Instagram na stronie głównej. (#61) *(@Yodzimbo)*
+- 📝 Baza wiedzy QA po sesji odbioru PR 100. (#102) *(@Yodzimbo)*
+- 📝 Specyfikacja #91 przeniesiona do wdrożonych, porządki po PR 104. (#107) *(@Yodzimbo)*
+
+## 🚀 CI/CD i infrastruktura
+- 🚀 CI: build, lint, testy z pokryciem i testy w przeglądarce. (#2) *(@Yodzimbo)*
+- 🚀 Nocny przebieg wszystkich testów i workflow z checkiem. (#80) *(@Yodzimbo)*
+
+## 👥 Autorzy
+
+- @Yodzimbo
