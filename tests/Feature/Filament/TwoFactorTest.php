@@ -55,13 +55,14 @@ it('samo hasło nie wpuszcza do panelu, hasło i kod z aplikacji tak', function 
 });
 
 /**
- * Pierwsze pole kodu z aplikacji w kroku drugiego składnika.
+ * Czy pierwsze pole kodu z aplikacji ma w HTML atrybut `required` (sam atrybut, nie `aria-required`).
  */
-function appCodeInput(string $html): string
+function appCodeInputIsRequired(string $html): bool
 {
     preg_match('/<input[^>]*id="multiFactorChallengeForm\.app\.code"[^>]*>/', $html, $matches);
+    expect($matches)->not->toBeEmpty();
 
-    return $matches[0] ?? '';
+    return preg_match('/\srequired(?=[\s=>\/])/', $matches[0]) === 1;
 }
 
 it('kod odzyskiwania loguje, bo kod z aplikacji przestaje być wymagany w przeglądarce (#112)', function () {
@@ -72,11 +73,11 @@ it('kod odzyskiwania loguje, bo kod z aplikacji przestaje być wymagany w przegl
         ->fillForm(['email' => 'obsluga@example.com', 'password' => 'password'])
         ->call('authenticate');
 
-    expect(appCodeInput($login->html()))->toContain('required');
+    expect(appCodeInputIsRequired($login->html()))->toBeTrue();
 
     // Przeglądarka nie zatrzyma kliknięcia „Potwierdź logowanie” na pustym kodzie z aplikacji.
     $login->set('data.multiFactor.app.useRecoveryCode', true);
-    expect(appCodeInput($login->html()))->not->toBeEmpty()->not->toContain('required');
+    expect(appCodeInputIsRequired($login->html()))->toBeFalse();
 
     // Pusty formularz nadal nie przechodzi: kodu z aplikacji pilnuje serwer.
     $login->call('authenticate')->assertHasErrors(['data.multiFactor.app.code' => 'required']);
