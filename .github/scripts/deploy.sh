@@ -10,7 +10,8 @@
 #
 # Ustawienia (nie trzymamy ich w repozytorium):
 #   DEPLOY_TARGET  użytkownik@host (wymagane)
-#   DEPLOY_SSH     ssh bez hosta, np. "ssh -p 22222 -i ~/.config/eracampera-deploy/klucz -o IdentitiesOnly=yes"
+#   DEPLOY_SSH     ssh bez hosta, np. "ssh -i $HOME/.config/eracampera-deploy/klucz -o IdentitiesOnly=yes -p 22222"
+#                  (słowa dzielone na spacjach, bez cudzysłowów: ścieżki w nim nie mogą mieć spacji)
 #   DEPLOY_PATH    katalog aplikacji względem katalogu domowego na serwerze (domyślnie public_html/eracampera)
 #   DEPLOY_PHP     PHP w nieinteraktywnej sesji SSH (domyślnie php; na home.pl /usr/local/bin/php)
 #   DEPLOY_CONFIG  plik z tymi zmiennymi (domyślnie ~/.config/eracampera-deploy/deploy.conf, jeśli istnieje)
@@ -50,7 +51,11 @@ if [[ -f "$config" ]]; then
 fi
 [[ -n "${DEPLOY_TARGET:-}" ]] || fail "brak DEPLOY_TARGET (użytkownik@host), zob. docs/wdrozenie.md"
 ssh_command="${DEPLOY_SSH:-ssh}"
+# Polecenie ssh z opcjami: słowa bez rozwijania wzorców (`*`, `?`), tak jak dzieli je rsync dla -e.
+read -r -a ssh_words <<<"$ssh_command"
 app_path="${DEPLOY_PATH:-public_html/eracampera}"
+# Ścieżka idzie do powłoki serwera, więc jest cytowana.
+printf -v remote_path '%q' "$app_path"
 php="${DEPLOY_PHP:-php}"
 
 repository="$(git rev-parse --show-toplevel)"
@@ -74,13 +79,14 @@ filters=(
 )
 
 remote() {
-    # DEPLOY_SSH jest celowo dzielony na słowa (polecenie z opcjami).
-    # shellcheck disable=SC2086
-    $ssh_command "$DEPLOY_TARGET" "cd ${app_path} && $*"
+    "${ssh_words[@]}" "$DEPLOY_TARGET" "cd ${remote_path} && $*"
 }
 
 build="$(mktemp -d)"
 trap 'rm -rf "$build"' EXIT
+# rsync -a przenosi prawa katalogu źródłowego na katalog aplikacji, a mktemp -d daje 700:
+# serwer WWW działający jako inny użytkownik nie przeszedłby przez katalog aplikacji.
+chmod 755 "$build"
 
 echo "Buduję ${tag} w ${build}"
 git -C "$repository" archive "$tag" | tar -x -C "$build"
@@ -99,7 +105,7 @@ if [[ "$dry_run" == 1 ]]; then
 fi
 
 on_failure() {
-    echo "Wdrożenie ${tag} przerwane. Jeśli strona jest w trybie przerwy, po naprawie uruchom na serwerze: ${php} artisan up" >&2
+    echo "Wdrożenie ${tag} przerwane. Jeśli strona jest w trybie przerwy, po naprawie uruchom na serwerze: cd ${remote_path} && ${php} artisan up" >&2
 }
 trap 'on_failure' ERR
 

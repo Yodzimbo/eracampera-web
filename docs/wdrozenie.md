@@ -15,11 +15,11 @@ Skrypt:
 
 1. Buduje paczkę z taga, a nie z bieżącej gałęzi: `git archive`, `composer install --no-dev --optimize-autoloader`, `npm ci`, `npm run build`. Serwer nie ma Node, a Composer na nim nie jest potrzebny.
 2. Włącza tryb przerwy (`artisan down`).
-3. Wysyła paczkę rsynkiem z `--delete-after`. Nie wysyła i nie kasuje na serwerze: konfiguracji środowiska, `storage`, `public/storage`, testów, dokumentacji i narzędzi deweloperskich. Z `prototypes/` idą tylko zdjęcia zastępcze, których potrzebują seedery.
+3. Wysyła paczkę rsynkiem z `--delete-after`. Nie wysyła i nie kasuje na serwerze: konfiguracji środowiska, `storage`, `public/storage`, testów, dokumentacji i narzędzi deweloperskich. Z `prototypes/` idą tylko zdjęcia zastępcze, których potrzebują seedery. Każdy inny plik w katalogu aplikacji, którego nie ma w paczce, rsync kasuje, więc niczego nie zostawiaj tam ręcznie. Katalog aplikacji dostaje prawa `755`.
 4. Zakłada katalogi `storage` i dowiązanie `public/storage`, uruchamia `migrate --force`, czyści skompilowane widoki i wyłącza tryb przerwy.
 5. Pokazuje wynik `site:check`. W demo zostają oczekiwane braki: maile do logu, kolejka `sync`, testowy Vanyard, brak indeksowania, niezatwierdzone dokumenty prawne i przykładowe dane.
 
-Gdy coś się nie uda, skrypt kończy się błędem, a strona zostaje w trybie przerwy. Po naprawie wdroż jeszcze raz albo zdejmij przerwę ręcznie: `/usr/local/bin/php artisan up`.
+Gdy coś się nie uda, skrypt kończy się błędem, a strona zostaje w trybie przerwy. Po naprawie wdroż jeszcze raz albo zdejmij przerwę ręcznie w katalogu aplikacji: `cd public_html/eracampera && /usr/local/bin/php artisan up`. Skrypt podaje to polecenie w komunikacie o błędzie. Przerwanie skryptu (Ctrl+C, zerwane połączenie) też zostawia przerwę, ale bez komunikatu.
 
 Ustawienia serwera są poza repozytorium, w `~/.config/eracampera-deploy/deploy.conf`:
 
@@ -30,7 +30,7 @@ DEPLOY_PATH=public_html/eracampera
 DEPLOY_PHP=/usr/local/bin/php
 ```
 
-Klucz SSH jest osobny dla wdrożeń, a jego publiczną część dodaje się w panelu home.pl.
+`DEPLOY_SSH` jest dzielony na słowa na spacjach, bez obsługi cudzysłowów, więc ścieżki w nim nie mogą mieć spacji. Klucz SSH jest osobny dla wdrożeń, a jego publiczną część dodaje się w panelu home.pl.
 
 ## 2. Pierwsze wdrożenie
 

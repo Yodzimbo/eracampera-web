@@ -3,11 +3,13 @@
 declare(strict_types=1);
 
 use Illuminate\Filesystem\Filesystem;
+use Symfony\Component\Process\ExecutableFinder;
 use Symfony\Component\Process\Process;
 
 /**
  * Tymczasowe repozytorium z tagiem v1.0.0 i commitem po tagu oraz atrapy composer, npm, rsync i ssh.
  * Atrapy dopisują swoje wywołania do dziennika; ssh kończy się błędem, gdy polecenie zawiera DEPLOY_TEST_FAIL.
+ * Z DEPLOY_TEST_RSYNC atrapa rsync uruchamia prawdziwy rsync, z katalogiem DEPLOY_TEST_SERVER zamiast serwera.
  *
  * @return array{directory: string, log: string, env: array<string, string>}
  */
@@ -46,6 +48,16 @@ function deployFixture(): array
         if [ "$name" = rsync ]; then
             source="${*: -2:1}"
             (cd "$source" && find . -type f | sort | sed 's/^/  plik /') >> "$DEPLOY_TEST_LOG"
+        fi
+        if [ "$name" = rsync ] && [ -n "${DEPLOY_TEST_RSYNC:-}" ]; then
+            arguments=()
+            skip=0
+            for argument in "${@:1:$#-1}"; do
+                if [ "$skip" = 1 ]; then skip=0; continue; fi
+                if [ "$argument" = -e ]; then skip=1; continue; fi
+                arguments+=("$argument")
+            done
+            exec "$DEPLOY_TEST_RSYNC" "${arguments[@]}" "$DEPLOY_TEST_SERVER/"
         fi
         if [ "$name" = ssh ] && [ -n "${DEPLOY_TEST_FAIL:-}" ] && [[ "${*: -1}" == *"$DEPLOY_TEST_FAIL"* ]]; then
             exit 1
@@ -229,7 +241,7 @@ it('gdy migracja się nie uda, kończy błędem, nie zdejmuje przerwy i mówi, j
     $commands = remoteCommands($fixture);
 
     expect($result['exitCode'])->not->toBe(0)
-        ->and($result['error'])->toContain('/usr/local/bin/php artisan up')
+        ->and($result['error'])->toContain('cd public_html/eracampera && /usr/local/bin/php artisan up')
         ->and($commands)->toHaveCount(2)
         ->and(implode("\n", $commands))->not->toContain('artisan up');
 });
@@ -242,6 +254,45 @@ it('braki z site:check nie przerywają wdrożenia', function () {
     expect($result['exitCode'])->toBe(0, $result['error'])
         ->and($result['output'])->toContain('Wdrożono v1.0.0.')
         ->and($result['error'])->not->toContain('przerwane');
+});
+
+it('rsync zostawia na serwerze konfigurację środowiska i storage, kasuje pliki spoza paczki i nie zmienia praw katalogu aplikacji', function () {
+    $rsync = (new ExecutableFinder)->find('rsync');
+    if ($rsync === null) {
+        test()->markTestSkipped('Brak rsync w systemie.');
+    }
+    $fixture = deployFixture();
+    $server = dirname($fixture['directory']).'/serwer';
+    $files = new Filesystem;
+    $files->ensureDirectoryExists("{$server}/storage/app/public");
+    $files->ensureDirectoryExists("{$server}/public");
+    $files->put("{$server}/.env", "APP_KEY=klucz-z-serwera\n");
+    $files->put("{$server}/storage/app/public/zdjecie.jpg", "zdjęcie\n");
+    $files->put("{$server}/stary-plik.php", "<?php\n");
+    symlink('../storage/app/public', "{$server}/public/storage");
+    chmod($server, 0755);
+
+    $result = runDeploy($fixture, ['v1.0.0'], ['DEPLOY_TEST_RSYNC' => $rsync, 'DEPLOY_TEST_SERVER' => $server]);
+    clearstatcache();
+
+    expect($result['exitCode'])->toBe(0, $result['error'])
+        ->and(file_get_contents("{$server}/.env"))->toBe("APP_KEY=klucz-z-serwera\n")
+        ->and("{$server}/storage/app/public/zdjecie.jpg")->toBeFile()
+        ->and(is_link("{$server}/public/storage"))->toBeTrue()
+        ->and("{$server}/stary-plik.php")->not->toBeFile()
+        ->and("{$server}/artisan")->toBeFile()
+        ->and("{$server}/prototypes/makiety/foto/kamper.svg")->toBeFile()
+        ->and("{$server}/prototypes/makiety/testy")->not->toBeDirectory()
+        ->and(sprintf('%o', fileperms($server) & 0777))->toBe('755');
+});
+
+it('cytuje katalog aplikacji w poleceniach na serwerze', function () {
+    $fixture = deployFixture();
+
+    $result = runDeploy($fixture, ['v1.0.0'], ['DEPLOY_PATH' => 'www/moja aplikacja']);
+
+    expect($result['exitCode'])->toBe(0, $result['error'])
+        ->and(remoteCommands($fixture)[0])->toStartWith('cd www/moja\ aplikacja && ');
 });
 
 it('czyta ustawienia z pliku DEPLOY_CONFIG', function () {
