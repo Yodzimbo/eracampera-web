@@ -25,6 +25,7 @@ Czytaj tylko to, czego wymaga zadanie. Długie dokumenty czytaj fragmentami: naj
 | Etykiety, zgłoszenia, PR, odbiór | `SDLC.md` |
 | Kolejka zadań, praca równoległa, powrót checku do agenta | `.ai/workflows/implement-and-verify.md` (limit 2 strumienie autonomiczne, N = 2) |
 | Publikacja, wdrożenie | `docs/publikacja.md` |
+| Wydanie wersji (tag, GitHub Release) | `docs/wydania.md` |
 | Bezpieczeństwo, próby, model zagrożeń | `docs/security/zasady-prob.md` |
 | Skill `om-*` do zmiany | nie edytuj `.agents/skills/` ani `skills-lock.json`; zmiany dla projektu idą do `.ai/skills/<nazwa>/SKILL.md` |
 

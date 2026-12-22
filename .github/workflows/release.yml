@@ -1,0 +1,80 @@
+name: Wydanie
+
+# Uruchamia człowiek (Actions → Wydanie → Run workflow) po scaleniu wydaniowego PR-a.
+# Akcja niczego nie wypycha na main: sprawdza wersję, wpis w CHANGELOG.md i wymagane sprawdzenia,
+# a potem tworzy tag vX.Y.Z na sprawdzonym commicie i GitHub Release. Instrukcja: docs/wydania.md.
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Podbicie wersji względem ostatniego taga vX.Y.Z
+        type: choice
+        options: [patch, minor, major, własny]
+        default: patch
+      version:
+        description: Własny numer X.Y.Z (tylko przy „własny”)
+        type: string
+        required: false
+
+permissions: {}
+
+# Dwa uruchomienia naraz czekają w kolejce, żadne nie jest przerywane.
+concurrency:
+  group: wydanie
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Wydanie
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write # tag i GitHub Release
+      checks: read # wyniki wymaganych sprawdzeń commita
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      SHA: ${{ github.sha }}
+    steps:
+      - name: Tylko z gałęzi main
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "Odmowa: wydanie uruchamia się z gałęzi main (uruchomiono z $GITHUB_REF)." >&2
+          exit 1
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # tagi do policzenia wersji
+          persist-credentials: false
+
+      - name: Wersja docelowa
+        id: version
+        env:
+          BUMP: ${{ inputs.bump }}
+          CUSTOM: ${{ inputs.version }}
+        run: |
+          version=$(bash .github/scripts/release.sh next "$BUMP" "$CUSTOM")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Wydanie $version z commita $SHA."
+
+      - name: Wersja w plikach npm i wpis w CHANGELOG.md
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          bash .github/scripts/release.sh check "$VERSION"
+          bash .github/scripts/release.sh notes "$VERSION" > "$RUNNER_TEMP/notes.md"
+
+      - name: Wymagane sprawdzenia zielone
+        run: bash .github/scripts/release.sh ci "$SHA"
+
+      - name: Tag i GitHub Release
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          tag_object=$(gh api "repos/$GH_REPO/git/tags" -f tag="v$VERSION" -f message="EraCampera $VERSION" \
+            -f object="$SHA" -f type=commit --jq .sha)
+          # Utworzenie refa jest atomowe: gdy tag już istnieje, API odpowiada 422 i nic się nie zmienia.
+          gh api "repos/$GH_REPO/git/refs" -f ref="refs/tags/v$VERSION" -f sha="$tag_object" --silent
+          gh release create "v$VERSION" --verify-tag --title "$VERSION" --notes-file "$RUNNER_TEMP/notes.md" --latest
+          echo "### Wydanie $VERSION" >> "$GITHUB_STEP_SUMMARY"
+          echo "Tag \`v$VERSION\` na \`$SHA\`: $(gh release view "v$VERSION" --json url --jq .url)" >> "$GITHUB_STEP_SUMMARY"
