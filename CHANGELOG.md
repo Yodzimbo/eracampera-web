@@ -42,7 +42,7 @@ Pierwsza wersja strony EraCampera, kompletna technicznie, przed publikacją. Kli
 - 🐛 Daty z linku do zapytania przechodzą te same reguły co formularz (fixes #83). (#84) *(@Yodzimbo)*
 - 🔧 „Nocne testy” ruszają o 2:17 UTC, bo harmonogramy o pełnej godzinie GitHub opóźnia albo pomija. (#105) *(@Yodzimbo)*
 - 🐛 Testy wysyłki do Vanyard: ponowienie po odpowiedzi 500, pusty identyfikator i ścisłe dekodowanie klucza (fixes #97). (#106) *(@Yodzimbo)*
-- 🐛 Test dostępności mierzy kontrast dopiero po przejściach i animacjach (fixes #65). (#108) *(@Yodzimbo)*
+- 🐛 Test dostępności mierzy kontrast bez przejść i animacji (fixes #65). (#108) *(@Yodzimbo)*
 - 🖼️ Test pliku w panelu wysyła plik przez pole FilePond, bez wyścigu z jego startem (fixes #75). (#109) *(@Yodzimbo)*
 
 ## 🛠️ Usprawnienia
@@ -50,7 +50,7 @@ Pierwsza wersja strony EraCampera, kompletna technicznie, przed publikacją. Kli
 - 🛠️ Usunięta nieużywana kolumna `seasons.dates_label`. (#52) *(@Yodzimbo)*
 - 🛠️ Bezpieczeństwo pracy agentów: lista zakazów, hook i `CODEOWNERS`. (#59) *(@Yodzimbo)*
 - 🛠️ Testy integracyjne: skill `om-integration-tests` dopasowany do projektu i cztery nowe scenariusze. (#69) *(@Yodzimbo)*
-- 🛠️ Skrypty testów Composera z `--compact`. (#82) *(@Yodzimbo)*
+- 🛠️ Skrypty testów Composera z `--compact` (fixes #72). (#82) *(@Yodzimbo)*
 - 🛠️ Skille `open-mercato/skills` zaktualizowane do `c8bc540`. (#95) *(@Yodzimbo)*
 
 ## 🧪 Testy
