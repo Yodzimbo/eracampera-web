@@ -34,4 +34,4 @@ Nazwy klas, tras i komponentów Blade są wewnętrzne. Można je zmieniać, jeś
 
 ## Jak zgłosić niezgodną zmianę
 
-W opisie PR dodaj nagłówek „Zmiana niezgodna wstecznie”: co się zmienia, kogo dotyczy, jak przejść na nową wersję i jak ją cofnąć. Dodaj etykietę `risk-high`.
+W opisie PR dodaj nagłówek „Zmiana niezgodna wstecznie”: co się zmienia, kogo dotyczy, jak przejść na nową wersję i jak ją cofnąć. Dodaj etykietę `risk-high`. Przy wydaniu ten opis trafia do sekcji wersji w `UPGRADE_NOTES.md`.
