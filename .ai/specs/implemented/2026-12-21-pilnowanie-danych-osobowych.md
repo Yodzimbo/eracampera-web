@@ -6,7 +6,7 @@ Extends: .ai/specs/implemented/2026-12-17-maile-i-usuwanie-danych.md
 
 - **Data:** 2026-12-21
 - **Zgłoszenie:** #91 (model zagrożeń fazy 16: T-09, T-10, T-11; plan poprawek 16.4, punkt 4)
-- **Status:** do wdrożenia (faza 21, `om-implement-feature-multi`); odstępstwa od #91 zatwierdził właściciel 2026-12-21
+- **Status:** wdrożona w PR 104 (odbiór i scalenie 2026-12-21, `284f523`); odstępstwa od #91 zatwierdził właściciel 2026-12-21
 
 ## 📝 TLDR
 

@@ -1,7 +1,7 @@
 # Pilnowanie danych osobowych w konfiguracji serwera (#91)
 
 - **Cele:** `site:check` zgłasza adres Vanyard bez HTTPS, logi bez rotacji albo z retencją spoza 1–90 i zapytania, z których dane osobowe powinny już zniknąć; klient Vanyard nie wysyła na adres bez `https://`; harmonogram czyści `failed_jobs` po 90 dniach; test pilnuje, że błąd poczty nie zapisuje adresu klienta w logu ani w `failed_jobs`.
-- **Specyfikacja:** `.ai/specs/2026-12-21-pilnowanie-danych-osobowych.md`
+- **Specyfikacja:** `.ai/specs/implemented/2026-12-21-pilnowanie-danych-osobowych.md`
 - **Sposób pracy:** faza 21, `/om-implement-feature-multi` (kod pisze Claude, rada: świeży Claude + Codex), stage bez commita.
 
 Status: done
@@ -18,3 +18,5 @@ Zostaje: rada implementacji r2, stage; potem komentarz w `.env.example` (właśc
 Ocena uwag (faza 21.8): 38 prawdziwych, 1 halucynacja (Codex: przekierowanie HTTP; `withoutRedirecting()` był poza diffem, próba odwrotna na srv-4 to potwierdza). Delta zostaje w specyfikacji bez pliku capability (decyzja właściciela).
 Ręczne przypadki (21.9): 21 przejść, 20 zgodnych; `LOG_STACK=stack` kończy się segfaultem samego Laravela przy zapisie do logu (poza zakresem, regułę pilnuje test konfiguracji). Klient na `http://` nie otwiera połączenia (nasłuch na gnieździe, kontrola z `https://`).
 Zostaje: review PR i odbiór właściciela.
+
+2026-12-22. Wpis zamykający, w PR porządkowym (decyzja właściciela D183). PR 104 scalony 21.12 (`284f523`) po odbiorze agenta na polecenie właściciela (komentarz „Odbiór PR 104: przeszedł”). `Status: done` stał tu już od PR 104, czyli przed review i odbiorem (nit z przeglądu); teraz zadanie jest skończone. Specyfikacja przeniesiona do `.ai/specs/implemented/`, pozostałe nity z przeglądu poprawione w tym samym PR; `"30.0"` dalej zgłaszane jako zła retencja (fałszywy alarm po bezpiecznej stronie, decyzja właściciela). Nic nie zostało w tym zadaniu.
