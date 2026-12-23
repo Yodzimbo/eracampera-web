@@ -1,6 +1,6 @@
 # Pierwszy przebieg workflow weekly-maintenance (faza 25, krok 25.6)
 
-Status: in-progress
+Status: done
 
 Cele: przeprowadzić ręcznie workflow `.ai/workflows/weekly-maintenance.yaml` (węzły audit, drift, reviews, dependencies, dead-code, verify). Węzeł `audit` porównuje stan `main` z pełnym audytem z kroku 25.2 (`.ai/maintenance/2026-12-23-audit.md`) i zapisuje raport; `drift` poprawia dokumenty w PR z gałęzi `maintenance/2026-12-23-drift`.
 
@@ -9,3 +9,4 @@ Cele: przeprowadzić ręcznie workflow `.ai/workflows/weekly-maintenance.yaml` (
 - 2026-12-23 (węzeł drift): gałąź przestawiona na `d820c62` (PR 131 usunął S30 i lukę o `.ai/workflows/` w CODEOWNERS; dopiski w raporcie). Poprawione dokumenty przy 30 sprzecznościach (lista w raporcie i w opisie PR), trasa do workflow i `.ai/maintenance/` w routerze `AGENTS.md`, zamknięty dziennik `codeowners-workflows`. `.ai/lessons.md`: kolejność dat, 4 pary duplikatów scalone, wskaźnik `PhotoFields::measured()`; 23 422 → 23 000 B.
 - Bez zmian: specyfikacje w `implemented/` (S4, S7, S8, S10), konfiguracja i kod (S33, S37, S39), S41 (zmiana nazwy scenariusza ruszyłaby komentarz w teście). Pliki z CODEOWNERS (`AGENTS.md`, `.ai/skills/`, `.ai/workflows/`) wymagają przeglądu Codexem przed scaleniem (zasada 8). Zostało: przegląd, CI, decyzje właściciela (S5, S9, S16, S23, S27, S38, S50), potem węzły reviews, dependencies, dead-code, verify.
 - 2026-12-23 (krok 25.7, decyzje właściciela): S5 → R03 `superseded`, nowa R09 (kwota tylko dla przykładowego tygodnia, L16); S16 → przy publikacji dla klientów tylko teksty startowe, `deploy.sh --seed` to zestaw demo; S23 → zasada 3: odbiór może zrobić agent na polecenie właściciela, `qa-approved` zostaje przy nim; S27 → lista dozwolonych `{!! !!}` w standardach i `CODE_REVIEW.md`; S38 → zdanie nad blokiem Boost (skilla nie instalujemy); S50 → `npm run duplicates` w „Poleceniach projektu”; S4, S7, S8, S10 → `implemented/` bez zmian, zasada 11 to zapisuje. Major Codexa o `.ai/lessons.md` właściciel uznał za nietrafny. Zostało: S9 i S33, S37, S39, S41 w osobnym PR (kod), rotacja `.ai/lessons.md` (#132) po scaleniu.
+- 2026-12-23 (zamknięcie, w PR rotacji wniosków #132): PR 133 scalony 2026-12-23 (`29a7660`) z decyzjami S5, S16, S23, S27, S38, S50. S9, S33, S37, S39 i S41 idą w PR 136; PR 122 (Playwright 1.66.1) zamknięty. Rotacja `.ai/lessons.md` w osobnym PR (#132), dalsze kroki workflow w dzienniku `2026-12-23-weekly-maintenance` (krok 25.8). Zadanie zamknięte.
