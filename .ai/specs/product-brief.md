@@ -2,7 +2,7 @@
 
 - **Status:** zatwierdzony 2026-12-16 (D86). Wersja do repozytorium: bez analizy rynku i bez szczegółów integracji; te są w karcie projektu.
 - **Prototype:** `prototypes/makiety/`. Kryteria akceptacji ekranów: `docs/design/kryteria-ekranow.md` (zatwierdzone 2026-12-16, D85).
-- **Źródła:** treści strony, research i dziennik decyzji (D1–D88) są w karcie projektu, poza repozytorium. Numery D, L i K objaśnia `docs/design/README.md`.
+- **Źródła:** treści strony, research i dziennik decyzji (D1–D88 przy zatwierdzeniu briefu, dalsze numery w specyfikacjach) są w karcie projektu, poza repozytorium. Numery D, L i K objaśnia `docs/design/README.md`.
 
 **Skąd wiemy.** Rozmów z klientami nie było (D6: ścieżka szybka). Każde stwierdzenie ma oznaczenie:
 **[DECYZJA]** to wybór właściciela, **[RESEARCH]** to przegląd rynku z października 2026, a **[ZAŁOŻENIE]** nie zostało sprawdzone z klientami. Jedynym sprawdzeniem z prawdziwą osobą w sprincie jest test S5.1 (16.12: osoba spoza projektu wysłała zapytanie sama; czasu nie zapisano).
@@ -29,7 +29,7 @@ Kontekst wejścia: przeważnie telefon, często z reklamy albo wyszukiwarki. [ZA
 
 1. **Zapytanie z telefonu.** Osoba z reklamy w mniej niż 2 minuty dochodzi od wejścia do wysłanego zapytania i wie, co będzie dalej: kiedy dostanie odpowiedź, kiedy płaci zadatek, jak wygląda odbiór. *Miara w sprincie:* test S5.1. *Po starcie:* liczba zapytań w Vanyard według UTM.
 2. **Zaufanie przez jasne liczby.** Strona pokazuje cenę brutto, kwotę „do zapłaty razem” za przykładowy tydzień, zadatek, kaucję z procedurą zwrotu, zasady anulowania i zasadę dotyczącą zwierząt. Każda liczba ma jedno źródło w CMS-ie i jest spójna na wszystkich stronach. [RESEARCH]
-3. **SEO lokalne.** Strona główna, cennik i „Jak to działa” celują w różne pytania klientów; lista fraz jest w karcie projektu. Strona ma być lekka i szybka; cel liczbowy (np. Core Web Vitals) ustalimy w fazie 02.
+3. **SEO lokalne.** Strona główna, cennik i „Jak to działa” celują w różne pytania klientów; lista fraz jest w karcie projektu. Strona ma być lekka i szybka: LCP do 2,5 s i CLS do 0,1 na telefonie (`.ai/specs/implemented/2026-12-17-przygotowanie-do-publikacji.md` § Szybkość).
 4. **Łatwa edycja.** Obsługa zmienia cenę, sezon, FAQ albo opis kampera w Filamencie, a zmiana ceny w jednym miejscu pojawia się wszędzie. [DECYZJA D3]
 5. **Pomoc w trasie.** Księga Pokładowa, telefon awaryjny i adres odbioru działają offline na telefonie z zainstalowaną stroną. [DECYZJA D3]
 
@@ -56,7 +56,6 @@ Kontekst wejścia: przeważnie telefon, często z reklamy albo wyszukiwarki. [ZA
 - Dokumenty prawne jako zatwierdzone, po weryfikacji prawnika; szablon strony powstaje teraz.
 - FAQ i instrukcje kamperów pobierane z API Vanyard (etap 3 Vanyard).
 - Strony sezonowe i poradniki.
-- Instagram (S15), gdy będzie `__INSTAGRAM__`.
 
 ## 6. Czego nie robimy (non-goals)
 

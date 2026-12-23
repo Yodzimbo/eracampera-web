@@ -280,7 +280,7 @@ Prototyp tego nie robi, tylko opisuje. Sprawdzimy na środowisku testowym z `"te
 - **Właściciele:** ceny i terminy sezonów, minimum dób, limit km, zasada dotycząca zwierząt, opłata serwisowa, ceny dodatków, dane firmy, telefony i adres.
 - **Prawnik:** polityka prywatności i zdanie zgody (bez nich strona nie startuje, D74), regulamin najmu, progi rezygnacji.
 - **Materiały:** własne zdjęcia obu modeli, licencja zdjęcia głównego, większe rzuty, logo, dane Baron 65.
-- **Do ustalenia w fazie 05:** ochrona formularza przed spamem (nie ma jej w żadnym materiale), lista przekierowań ze starej strony, cel szybkości strony.
+- **Do ustalenia w fazie 05:** ochrona formularza przed spamem (nie ma jej w żadnym materiale), cel szybkości strony. Przekierowań ze starej strony nie robimy (D122).
 
 ## 8. Zmiany wprowadzone w briefie i mapach (16.12)
 

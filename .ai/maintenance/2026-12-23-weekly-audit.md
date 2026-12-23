@@ -110,7 +110,7 @@ Tylko artefakty, które zmieniły PR-y 121–129, oraz wszystkie specyfikacje. P
 | S21 | Nieaktualny wskaźnik `CamperForm::measured()` | została (linia `:73` → `:74`) | `.ai/lessons.md:74` | `app/Filament/Forms/PhotoFields.php:83` (`2b35ef3`, #43) | Kod |
 | S22 | Powtórzone wnioski | została (linie +1) | `.ai/lessons.md:43` i `:62`; `:31` i `:70`; `:8` i `:24`; `:83` i `:91` | nie dotyczy | Treść prawdziwa, zdublowana: do scalenia przy rotacji (578 B zapasu, zob. „Liczby”) |
 | S23 | Kto robi odbiór QA | została | `SDLC.md:9` („nadaje tylko właściciel”) | `.ai/qa/batches/release-0.1.0/checklist.md:129-131`, `wynik.md:5`: odbiór robił agent na polecenie właściciela (D164) | Nie rozstrzygnięto. Praktyka D164 jest faktem, ale zmiana zasady 3 to decyzja właściciela. |
-| S30 | Dzienniki `in-progress` po scaleniu | zmieniła się: 5 dzienników z 25.2 zamknięto w `9e208ea` (PR 125); dwa nowe | `AGENTS.md:43` | `Status: in-progress` w `.ai/runs/2026-12-23-codeowners-akcje.md:3` (PR 128 scalony, `3eb390c`) i `.ai/runs/2026-12-23-boost-update.md:3` (PR 129 scalony, `7fa1dd3`). `2026-12-23-weekly-maintenance.md:3` nie jest sprzecznością: jego cele obejmują jeszcze kroki 25.6–25.8 (`:5`). | Reguła. Dwa dzienniki trzeba zamknąć. Wzorzec się powtarza: projekt zamyka dziennik w następnym PR (np. `.ai/runs/2026-12-23-status-specyfikacji.md`, ostatni wpis). |
+| S30 | Dzienniki `in-progress` po scaleniu | zmieniła się: 5 dzienników z 25.2 zamknięto w `9e208ea` (PR 125); dwa nowe | `AGENTS.md:43` | `Status: in-progress` w `.ai/runs/2026-12-23-codeowners-akcje.md:3` (PR 128 scalony, `3eb390c`) i `.ai/runs/2026-12-23-boost-update.md:3` (PR 129 scalony, `7fa1dd3`). `2026-12-23-weekly-maintenance.md:3` nie jest sprzecznością: jego cele obejmują jeszcze kroki 25.6–25.8 (`:5`). | Reguła. Dwa dzienniki trzeba zamknąć. Wzorzec się powtarza: projekt zamyka dziennik w następnym PR (np. `.ai/runs/2026-12-23-status-specyfikacji.md`, ostatni wpis). **Dopisek węzła `drift`: zniknęła w `d820c62` (PR 131)**, oba dzienniki mają `Status: done`. |
 | S41 | Numeracja scenariuszy QA | została | `.ai/skills/om-integration-tests/SKILL.md:8` | `.ai/qa/panel/panel-001-bez-zewnetrznych-zasobow.md` i `panel-001-kod-odzyskiwania-jednym-kliknieciem.md` | Reguła. `.ai/skills/` jest w CODEOWNERS, `.ai/qa/` nie. |
 
 ### Reguły i konfiguracja
@@ -148,7 +148,7 @@ Tylko artefakty, które zmieniły PR-y 121–129, oraz wszystkie specyfikacje. P
 ## Luki, które nie są sprzecznościami
 
 - `AGENTS.md` nie kieruje do `.ai/workflows/weekly-maintenance.yaml` ani do `.ai/maintenance/` (router `:11-30`). Odsyła do nich tylko zasada 11 (`SDLC.md:17`).
-- `.ai/workflows/` nie jest w `.github/CODEOWNERS`, choć `weekly-maintenance.yaml` to prompty dla agentów. Otwarty PR 131 („workflow agentów w CODEOWNERS i zasadzie 8”) to zmienia; nie jest scalony, więc audyt go nie ocenia.
+- `.ai/workflows/` nie jest w `.github/CODEOWNERS`, choć `weekly-maintenance.yaml` to prompty dla agentów. Otwarty PR 131 („workflow agentów w CODEOWNERS i zasadzie 8”) to zmienia; nie jest scalony, więc audyt go nie ocenia. **Dopisek węzła `drift`: zniknęła w `d820c62` (PR 131)**, `/.ai/workflows/` jest w `.github/CODEOWNERS` i w zasadzie 8.
 - Prompt węzła `audit` daje stałą nazwę `YYYY-MM-DD-audit.md`, która koliduje z pełnym audytem z tego samego dnia (zob. „Przebieg”).
 
 ## Rozstrzygnięcia dla węzła `drift`
@@ -175,3 +175,7 @@ S19 jest na liście ustalonych, bo brak `exif` w `docs/wdrozenie.md:39` jest pew
 - **Pliki poza repozytorium.** Bez zmian względem raportu z 25.2 („Nie ustalono”).
 - **Stan home.pl.** Bez zmian: `exif` na serwerze, LCP na demo i próba PWA na telefonach.
 - **Przegląd Codexem PR-ów 121, 127, 128 i 129.** Dzienniki o nim mówią (`.ai/runs/2026-12-23-codeowners-akcje.md`), ale komentarzy z werdyktem w PR-ach audyt nie otwierał.
+
+## Dopisek węzła `drift` (2026-12-23)
+
+Gałąź przestawiona na `main` = `d820c62` (PR 131). PR 131 usunął S30 i lukę o `.ai/workflows/` w CODEOWNERS (dopiski wyżej). Węzeł poprawił dokumenty przy S2, S3, S6, S11–S15, S17–S22, S24–S26, S28, S29, S32, S34–S36, S40, S42–S44, S46, S47, S49 oraz lukę routera w `AGENTS.md`. Bez zmian: S4, S7, S8, S10 (specyfikacje w `implemented/`), S33, S37, S39 (pliki konfiguracji i kodu), S41 (poprawka wymaga zmiany komentarza w `tests/Browser/PanelAvatarTest.php:9`) i 7 nierozstrzygniętych. Szczegóły w opisie PR.

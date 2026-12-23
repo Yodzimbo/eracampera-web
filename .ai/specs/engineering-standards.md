@@ -54,9 +54,13 @@ Kod po angielsku, teksty i adresy stron po polsku. Jedno pojęcie ma jedną nazw
 | `app/Actions` | operacje biznesowe, jedna klasa na operację, metoda `handle()` |
 | `app/Data` | niezmienne obiekty danych (`readonly`) przekazywane między warstwami |
 | `app/Enums` | statusy i typy |
+| `app/Rules` | własne reguły walidacji |
+| `app/Jobs` | zadania w kolejce: wysyłka do Vanyard i maile |
+| `app/Mail` | treść maili |
 | `app/Integrations/Vanyard` | jedyne miejsce, które zna Vanyard |
 | `app/Livewire` | komponenty strony jako klasy z osobnym widokiem |
 | `app/Http/Controllers` | strony bez stanu: pobierz dane, zwróć widok |
+| `app/View` | teksty i dane strony złożone dla widoku (np. `PricingPage`), komponenty Blade w `app/View/Components` |
 | `app/Filament/Resources` | panel, układ generowany przez Filament 5 |
 | `resources/views/components` | wspólne elementy wyglądu |
 | `resources/views/pages` | widoki stron |
@@ -119,7 +123,7 @@ Komponenty Livewire zapisujemy jako klasy, nie w jednym pliku z widokiem: Larast
 
 | Co | Wymaganie |
 |---|---|
-| Testy | nowy kod funkcji ma 100% pokrycia testami, liczone dla zmienionych plików |
+| Testy | 100% pokrycia całego `app/` przez testy Unit i Feature (`composer coverage`, `--min=100`), więc także dla nowego kodu funkcji |
 | Baza w testach | prawdziwy PostgreSQL, nie SQLite |
 | Vanyard w testach | zawsze udawany; test nie łączy się z siecią |
 | Kryteria ekranów | test ma w nazwie numer kryterium, np. `s03-5` |
@@ -149,7 +153,7 @@ Komponenty Livewire zapisujemy jako klasy, nie w jednym pliku z widokiem: Larast
 3. Akcja z testem.
 4. Polityka dostępu i zasób w panelu z testem uprawnień.
 5. Trasa, kontroler albo komponent Livewire, widok z istniejących komponentów. Strona z menu lub stopki: nazwa trasy taka jak w `App\View\Navigation`, wtedy link pojawi się sam.
-6. Test strony z numerami kryteriów, potem podgląd przy 390 i 1440 px.
+6. Test strony z numerami kryteriów, potem podgląd przy 320, 360, 390 i 1440 px.
 
 Wzorem będzie pierwszy kompletny przykład: `Season` (sezony i ceny), dodany przy wdrażaniu tych standardów.
 
@@ -157,13 +161,13 @@ Wzorem będzie pierwszy kompletny przykład: `Season` (sezony i ceny), dodany pr
 
 ```
 app/
-  Actions/  Data/  Enums/  Models/  Policies/
+  Actions/  Data/  Enums/  Jobs/  Mail/  Models/  Policies/  Rules/  View/
   Filament/Resources/<Pojęcie>/
   Http/Controllers/
   Integrations/Vanyard/
   Livewire/
 lang/pl/
 resources/css/app.css        tokeny z docs/design/tokens.css
-resources/views/{components,pages,livewire,layouts}/
+resources/views/{components,pages,livewire,errors,mail,seo}/
 tests/{Unit,Feature,Browser}/
 ```

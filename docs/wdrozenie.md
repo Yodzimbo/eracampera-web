@@ -36,7 +36,7 @@ DEPLOY_PHP=/usr/local/bin/php
 
 Robi się raz, przed pierwszym uruchomieniem skryptu.
 
-1. **Panel home.pl.** PHP strony 8.5, z rozszerzeniami `pdo_pgsql`, `intl` i `gd`. Baza PostgreSQL: zakłada ją właściciel i sam ustala hasło. W ustawieniach SSL włącza wymuszenie HTTPS.
+1. **Panel home.pl.** PHP strony 8.5, z rozszerzeniami `pdo_pgsql`, `intl`, `gd` i `exif` (wymaga go `composer.json`). Baza PostgreSQL: zakłada ją właściciel i sam ustala hasło. W ustawieniach SSL włącza wymuszenie HTTPS.
 2. **`public_html/.htaccess`.** Blokuje pliki zaczynające się od `.ht`. Żądania po HTTP od razu przekierowuje na HTTPS, przed basic auth, żeby hasło nie szło otwartym tekstem: samo wymuszenie HTTPS w panelu tego nie robi. Basic auth działa tylko po HTTPS, z wyjątkiem `/.well-known/` (walidacja SSL). Wszystkie żądania przepisuje na `eracampera/public/`, a bezpośrednie wejście w `/eracampera/...` daje 403. Kopia na serwerze: `~/wp-archiwum-2026-12-22/`.
 3. **Konfiguracja środowiska** w katalogu aplikacji: szablon bez sekretów leży w `~/srodowisko-demo.txt`. Właściciel kopiuje go, wpisuje hasło bazy i generuje klucz: `/usr/local/bin/php artisan key:generate --force`. W demo: `APP_ENV=production`, `APP_DEBUG=false`, `SEARCH_INDEXING=false`, `VANYARD_TEST=true`, `MAIL_MAILER=log`, `QUEUE_CONNECTION=sync`, `SESSION_SECURE_COOKIE=true`, `LOG_STACK=daily`.
 4. **Wdrożenie z treściami startowymi:** `bash .github/scripts/deploy.sh <tag> --seed`. `--seed` uruchamia seedery z `DatabaseSeeder` (sezony, dodatki, FAQ, Księga, dane firmy, kampery, strony) bez konta obsługi. Przy kolejnych wersjach go nie podawaj.

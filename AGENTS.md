@@ -23,8 +23,9 @@ Czytaj tylko to, czego wymaga zadanie. Długie dokumenty czytaj fragmentami: naj
 | Adres, baza, polecenie, CI | `BACKWARD_COMPATIBILITY.md` |
 | Specyfikacja, backlog | `.ai/specs/product-brief.md`, `.ai/specs/backlog.md`; wdrożone w `.ai/specs/implemented/`, odrzucone w `.ai/specs/archive/` (nie stosuj ich) |
 | Etykiety, zgłoszenia, PR, odbiór | `SDLC.md` |
-| Kolejka zadań, praca równoległa, powrót checku do agenta | `.ai/workflows/implement-and-verify.md` (limit 2 strumienie autonomiczne, N = 2) |
-| Publikacja, wdrożenie | `docs/publikacja.md` |
+| Kolejka zadań, praca równoległa, powrót checku do agenta | `.ai/workflows/implement-and-verify.md` (najwyżej 2 strumienie autonomiczne, limit prób N = 2) |
+| Przegląd utrzymaniowy, drift dokumentacji | `.ai/workflows/weekly-maintenance.yaml`, raporty w `.ai/maintenance/` |
+| Publikacja, wdrożenie | `docs/publikacja.md` (lista na dzień publikacji), `docs/wdrozenie.md` (skrypt i serwer) |
 | Wydanie wersji (tag, GitHub Release) | `docs/wydania.md` |
 | Bezpieczeństwo, próby, model zagrożeń | `docs/security/zasady-prob.md` |
 | Skill `om-*` do zmiany | nie edytuj `.agents/skills/` ani `skills-lock.json`; zmiany dla projektu idą do `.ai/skills/<nazwa>/SKILL.md` |
@@ -48,7 +49,7 @@ Wzorcowy przykład całej funkcji to `Season`: `app/Models/Season.php`, `app/Pol
 
 - W trakcie pracy: `composer test` (baza: `docker compose up -d --wait`).
 - Przed „gotowe” uruchom i podaj wynik: `composer lint`, `bash .github/scripts/tokens.sh`, `composer coverage` (każda nowa funkcja ma 100% pokrycia), `npm run build`, a po zmianie widoku także `composer test:browser`.
-- Po zmianie `app/Http/Controllers/InquiryController.php` albo jego testów także `composer test:mutate` (każdy mutant zabity).
+- `composer test:mutate` (każdy mutant zabity) jest w bramce i w CI każdego PR; lokalnie uruchom go co najmniej po zmianie `app/Http/Controllers/InquiryController.php` albo jego testów.
 - Test kontroli dostępu sprawdza ścieżkę pozytywną, odmowę odczytu i odmowę zapisu cudzych danych, razem ze stanem danych po próbie.
 - `bash .github/scripts/agents-check.sh` po zmianie plików `AGENTS.md`.
 - Jeśli czegoś nie sprawdziłeś, napisz to wprost.
