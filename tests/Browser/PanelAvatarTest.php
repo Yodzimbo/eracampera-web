@@ -6,7 +6,7 @@ use App\Models\User;
 
 use function Pest\Laravel\actingAs;
 
-// Scenariusz: .ai/qa/panel/panel-001-bez-zewnetrznych-zasobow.md
+// Scenariusz: .ai/qa/panel/panel-004-bez-zewnetrznych-zasobow.md
 it('panel po zalogowaniu nie pobiera niczego spoza swojego adresu, także awatara (#113)', function () {
     actingAs(User::factory()->staff()->create(['name' => 'Obsługa Testowa']));
 

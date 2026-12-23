@@ -1,4 +1,4 @@
-# panel-001: Panel otwarty po zalogowaniu nie pobiera niczego z innych adresów, także awatara
+# panel-004: Panel otwarty po zalogowaniu nie pobiera niczego z innych adresów, także awatara
 
 - **Priorytet:** średni
 - **Rodzaj:** negatywny
