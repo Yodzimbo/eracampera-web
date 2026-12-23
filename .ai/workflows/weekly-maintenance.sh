@@ -114,6 +114,12 @@ cleanup_worktree() {
     [ -n "${WORKTREE:-}" ] && [ -d "$WORKTREE" ] || return 0
     log "Stan worktree przed usunięciem:"
     git -C "$WORKTREE" status --short --branch || true
+    # Niezacommitowane zmiany zostają do odzyskania (commity i tak są w gałęziach repozytorium).
+    if [ -n "$(git -C "$WORKTREE" status --porcelain 2>/dev/null)" ]; then
+        log "Worktree ma niezacommitowane zmiany, zostawiam go: $WORKTREE"
+        return 0
+    fi
+    # --force tylko z powodu plików ignorowanych (vendor/, node_modules/, public/build/).
     git -C "$REPO" worktree remove --force "$WORKTREE" || log "Nie usunąłem worktree $WORKTREE"
     git -C "$REPO" worktree prune
 }
