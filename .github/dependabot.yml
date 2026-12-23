@@ -32,6 +32,11 @@ updates:
     groups:
       npm-drobne:
         update-types: [minor, patch]
+    # Playwright 1.66 kończy `run-server` po zamknięciu stdin, a pestphp/pest-plugin-browser 5.3.0
+    # go zamyka (PR 122). Zdjąć po wydaniu wtyczki z poprawką (upstream #348, #350).
+    ignore:
+      - dependency-name: playwright
+        versions: [">=1.66.0"]
 
   # Akcje są przypięte do SHA z wersją w komentarzu; Dependabot aktualizuje oba.
   # Te PR-y zmieniają `.github/workflows/` albo `.github/actions/` (oba w CODEOWNERS),

@@ -25,8 +25,11 @@ class SetSecurityHeaders
         'Content-Security-Policy' => "frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self'",
     ];
 
-    /** Rok, bez `preload`: wpis na liście przeglądarek trudno potem cofnąć. */
-    private const string STRICT_TRANSPORT_SECURITY = 'max-age=31536000; includeSubDomains';
+    /**
+     * Rok, bez `preload`: wpis na liście przeglądarek trudno potem cofnąć. Bez `includeSubDomains`:
+     * poddomeny na hostingu (np. poczta) mogą nie mieć HTTPS, a przeglądarka pamięta nagłówek przez rok.
+     */
+    private const string STRICT_TRANSPORT_SECURITY = 'max-age=31536000';
 
     public function handle(Request $request, Closure $next): Response
     {

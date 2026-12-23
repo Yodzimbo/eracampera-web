@@ -20,5 +20,5 @@ it('każda odpowiedź ma nagłówki bezpieczeństwa', function (string $url) {
 
 it('Strict-Transport-Security jest tylko przy połączeniu HTTPS', function () {
     $this->get('http://localhost/')->assertHeaderMissing('Strict-Transport-Security');
-    $this->get('https://localhost/')->assertHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+    $this->get('https://localhost/')->assertHeader('Strict-Transport-Security', 'max-age=31536000');
 });
