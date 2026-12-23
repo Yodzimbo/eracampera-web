@@ -34,7 +34,7 @@ Jeden motyw: jasny (`color-scheme: light`). Ciemnego motywu nie ma.
 | `surface-alt` | `krem-200` | D36, D69 | stopka; tło komunikatu informacyjnego; rysunek na stronie 404 (#7) | pasy w środku strony (§4) |
 | `surface-raised` | `krem-50` | §4 | karty do działania (zapytanie, cena, rzut), pola formularza | zwykłe sekcje treści |
 | `ink` | `orzech-900` | D67 | cały tekst, ikony, zaznaczony checkbox | |
-| `ink-muted` | `orzech-600` | §2 | drobny tekst pomocniczy: przypisy, metadane, nadtytuły, podpisy zdjęć | tytuły, wartości w `key-facts`, ceny |
+| `ink-muted` | `orzech-600` | §2 | drobny tekst pomocniczy: przypisy, metadane, nadtytuły, podpisy zdjęć | tytuły, wartości w `<x-facts>`, ceny |
 | `ink-brand` | `rdza-700` | D70 | nazwa „Era Campera” przy logo (nagłówek, stopka), tekst w rdzy | zwykłe linki (te są w `ink` z rdzawym podkreśleniem) |
 | `action` | `rdza-600` | D35 | **tylko** przycisk wysłania zapytania („Sprawdź wolny termin”, „Wyślij zapytanie”, „Zapytaj o ten kamper”); podkreślenie `tlink`; linia osi kroków; kropkowane podkreślenie placeholderów; rysunek na stronie 404 (#7) | inne przyciski, tła sekcji, tekst |
 | `action-hover` | `rdza-700` | D35 | najechanie na przycisk zapytania | |
@@ -129,7 +129,7 @@ Zasady (pełne w `zasady-strony.md`):
 Cechy komponentów:
 - Wzór komunikatów (D73): błąd i brak sieci = ramka z ikoną i lewą krawędzią 4 px w kolorze stanu, tekst w `ink`; podpowiedź = pole `surface-alt` z ikoną „i”; „Co dalej” na potwierdzeniu = oś kroków jak „Cztery kroki” z ikoną sukcesu w `success` (DS-01, DS-04).
 - `btn`, `btn-dark` (strzałka przesuwa się 3 px przy najechaniu), `tlink`, `field` (błąd: `aria-invalid`), `check`, `kicker`, `credit`, karta `rounded-lg border-line bg-surface-raised`.
-- Brakujące komponenty: luki DS-02…DS-19 w `docs/design/mapa-ekranow.md` § 5; powstają przy S4 z tych tokenów.
+- Pozostałe komponenty, zbudowane z tych tokenów, opisuje `docs/design/komponenty.md`.
 
 ## Sprawdzanie w CI (D127)
 
@@ -143,8 +143,7 @@ Kod PHP w `app/` nie jest sprawdzany. Kolory manifestu (`WebAppController`) i pa
 
 Dostępność: `tests/Browser/AccessibilityTest.php` uruchamia axe na każdej stronie dla klienta (390 i 1440 px), w formularzu z błędami i w otwartym menu. Każde naruszenie, także drobne, zatrzymuje `Testy w przeglądarce`.
 
-## Do zrobienia przy wdrożeniu (S4)
+## Wdrożenie w aplikacji (S4)
 
-- Prototyp S4 dołącza `docs/design/tokens.css` zamiast własnego `@theme`.
-- Zamiany względem K2: `text-[#8F470E]` → `text-ink-brand`; `text-[1.75rem] lg:text-[3.5rem]` → `text-tagline`; rozmiary nazwy przy logo → `text-brand-name`; `border-accent` → `border-action`; `text-lead` → `text-body`; `lg:pt-[4.5rem]` → odstęp z `space-section`.
-- Sprawdzić renderem: `text-tagline` i `text-brand-name` to płynne skale (clamp), więc między 640 a 1280 px wychodzą trochę inne rozmiary niż progi w K2; nazwa w stopce ma osobny token `text-brand-footer` 24 px (D73).
+- Aplikacja dołącza `docs/design/tokens.css` w `resources/css/app.css`, bez własnego `@theme`.
+- Zamiany względem K2 są w widokach: `text-ink-brand`, `text-tagline`, `text-brand-name`, `border-action`, `text-body`, odstęp `space-section`. `text-tagline` i `text-brand-name` to płynne skale (clamp), więc między 640 a 1280 px wychodzą trochę inne rozmiary niż progi w K2; nazwa w stopce ma osobny token `text-brand-footer` 24 px (D73).

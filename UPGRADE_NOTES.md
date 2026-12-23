@@ -1,10 +1,10 @@
 # Instrukcje aktualizacji
 
-Każda wersja ma tu sekcję, gdy aktualizacja wymaga czegoś więcej niż zwykłego wdrożenia z `docs/publikacja.md` § 3. Sekcja opisuje zmiany niezgodne wstecznie (zob. `BACKWARD_COMPATIBILITY.md`), polecenia migracji i sposób cofnięcia.
+Każda wersja ma tu sekcję, gdy aktualizacja wymaga czegoś więcej niż zwykłego wdrożenia skryptem z `docs/wdrozenie.md` § 1. Sekcja opisuje zmiany niezgodne wstecznie (zob. `BACKWARD_COMPATIBILITY.md`), polecenia migracji i sposób cofnięcia.
 
 # 0.1.0 (2026-12-22)
 
-Pierwsza wersja. Wcześniejszego wydania nie ma, więc nie ma też z czego aktualizować: serwer stawia się od zera według `docs/publikacja.md`.
+Pierwsza wersja. Wcześniejszego wydania nie ma, więc nie ma też z czego aktualizować: serwer stawia się od zera według `docs/wdrozenie.md` § 2 i listy `docs/publikacja.md`.
 
 Instalacje zbudowane z `main` przed tą wersją (lokalne i testowe) wymagają trzech kroków.
 

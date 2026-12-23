@@ -40,7 +40,7 @@ Epik nadrzędny: **#31 Plan budowy strony EraCampera** (lista historii w kolejno
 
 | Historia | Przepływ / zasada | Zależy od |
 |---|---|---|
-| #19 Pełny cennik i warunki | F3, R02, R03 | #15 |
+| #19 Pełny cennik i warunki | F3, R02, R03 (dziś R09) | #15 |
 
 ### E5. Zapytanie
 
@@ -68,11 +68,11 @@ Epik nadrzędny: **#31 Plan budowy strony EraCampera** (lista historii w kolejno
 | #29 Działanie bez sieci i ikona na telefonie | F4 | #11, #26, #24 |
 | #30 Przygotowanie strony do publikacji | R07, R08 | wszystkie pozostałe |
 
-## Później (bez zgłoszeń)
+## Później
 
-Z briefu § 5 „Później”. Zgłoszenie powstaje, gdy pojawi się warunek z nawiasu.
+Z briefu § 5 „Później”. Zgłoszenia czekają na warunek z nawiasu; strony sezonowe zgłoszenia jeszcze nie mają.
 
-- Sekcja opinii (co najmniej 2 prawdziwe opinie). Razem z nią: ocena 1–5, opinia jako cytat, filtr z pustym wynikiem i pola opinii; lista w `docs/design/komponenty.md` „Odłożone do ekranu opinii (S12)”.
-- FAQ i instrukcje kamperów z API Vanyard (etap 3 Vanyard).
+- #76 Sekcja opinii (co najmniej 2 prawdziwe opinie). Razem z nią: ocena 1–5, opinia jako cytat, filtr z pustym wynikiem i pola opinii; lista w `docs/design/komponenty.md` „Odłożone do ekranu opinii (S12)”.
+- #78 FAQ i instrukcje kamperów z API Vanyard (etap 3 Vanyard).
 - Strony sezonowe i poradniki.
-- Kampery z Vanyard: zakres danych do ustalenia z właścicielem (D99).
+- #77 Kampery z Vanyard: zakres danych do ustalenia z właścicielem (D99).

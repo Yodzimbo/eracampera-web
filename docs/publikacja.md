@@ -26,15 +26,14 @@ Robi obsługa w panelu albo właściciel. Pełna lista jest w `docs/design/kryte
 - [ ] Logi: `LOG_STACK=daily` (albo `LOG_CHANNEL=daily`) i `LOG_DAILY_DAYS` od 1 do 90. `LOG_DAILY_DAYS` to liczba plików dziennych, a nie dni: plik powstaje tylko w dniu, w którym coś zapisano. Dlatego w cronie dodaj też codziennie, z katalogu aplikacji: `find storage/logs -maxdepth 1 -type f -name 'laravel*.log' -mtime +86 -delete`. Usuwa tylko pliki logów, najpóźniej 90 dni po wpisie. Po przejściu na `daily` usuń stary `storage/logs/laravel.log`, bo `daily` go nie czyści.
 - [ ] Serwer pośredni: jeśli przed aplikacją stoi pośrednik (load balancer, Cloudflare), dodaj jego adresy jako zaufane (`trustProxies` w `bootstrap/app.php`). Inaczej limit zapytań liczy wszystkich klientów jako jeden adres IP, a aplikacja nie widzi HTTPS.
 - [ ] PHP: `expose_php = Off`, żeby odpowiedzi nie miały nagłówka `X-Powered-By` z wersją PHP.
-- [ ] Pliki statyczne (`/build`, `/storage`) podaje serwer WWW, więc to on dokłada im te same nagłówki bezpieczeństwa co aplikacja: `X-Content-Type-Options: nosniff`, `Permissions-Policy` i `Referrer-Policy`. Ustawia się je w konfiguracji serwera WWW (wybór w fazie 24). Po wdrożeniu sprawdź nagłówki odpowiedzi jednego pliku z `/build/assets/` i jednego z `/storage/`, np. w narzędziach deweloperskich przeglądarki (zakładka Sieć).
+- [ ] Pliki statyczne (`/build`, `/storage`) podaje serwer WWW, więc to on dokłada im te same nagłówki bezpieczeństwa co aplikacja: `X-Content-Type-Options: nosniff`, `Permissions-Policy` i `Referrer-Policy`. Ustawia się je w konfiguracji serwera WWW (serwer opisuje `wdrozenie.md`). Po wdrożeniu sprawdź nagłówki odpowiedzi jednego pliku z `/build/assets/` i jednego z `/storage/`, np. w narzędziach deweloperskich przeglądarki (zakładka Sieć).
 - [ ] Kopia zapasowa: baza, `storage/app/public` (zdjęcia) i `storage/app/private/legal` (wzór umowy w PDF). Raz odtwórz kopię na próbę.
 
 ## 3. Wdrożenie
 
-- [ ] `composer install --no-dev --optimize-autoloader`, `npm ci`, `npm run build`.
-- [ ] `php artisan migrate --force`, `php artisan storage:link`.
-- [ ] Teksty startowe (tylko przy pierwszym wdrożeniu, nie nadpisują zmian z panelu): `php artisan db:seed --class=FaqItemSeeder` i `php artisan db:seed --class=HandbookChapterSeeder`.
-- [ ] `php artisan optimize`.
+- [ ] Wdrożenie skryptem z taga według `wdrozenie.md` § 1: paczka (`composer install --no-dev`, `npm run build`), `storage:link` i `migrate --force`.
+- [ ] Teksty startowe (tylko przy pierwszym wdrożeniu, nie nadpisują zmian z panelu): `php artisan db:seed --class=FaqItemSeeder` i `php artisan db:seed --class=HandbookChapterSeeder`. Pozostałych seederów (`deploy.sh --seed`, `wdrozenie.md` § 4) przy publikacji dla klientów nie uruchamiaj: dają dane przykładowe do demo, a ceny, kampery i dane firmy obsługa wpisuje w panelu.
+- [ ] Bez `php artisan optimize` i `config:cache`: PHP strony widzi inne ścieżki niż PHP w SSH (`wdrozenie.md` § 3).
 - [ ] Konto obsługi: przy pierwszym logowaniu panel każe dodać aplikację z kodami (D121). Kody zapasowe trzymaj poza telefonem. Gdy zginą i telefon, i kody: `php artisan staff:reset-two-factor {email}`.
 - [ ] `php artisan site:check` kończy się bez błędu.
 
