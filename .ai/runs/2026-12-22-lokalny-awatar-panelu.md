@@ -1,6 +1,6 @@
 # Lokalny awatar obsługi w panelu (#113)
 
-Status: in-progress
+Status: done
 Zgłoszenie: #113 (decyzja właściciela 22.12: lokalny awatar, polityka prywatności bez zmian, wydanie 0.1.1)
 Specyfikacja: brak (poprawka jednego miejsca: dostawca awatarów panelu)
 
@@ -14,3 +14,4 @@ Specyfikacja: brak (poprawka jednego miejsca: dostawca awatarów panelu)
 ## Dziennik
 
 - 2026-12-22: `LocalAvatarProvider` (inicjały dwóch pierwszych słów jak w domyślnym dostawcy Filament, wielkie litery, `htmlspecialchars` z `ENT_XML1`) i `defaultAvatarProvider()` w `AdminPanelProvider`. Testy: `tests/Feature/Filament/AvatarTest.php` (RED: 8 z 8 padało na adresie ui-avatars.com) i `tests/Browser/PanelAvatarTest.php` (bez poprawki pada na dwóch adresach ui-avatars.com: menu i widżet konta), scenariusz `.ai/qa/panel/panel-001-…`. Pułapka: `->filter()` na inicjałach wyrzucał cyfrę „0”, stąd `reject(=== '')` i przypadek „007 Agent”. Kolory jak przycisk „Zobacz …” (ciemny), nie rdzawy, bo rdza jest tylko dla zapytania (D35). Zostało: PR, przegląd (także Codexem w sesji głównej), odbiór.
+- 2026-12-23 (w PR kroku 25.3): PR 115 scalony 2026-12-22 (`c81b8fb`), poprawka weszła do `v0.1.1`. Zadanie zamknięte.

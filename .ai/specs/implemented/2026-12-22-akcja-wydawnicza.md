@@ -2,7 +2,7 @@
 
 - **Data:** 2026-12-22
 - **Zgłoszenie:** brak (faza 24: akcja do kolejnych wydań; zlecenie właściciela 2026-12-22)
-- **Status:** propozycja w PR 114, czeka na przegląd i decyzję właściciela
+- **Status:** wdrożona w PR 114 (scalenie 2026-12-22, `1857e74`); pierwsze wydanie akcją: `v0.1.1` (run 51079302971)
 
 ## 📝 TLDR
 

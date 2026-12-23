@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Wydanie wersji (spec .ai/specs/2026-12-22-akcja-wydawnicza.md, instrukcja docs/wydania.md).
+# Wydanie wersji (spec .ai/specs/implemented/2026-12-22-akcja-wydawnicza.md, instrukcja docs/wydania.md).
 # Ten sam skrypt podbija wersję w wydaniowym PR i sprawdza ją w workflow „Wydanie”.
 #
 # Użycie (z katalogu repozytorium):

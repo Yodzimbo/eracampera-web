@@ -1,6 +1,6 @@
 # Wydanie wersji
 
-Jak wydać kolejną wersję strony, np. 0.2.0. Wydanie to tag `vX.Y.Z` i GitHub Release z wpisem z `CHANGELOG.md`; do tagu można potem wrócić (`git checkout v0.2.0`). Wdrożenie na serwer to osobny krok (`docs/publikacja.md`). Zasady i powody: `.ai/specs/2026-12-22-akcja-wydawnicza.md`.
+Jak wydać kolejną wersję strony, np. 0.2.0. Wydanie to tag `vX.Y.Z` i GitHub Release z wpisem z `CHANGELOG.md`; do tagu można potem wrócić (`git checkout v0.2.0`). Wdrożenie na serwer to osobny krok (`docs/publikacja.md`). Zasady i powody: `.ai/specs/implemented/2026-12-22-akcja-wydawnicza.md`.
 
 Wersja ma postać `X.Y.Z`. `patch` (0.1.0 → 0.1.1) to same poprawki, `minor` (0.1.0 → 0.2.0) nowe funkcje, `major` (0.1.0 → 1.0.0) zmiany niezgodne wstecznie albo pierwsza publiczna wersja. Rodzaj wydania i zakres wybiera właściciel.
 
