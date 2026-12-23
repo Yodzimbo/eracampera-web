@@ -62,6 +62,7 @@ Frozen by: `tests/Feature/Pages/InquiryTest.php` (test „s05-4: zdanie o mailu 
 
 - Tekst jest w `lang/pl/inquiry.php` (`sent.mail`). Pierwsze zdanie zostaje w tym kluczu, drugie dostaje nowy klucz `sent.mail_fallback`, bo w widoku między nimi stoi pogrubiony adres (`resources/views/pages/inquiry-sent.blade.php:11`). Oba zdania w tym samym akapicie.
 - Kod limitu (`SendInquiryMail`), mail do klienta i kolejka bez zmian. Klucz `sent.mail` nie występuje w mailu, tylko na stronie.
+- Prototyp `prototypes/makiety/index.html:1140` ma jeszcze brzmienie „wysłaliśmy też na adres” i zostaje bez zmian: to zapis makiety z fazy projektowania, a obowiązujący tekst jest w `lang/pl/inquiry.php`.
 
 ## 📝 UI/UX
 
@@ -94,6 +95,6 @@ Jedna faza: nowe brzmienie zdania na potwierdzeniu.
 ### Phase 1: Zdanie o mailu bez obietnicy wysyłki
 
 1. **Charakteryzacja:** test „s05-4” w `tests/Feature/Pages/InquiryTest.php:60` już opisuje dzisiejsze brzmienie i warunek. Uruchom go na niezmienionym kodzie (zielony); nowego testu nie trzeba.
-2. **Zmiana:** nowe brzmienie `sent.mail` i nowy klucz `sent.mail_fallback` w `lang/pl/inquiry.php`, drugi napis w tym samym akapicie i w tej samej linii widoku `resources/views/pages/inquiry-sent.blade.php` (inaczej `assertSeeText` na całych zdaniach trafi na inny odstęp po kropce). Zaktualizuj test „s05-4” do scenariuszy z delty: oba zdania przy e-mailu, brak obu bez e-maila. Dodaj test scenariusza „Ponad limit potwierdzeń”: wyczerp limit tak jak test T-06 (`tests/Feature/Jobs/SendInquiryMailTest.php:297`, trzy razy `handle()` potwierdzenia na ten sam adres), pokaż potwierdzenie czwartego zapytania i porównaj akapit z pierwszym, potem uruchom zadanie czwartego i sprawdź, że do klienta nic nie wyszło. Bez kopiowania prywatnego klucza limitu do testu.
+2. **Zmiana:** nowe brzmienie `sent.mail` i nowy klucz `sent.mail_fallback` w `lang/pl/inquiry.php`, drugi napis w tym samym akapicie i w tej samej linii widoku `resources/views/pages/inquiry-sent.blade.php` (inaczej `assertSeeText` na całych zdaniach trafi na inny odstęp po kropce). Zaktualizuj test „s05-4” do scenariuszy z delty: oba zdania przy e-mailu, brak obu bez e-maila. Dodaj test scenariusza „Ponad limit potwierdzeń”: wyczerp limit tak jak test T-06 (`tests/Feature/Jobs/SendInquiryMailTest.php:317`, trzy razy `handle()` potwierdzenia na ten sam adres), pokaż potwierdzenie czwartego zapytania i porównaj akapit z pierwszym, potem uruchom zadanie czwartego i sprawdź, że do klienta nic nie wyszło. Bez kopiowania prywatnego klucza limitu do testu.
 3. **Przeglądarka:** popraw asercję w `tests/Browser/InquiryTest.php:95` na nowe brzmienie. Sprawdź `composer test`, `composer test:browser`, `composer lint`, `composer coverage`, `bash .github/scripts/tokens.sh`, `npm run build`. `composer test:mutate` niepotrzebny: `InquiryController` się nie zmienia.
 4. **Po odbiorze:** przenieś tę specyfikację do `.ai/specs/implemented/` ostatnim commitem PR implementacji, przed scaleniem (zasada 11 w `SDLC.md`).
