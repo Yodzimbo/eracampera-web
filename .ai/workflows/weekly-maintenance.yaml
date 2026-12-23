@@ -1,7 +1,9 @@
 # Workflow utrzymaniowy raz w tygodniu (faza 25, krok 25.5). Bez Cezara (D161, D214):
 # graf w formacie Cezara (version 2) z kursu, uruchamiany z Claude Code w repo/.
 # Uruchomienie: sesja Claude Code w repo/, prompt „Przeprowadź zgodnie z workflow
-# .ai/workflows/weekly-maintenance.yaml”. Agent prowadzący wykonuje węzły po kolei według
+# .ai/workflows/weekly-maintenance.yaml”. Co tydzień (poniedziałek 8:00) robi to timer systemd użytkownika
+# przez .ai/workflows/weekly-maintenance.sh: claude -p w osobnym worktree, tryb dontAsk z listą narzędzi
+# w weekly-maintenance.settings.json (D222, D223). Agent prowadzący wykonuje węzły po kolei według
 # `edges`; każdy węzeł `agent` to osobny subagent w świeżym kontekście, węzeł `check` to komenda.
 # Zmiany względem szablonu kursu:
 # - komendy Node zamienione na komendy projektu (check kontekstu, testy, jscpd, Larastan);
