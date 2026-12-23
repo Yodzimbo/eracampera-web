@@ -28,10 +28,12 @@ WM_REF="${WM_REF:-origin/main}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(git -C "$SCRIPT_DIR" rev-parse --show-toplevel)"
 # Główny katalog repozytorium (także gdy skrypt wywołano z innego worktree).
-REPO="$(cd "$(git -C "$REPO" rev-parse --git-common-dir)/.." && pwd)"
+REPO="$(dirname "$(git -C "$REPO" rev-parse --path-format=absolute --git-common-dir)")"
 STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/eracampera/weekly-maintenance"
 WORK_ROOT="${XDG_CACHE_HOME:-$HOME/.cache}/eracampera/weekly-maintenance"
 UNIT_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
+# Przebieg bez nadzoru potrzebuje długiego tokenu (`claude setup-token`); zwykłe logowanie wygasa po kilku dniach.
+TOKEN_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/eracampera/weekly-maintenance.token"
 
 # Timer systemd nie dostaje PATH z powłoki: claude jest w ~/.local/bin, codex w ~/.npm-global/bin.
 export PATH="$HOME/.local/bin:$HOME/.npm-global/bin:/usr/local/bin:/usr/bin:/bin:${PATH:-}"
@@ -67,6 +69,8 @@ Type=oneshot
 ExecStart=/usr/bin/env bash $REPO/.ai/workflows/weekly-maintenance.sh run
 TimeoutStartSec=4h
 Nice=10
+# Token z \`claude setup-token\` (CLAUDE_CODE_OAUTH_TOKEN=...), plik tylko dla właściciela, poza repozytorium.
+EnvironmentFile=-$TOKEN_FILE
 EOF
     cat > "$UNIT_DIR/$UNIT.timer" <<EOF
 [Unit]
@@ -82,6 +86,7 @@ EOF
     systemctl --user daemon-reload
     systemctl --user enable --now "$UNIT.timer"
     systemctl --user list-timers "$UNIT.timer" --no-pager
+    [ -f "$TOKEN_FILE" ] || log "Brak $TOKEN_FILE: uruchom claude setup-token i zapisz tam CLAUDE_CODE_OAUTH_TOKEN=<token> (chmod 600)."
 }
 
 uninstall_units() {
@@ -138,6 +143,7 @@ run_agent() {
     log "Start claude -p (dontAsk, ustawienia: .ai/workflows/weekly-maintenance.settings.json)"
     (cd "$WORKTREE" && claude -p "$prompt" \
         --permission-mode dontAsk \
+        --strict-mcp-config \
         --settings "$WORKTREE/.ai/workflows/weekly-maintenance.settings.json" \
         --output-format text)
 }
