@@ -92,7 +92,7 @@ it('s03-11, s05-4, s05-6: dwa szybkie kliknięcia i odświeżenie to jedno zapyt
     $page->script('const button = document.querySelector("button[type=submit]"); button.click(); button.click();');
     $page->assertSee('Dziękujemy, zapytanie dotarło.');
 
-    $page->refresh()->assertSee('Dziękujemy, zapytanie dotarło.')->assertSee('wysyłamy też na adres anna@example.com.');
+    $page->refresh()->assertSee('Dziękujemy, zapytanie dotarło.')->assertSee('powinny przyjść też na adres anna@example.com. Jeśli mail nie dotrze');
     expect(Inquiry::query()->count())->toBe(1);
 
     $page->back()->assertPathIs('/zapytanie')->wait(1)->assertValue('#pole-name', '')->assertValue('#pole-email', '');

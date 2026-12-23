@@ -5,6 +5,7 @@ Extends: .ai/specs/implemented/2026-12-17-maile-i-usuwanie-danych.md
 
 - **Data:** 2026-12-23
 - **Zgłoszenie:** #101
+- **Status:** wdrożona w PR 140 (odbiór QA agenta na polecenie właściciela 2026-12-23, `QA head: 5f716e1`, PASS)
 
 ## 📝 TLDR
 

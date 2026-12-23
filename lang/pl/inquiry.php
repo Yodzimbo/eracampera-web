@@ -116,7 +116,8 @@ return [
         'term' => 'Termin',
         'people' => 'Osoby',
         'contact' => 'Kontakt',
-        'mail' => 'Podsumowanie zapytania i te kroki wysyłamy też na adres',
+        'mail' => 'Podsumowanie zapytania i te kroki powinny przyjść też na adres',
+        'mail_fallback' => 'Jeśli mail nie dotrze, nic straconego: zapytanie mamy i odpiszemy.',
     ],
 
     // Mail do klienta. Reszta tekstów jest ta sama co na potwierdzeniu.

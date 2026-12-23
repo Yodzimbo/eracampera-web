@@ -1,6 +1,6 @@
 # Workflow utrzymaniowy raz w tygodniu (faza 25, krok 25.5)
 
-Status: in-progress
+Status: done
 
 Cele: zapisać w repozytorium workflow `weekly-maintenance` z kursu (audyt tygodnia, drift dokumentacji, check kontekstu, zależności, martwy kod, verify) dopasowany do projektu Laravel, bez Cezara. Potem pierwszy przebieg ręczny (25.6), przegląd PR-ów z przebiegu (25.7) i cotygodniowe uruchamianie (25.8).
 
@@ -12,3 +12,4 @@ Cele: zapisać w repozytorium workflow `weekly-maintenance` z kursu (audyt tygod
 - 2026-12-23 (przegląd Codexem PR 138, REQUEST_CHANGES): przyjęte: reguły dopasowują tylko początek polecenia (`git push origin maintenance/x main` wypchnęłoby `main`), więc hook `weekly-maintenance-guard.sh` przepuszcza push tylko w jednej postaci; zapis tylko w worktree, bez `.claude/`, `.agents/`, `.codex/`, `.mcp.json`, `.ai/workflows/`, `.github/workflows/`; odczyt bez katalogów z poświadczeniami w `~`; bez `cat`/`grep`/`head`/`tail`/`sed` w Bashu (narzędzia Read i Grep respektują `deny`); `git fetch origin`, bez `npm install`. Odrzucone z uzasadnieniem w PR: `docker compose up` (robi go skrypt przed startem agenta, baza stoi przez cały przebieg), propagacja uprawnień do subagentów (dziedziczą tryb i reguły rodzica, a tworzenie agentów w `.claude/` jest teraz zakazane).
 - 2026-12-23 (próba odmów po poprawkach): hook blokuje `git push origin maintenance/x main` i `--force-with-lease`, odczyt w `~/.config` i zapis poza worktree albo w `.claude/` odrzucone, zapis w worktree działa. Reguły `Write(...)` usunięte: Claude Code dopasowuje ścieżki tylko w `Edit(...)`, który obejmuje wszystkie narzędzia edycji. `cat` w katalogu roboczym przechodzi przez wbudowaną listę poleceń tylko do odczytu.
 - 2026-12-23 (przegląd Codexem PR 138, runda 2, REQUEST_CHANGES): przyjęte: sprzątanie nie usuwa worktree z niezacommitowanymi zmianami (zostaje do odzyskania, `--force` tylko przez pliki ignorowane). Odrzucone: `Edit(./**)` obejmuje kod aplikacji celowo (`dead-code` usuwa kod, `dependencies` go poprawia); blocker bramki to środowisko Codexa (sandbox bez `/tmp` i `vite`), PR nie zmienia kodu aplikacji, bramkę robi CI. Zostało: decyzja właściciela o odrzuceniach, scalenie, token, `install`.
+- 2026-12-23 (zamknięcie w PR implementacji #101): krok 25.8 gotowy, PR 138 scalony (`a81e39c`), timer `weekly-maintenance` włączony. Zadanie zamknięte.

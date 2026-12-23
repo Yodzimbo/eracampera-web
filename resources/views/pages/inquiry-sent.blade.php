@@ -8,7 +8,7 @@
                 <x-next-steps />
                 <p class="mt-8">{{ __('inquiry.other_term') }}</p>
                 @if ($inquiry?->email)
-                    <p class="mt-4 wrap-anywhere">{{ __('inquiry.sent.mail') }} <strong class="font-semibold">{{ $inquiry->email }}</strong>.</p>
+                    <p class="mt-4 wrap-anywhere">{{ __('inquiry.sent.mail') }} <strong class="font-semibold">{{ $inquiry->email }}</strong>. {{ __('inquiry.sent.mail_fallback') }}</p>
                 @endif
             </div>
             <div class="min-w-0 lg:col-span-5">
