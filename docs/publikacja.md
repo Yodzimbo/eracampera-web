@@ -1,6 +1,6 @@
 # Publikacja strony
 
-Lista na dzień, w którym strona trafia na serwer. Wybór hostingu i samo wdrożenie to osobny krok (faza 24). Lista zbiera uwagi z zadań #22–#30.
+Lista na dzień, w którym strona trafia na serwer. Samo wdrożenie (skrypt, pierwsze wdrożenie, pułapki serwera) opisuje [`wdrozenie.md`](wdrozenie.md). Lista zbiera uwagi z zadań #22–#30.
 
 Najpierw na serwerze: `php artisan site:check`. Polecenie wypisuje braki, które widać z aplikacji: ustawienia `.env` (także logi i adres Vanyard), dokumenty prawne bez zatwierdzenia, puste albo przykładowe dane w panelu, tekst roboczy na stronach z mapy witryny (s00-7) i zapytania, z których dane osobowe powinny już zniknąć. Kończy się błędem, dopóki coś znajduje. Wszystko poniżej sprawdza człowiek.
 
