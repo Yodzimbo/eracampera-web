@@ -10,6 +10,7 @@
 /AGENTS.md           @Yodzimbo
 /.github/workflows/  @Yodzimbo
 /.github/actions/    @Yodzimbo
+/.github/scripts/    @Yodzimbo
 /.github/CODEOWNERS  @Yodzimbo
 
 # Poza wzorem z kursu: nadpisania skilli, konfiguracja procesu agentów i przypięta wersja skilli.
