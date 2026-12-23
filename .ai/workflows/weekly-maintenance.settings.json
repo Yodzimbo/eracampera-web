@@ -88,7 +88,9 @@
       "Bash(cut *)",
       "Bash(date*)",
       "Bash(mkdir -p *)",
-      "Bash(jq *)"
+      "Bash(jq *)",
+      "Bash(echo *)",
+      "Bash(printf *)"
     ],
     "deny": [
       "Bash(git push --force*)",
