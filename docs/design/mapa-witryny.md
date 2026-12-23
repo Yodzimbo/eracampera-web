@@ -22,11 +22,11 @@ Oznaczenia: **[PROPOZYCJA]** to wybór agenta, który zatwierdza właściciel; *
 | `/o-nas/` | O nas | treść `o-nas.md` | Strony | z pamięci podręcznej | tak |
 | `/kontakt/` (`#dojazd`) | Kontakt, dojazd, dane firmy i przycisk do `/zapytanie/`, bez formularza [DECYZJA D13] | treść `kontakt.md` | Ustawienia | **zawsze** (telefon, adres, dojazd) | tak |
 | `/ksiega-pokladowa/` (`#toaleta`…`#awaria`) | Księga Pokładowa, 10 rozdziałów | treść `ksiega-pokladowa.md` | Księga | **zawsze** | tak |
-| `/ogolne-warunki-najmu/` (`#wzor-umowy`, `#par-1`…), `/regulamin/`, `/polityka-prywatnosci/`, `/polityka-cookies/`; `/wzor-umowy-najmu/` to plik PDF do pobrania (D66) | Dokument prawny (jeden szablon) | projekty, czekają na prawnika | Dokumenty | nie | tylko zatwierdzone |
-| `/offline` | Strona offline (fallback PWA) | brak, do napisania w S3.2 | Ustawienia | **zawsze** | nie |
-| (każdy inny) | 404 | brak, do napisania w S3.2 | Ustawienia | — | nie |
+| `/ogolne-warunki-najmu/` (`#wzor-umowy`, `#par-1`…), `/regulamin/`, `/polityka-prywatnosci/`, `/polityka-cookies/`; `/wzor-umowy-najmu/` to plik PDF do pobrania (D66) | Dokument prawny (jeden szablon) | projekty, czekają na prawnika | Dokumenty | z pamięci podręcznej | tylko zatwierdzone |
+| `/offline` | Strona offline (fallback PWA) | w `lang/pl/pwa.php` | Ustawienia | **zawsze** | nie |
+| (każdy inny) | 404 | w `resources/views/errors/404.blade.php` | Ustawienia | — | nie |
 
-Pliki techniczne: `/sitemap.xml`, `/robots.txt`, `/manifest.webmanifest`, service worker. Przekierowania 301 ze starych adresów WordPressa (np. `/home/` → `/`, `/catalog/` → `/kampery/`) wymagają listy adresów z obecnej strony **[PYTANIE]**.
+Pliki techniczne: `/sitemap.xml`, `/robots.txt`, `/manifest.webmanifest`, service worker. Przekierowań 301 ze starych adresów WordPressa nie robimy (D122): stara strona nie była publiczna, więc wyszukiwarka nie zna żadnego jej adresu.
 
 ## 2. Nawigacja
 
@@ -46,8 +46,6 @@ Pliki techniczne: `/sitemap.xml`, `/robots.txt`, `/manifest.webmanifest`, servic
 **Skróty PWA** (menu ikony na telefonie, #29): Księga Pokładowa, Telefon, Dojazd. Ikona otwiera Księgę. Skrót nie może sam zadzwonić, więc „Telefon” prowadzi na `/kontakt/`.
 
 ## 3. Cele przycisków (kontrakt linków)
-
-Aktualizacja kontraktu ze spec strony głównej (Q6): cel `/kontakt/#formularz` zastępuje `/zapytanie/` z kryterium.
 
 | Przycisk | Gdzie | Cel | Kryterium w formularzu |
 |---|---|---|---|
@@ -120,14 +118,14 @@ Wdrożone w #19 (panel: „Sezony i ceny”).
 | Minimalna liczba dób | liczba | `__MIN_DNI_*__` |
 | Ceny per kamper | brak | jedna cena sezonowa dla całej floty [DECYZJA D14] |
 
-„Cena od” na kartach i **przykład tygodnia „do zapłaty razem”** w cenniku są **liczone** z sezonów, opłaty serwisowej i dodatków, a nie wpisywane ręcznie. Dzięki temu zmiana ceny działa wszędzie.
+„Cena od” na kartach i **przykład tygodnia „do zapłaty razem”** w cenniku są **liczone** z sezonów i opłaty serwisowej, a nie wpisywane ręcznie. Dodatki nie wchodzą w „Razem”: przykład podaje je osobnym wierszem „+ dodatki, jeśli wybierzesz”. Dzięki temu zmiana ceny działa wszędzie.
 
 ### 4.4 Wyposażenie w cenie i dodatki
 
 Wdrożone w #19 (panel: „W cenie najmu” i „Dodatki płatne”). Bez ikony, zdjęcia i zawartości pakietu: prototyp ich nie pokazuje. Zamiast „aktywny” jest status szkic / opublikowany.
 
-- **Wyposażenie w cenie** (lista): nazwa, ikona, kolejność. Używane w S05, Cenniku i karcie kampera. Sprzeczność „pokrowce na materace” zostaje w lista placeholderów.
-- **Dodatki płatne:** nazwa, opis, cena, jednostka (za komplet / os., za dobę, za wynajem), zdjęcie z opisem alternatywnym (alt), zawartość pakietu (lista), aktywny, kolejność. Teraz: pościel z ręcznikami, rowery, ewentualnie ekspres. Pakiety z S05 („Kawiarnia w podróży” itd.) mają ten sam model, a ich zawartość czeka na decyzję.
+- **Wyposażenie w cenie** (lista): nazwa, kolejność. Używane w S05, Cenniku i karcie kampera. Sprzeczność „pokrowce na materace” zostaje w lista placeholderów.
+- **Dodatki płatne:** nazwa, opis, cena, jednostka (za komplet / os., za dobę, za wynajem), status, kolejność. Teraz: pościel z ręcznikami, rowery, ewentualnie ekspres. Pakiety z S05 („Kawiarnia w podróży” itd.) mają ten sam model, a ich zawartość czeka na decyzję.
 
 ### 4.5 Kampery
 
@@ -217,7 +215,6 @@ Treść, imię, kamper, kierunek podróży, ocena, źródło (np. Google), zgoda
 ### 4.12 Pozostałe
 
 - **Media:** każde zdjęcie ma wymagany tekst alternatywny; pole „opis zdjęcia do zrobienia” zostaje, dopóki nie ma prawdziwego zdjęcia.
-- **Przekierowania 301:** z → do, dla migracji z WordPressa.
 - **Użytkownicy panelu:** konta obsługi; role ustalimy w fazie 05.
 
 ## 5. Formularz zapytania
@@ -249,4 +246,4 @@ Rozstrzygnięte 2026-12-09: formularz (D13), ceny per kamper (D14), retencja log
 
 1. ~~Klucze cech z Vanyard~~: niepotrzebne w formularzu (L06, D84).
 2. ~~Dodatki w zapytaniu~~: formularz o nie nie pyta (L15), klient pisze o nich w wiadomości.
-3. **Stare adresy WordPressa:** które są publiczne i zaindeksowane? Potrzebne do przekierowań 301 przy wdrożeniu (po sprincie).
+3. ~~Stare adresy WordPressa~~: przekierowań 301 nie robimy, stara strona nie była publiczna (D122).

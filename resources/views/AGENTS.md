@@ -12,6 +12,6 @@ Dotyczy `resources/views/`, komponentów Blade (`app/View/`) i tekstów w `lang/
 
 ## Po zmianie
 
-- Obejrzyj stronę w przeglądarce przy 390 i 1440 px: bez przewijania w bok i bez błędów w konsoli.
+- Obejrzyj stronę w przeglądarce przy 320, 360, 390 i 1440 px: bez przewijania w bok i bez błędów w konsoli.
 - `npm run build`, potem `composer test:browser`. Sprawdza też dostępność każdej strony (axe).
 - Ważna ścieżka użytkownika ma test w `tests/Browser/`.

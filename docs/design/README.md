@@ -22,7 +22,7 @@ Brief: `.ai/specs/product-brief.md`. Klikalny prototyp: `prototypes/makiety/`.
 4. Mapa witryny: `App\View\SitemapPages` (albo świadomie poza nią, jak strony z `noindex`).
 5. Działanie bez sieci: `App\View\OfflinePages` albo wyjątek w `WebAppTest` (`engineering-standards.md` § 2).
 6. Test strony z numerami kryteriów; test dostępności (`tests/Browser/AccessibilityTest.php`) obejmuje każdą stronę z listy publicznych adresów.
-7. Podgląd przy 390 i 1440 px, `bash .github/scripts/tokens.sh`.
+7. Podgląd przy 320, 360, 390 i 1440 px, `bash .github/scripts/tokens.sh`.
 
 ## Oznaczenia
 

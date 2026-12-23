@@ -54,9 +54,13 @@ Kod po angielsku, teksty i adresy stron po polsku. Jedno pojęcie ma jedną nazw
 | `app/Actions` | operacje biznesowe, jedna klasa na operację, metoda `handle()` |
 | `app/Data` | niezmienne obiekty danych (`readonly`) przekazywane między warstwami |
 | `app/Enums` | statusy i typy |
+| `app/Rules` | własne reguły walidacji |
+| `app/Jobs` | zadania w kolejce: wysyłka do Vanyard i maile |
+| `app/Mail` | treść maili |
 | `app/Integrations/Vanyard` | jedyne miejsce, które zna Vanyard |
 | `app/Livewire` | komponenty strony jako klasy z osobnym widokiem |
 | `app/Http/Controllers` | strony bez stanu: pobierz dane, zwróć widok |
+| `app/View` | teksty i dane strony złożone dla widoku (np. `PricingPage`), komponenty Blade w `app/View/Components` |
 | `app/Filament/Resources` | panel, układ generowany przez Filament 5 |
 | `resources/views/components` | wspólne elementy wyglądu |
 | `resources/views/pages` | widoki stron |
@@ -110,7 +114,7 @@ Komponenty Livewire zapisujemy jako klasy, nie w jednym pliku z widokiem: Larast
 - **Uprawnienia:** każdy model w panelu ma politykę dostępu, a tryb ścisły Filamenta jest włączony. Polityki treści dziedziczą po `StaffPolicy`. Bez niego brak polityki oznacza zgodę. Własne akcje w panelu sprawdzają uprawnienia same.
 - **Formularz:** limit wysyłek z jednego adresu i ochrona przed spamem; ukryte pole i najwyżej 5 zapytań w 10 minut z adresu IP. Zatrzymany klient widzi numer telefonu, nie fałszywe potwierdzenie. Potwierdzenie mailem idzie najwyżej 3 razy na godzinę na ten sam adres e-mail (bez względu na wielkość liter); ponad limit zapytanie zapisuje się i trafia do obsługi, tylko bez maila do klienta, a strona wygląda tak samo (`SendInquiryMail`, #90).
 - **Dane klientów:** nie trafiają do logów ani komunikatów błędów. Treść wyjątku bazy zawiera zapisywane wartości, więc logujemy tylko jego klasę i kod, jak w `InquiryForm`. Po 90 dniach zadanie w harmonogramie je anonimizuje.
-- **Treść z panelu:** HTML z edytora zawsze przechodzi przez oczyszczanie. `{!! !!}` tylko w jednym komponencie, który to robi.
+- **Treść z panelu:** HTML z edytora zawsze przechodzi przez oczyszczanie. `{!! !!}` z treścią z panelu albo od klienta w HTML-u nigdy. Dozwolone miejsca to tylko: stałe ścieżki SVG zapisane w komponencie (`components/status-icon`), prolog XML mapy strony (`seo/sitemap`) i szablony maili tekstowych (`mail/inquiry-copy`, `mail/inquiry-confirmation-text`), gdzie zamiana znaków na encje zepsułaby zwykły tekst. Nowe miejsce dopisuje się tu za zgodą właściciela.
 - **Pliki:** tylko obrazy dozwolonych typów, z limitem rozmiaru i wymaganym tekstem alternatywnym. Zdjęcia z panelu zapisuje akcja `StorePhoto` (WebP, do 2000 px, bez danych z aparatu). Pole pliku przyjmuje tylko nowe pliki i te, które już należą do rekordu. Wzór: `PhotoFields` i interfejs `HasPhotos`. Wyjątek: PDF wzoru umowy, na dysku prywatnym (`LegalDocumentForm`).
 - **Pamięć urządzenia:** bez sieci działają tylko strony z listy w `OfflinePages`. Strona z danymi klienta nigdy na nią nie trafia, a każda nowa publiczna trasa musi być dopisana do listy albo do wyjątków w `WebAppTest`.
 - **Sekrety:** tylko w `.env` i na serwerze. W `.env.example` są nazwy bez wartości.
@@ -119,7 +123,7 @@ Komponenty Livewire zapisujemy jako klasy, nie w jednym pliku z widokiem: Larast
 
 | Co | Wymaganie |
 |---|---|
-| Testy | nowy kod funkcji ma 100% pokrycia testami, liczone dla zmienionych plików |
+| Testy | 100% pokrycia całego `app/` przez testy Unit i Feature (`composer coverage`, `--min=100`), więc także dla nowego kodu funkcji |
 | Baza w testach | prawdziwy PostgreSQL, nie SQLite |
 | Vanyard w testach | zawsze udawany; test nie łączy się z siecią |
 | Kryteria ekranów | test ma w nazwie numer kryterium, np. `s03-5` |
@@ -149,7 +153,7 @@ Komponenty Livewire zapisujemy jako klasy, nie w jednym pliku z widokiem: Larast
 3. Akcja z testem.
 4. Polityka dostępu i zasób w panelu z testem uprawnień.
 5. Trasa, kontroler albo komponent Livewire, widok z istniejących komponentów. Strona z menu lub stopki: nazwa trasy taka jak w `App\View\Navigation`, wtedy link pojawi się sam.
-6. Test strony z numerami kryteriów, potem podgląd przy 390 i 1440 px.
+6. Test strony z numerami kryteriów, potem podgląd przy 320, 360, 390 i 1440 px.
 
 Wzorem będzie pierwszy kompletny przykład: `Season` (sezony i ceny), dodany przy wdrażaniu tych standardów.
 
@@ -157,13 +161,13 @@ Wzorem będzie pierwszy kompletny przykład: `Season` (sezony i ceny), dodany pr
 
 ```
 app/
-  Actions/  Data/  Enums/  Models/  Policies/
+  Actions/  Data/  Enums/  Jobs/  Mail/  Models/  Policies/  Rules/  View/
   Filament/Resources/<Pojęcie>/
   Http/Controllers/
   Integrations/Vanyard/
   Livewire/
 lang/pl/
 resources/css/app.css        tokeny z docs/design/tokens.css
-resources/views/{components,pages,livewire,layouts}/
+resources/views/{components,pages,livewire,errors,mail,seo}/
 tests/{Unit,Feature,Browser}/
 ```

@@ -10,7 +10,7 @@ Czytają je ludzie i skille `om-code-review` oraz `om-auto-review-pr`. Zasady pi
 4. **Poprawność i testy.**
 5. **Czytelność i zgodność ze standardami.**
 
-Przed oceną uruchom sprawdzenia z `.ai/agentic.config.json`: `npm run build`, `composer lint`, `bash .github/scripts/tokens.sh`, `composer coverage`. Przy zmianie widoku także `composer test:browser`.
+Przed oceną uruchom sprawdzenia z `.ai/agentic.config.json`: `npm run build`, `composer lint`, `bash .github/scripts/tokens.sh`, `composer coverage`, `composer test:mutate`. Przy zmianie widoku także `composer test:browser`.
 
 ## Waga uwagi
 
@@ -34,7 +34,7 @@ Uwaga ma podawać plik, linię, skutek i propozycję poprawki. Nie zgłaszaj teg
 - Widok nie pyta bazy. Dane przygotowuje kontroler albo komponent.
 - Livewire jest tylko tam, gdzie strona reaguje bez przeładowania. Strona bez formularza nie ładuje jego skryptów.
 - Teksty są w `lang/pl`, kolory i odstępy z `docs/design/tokens.css`, liczby z panelu.
-- `{!! !!}` występuje tylko w komponencie, który oczyszcza HTML.
+- `{!! !!}` występuje tylko w miejscach z listy w `.ai/specs/engineering-standards.md` („Treść z panelu”); każde inne użycie to błąd.
 - Brak przewijania w bok przy 320, 360, 390 i 1440 px. Działa klawiatura i widać fokus.
 - Jest stan pusty, tak jak w cenniku bez sezonów.
 

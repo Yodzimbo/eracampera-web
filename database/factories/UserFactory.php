@@ -36,16 +36,6 @@ class UserFactory extends Factory
     }
 
     /**
-     * Indicate that the model's email address should be unverified.
-     */
-    public function unverified(): static
-    {
-        return $this->state(fn (array $attributes) => [
-            'email_verified_at' => null,
-        ]);
-    }
-
-    /**
      * Konto obsługi z dostępem do panelu i z dodaną aplikacją z kodami, bez której panel nic nie pokaże (D121).
      */
     public function staff(): static
