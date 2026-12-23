@@ -7,3 +7,4 @@ Cele: na `/zapytanie/wyslano` zdanie o mailu bez obietnicy wysyłki, takie samo 
 Specyfikacja: `.ai/specs/2026-12-23-zdanie-o-mailu-po-wyslaniu.md`
 
 - 2026-12-23: test s05-4 na starym kodzie zielony (charakteryzacja), potem czerwony z nowym brzmieniem; nowy test „ponad limit” czerwony na akapicie. Zmiana: `sent.mail` z nowym brzmieniem, nowy klucz `sent.mail_fallback` w tej samej linii akapitu (jedna spacja po kropce, inaczej `assertSeeText` na całym zdaniu nie trafia). Limit wyczerpany przez `handle()` jak w T-06, bez kopiowania klucza limitu do testu. Asercja w `tests/Browser/InquiryTest.php` na nowe brzmienie. Prototyp `prototypes/makiety/` zostaje ze starym tekstem (spec § Architecture). Zostało: bramka, PR, przegląd.
+- 2026-12-23: zamknięte dzienniki `weekly-maintenance` (krok 25.8, PR 138), `poprawki-po-audycie-tygodnia` (PR 136) i `rotacja-wnioskow` (PR 137): `Status: done` i linia zamykająca. Zostało: bramka, PR, przegląd.
