@@ -2,12 +2,17 @@
 
 declare(strict_types=1);
 
+use App\Enums\InquiryRecipient;
+use App\Jobs\SendInquiryMail;
 use App\Livewire\InquiryForm;
 use App\Models\CompanySettings;
 use App\Models\Inquiry;
 use App\Models\RentalTerms;
+use Illuminate\Mail\Transport\ArrayTransport;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Str;
 use Livewire\Livewire;
 
 it('s04-1, s04-6, s03-16: pokazuje formularz od pola „Kamper”, trzy kroki i telefon', function () {
@@ -58,12 +63,32 @@ it('s05-1, s05-2, s05-5, s05-8: potwierdzenie ma trzy kroki i podsumowanie, bez 
 });
 
 it('s05-4: zdanie o mailu jest tylko wtedy, gdy klient podał e-mail', function () {
-    $sentence = 'Podsumowanie zapytania i te kroki wysyłamy też na adres';
+    $sentence = 'Podsumowanie zapytania i te kroki powinny przyjść też na adres';
+    $fallback = 'Jeśli mail nie dotrze, nic straconego: zapytanie mamy i odpiszemy.';
     $withEmail = Inquiry::factory()->create();
     $withoutEmail = Inquiry::factory()->create(['email' => null, 'phone' => '600 100 200']);
 
-    $this->withSession([InquiryForm::SENT_INQUIRY => $withEmail->id])->get(sentInquiryUrl($withEmail))->assertSeeText("{$sentence} anna@example.com.");
-    $this->withSession([InquiryForm::SENT_INQUIRY => $withoutEmail->id])->get(sentInquiryUrl($withoutEmail))->assertOk()->assertDontSeeText($sentence);
+    $this->withSession([InquiryForm::SENT_INQUIRY => $withEmail->id])->get(sentInquiryUrl($withEmail))->assertSeeText("{$sentence} anna@example.com. {$fallback}");
+    $this->withSession([InquiryForm::SENT_INQUIRY => $withoutEmail->id])->get(sentInquiryUrl($withoutEmail))->assertOk()
+        ->assertDontSeeText($sentence)->assertDontSeeText($fallback);
+});
+
+it('s05-4, #101: ponad limit potwierdzeń strona ma ten sam akapit o mailu, a do klienta nic nie wychodzi', function () {
+    $inquiries = Inquiry::factory()->count(SendInquiryMail::CONFIRMATIONS_PER_HOUR + 1)->create(['email' => 'anna@example.com']);
+    $mailParagraph = fn (Inquiry $inquiry): string => Str::of(
+        $this->withSession([InquiryForm::SENT_INQUIRY => $inquiry->id])->get(sentInquiryUrl($inquiry))->assertOk()->getContent()
+    )->match('/<p[^>]*>\s*Podsumowanie zapytania.*?<\/p>/s')->toString();
+    $confirm = fn (Inquiry $inquiry) => (new SendInquiryMail($inquiry, InquiryRecipient::Customer))->handle();
+
+    $first = $mailParagraph($inquiries->first());
+    $inquiries->take(SendInquiryMail::CONFIRMATIONS_PER_HOUR)->each($confirm);
+    $overLimit = $mailParagraph($inquiries->last());
+    $confirm($inquiries->last());
+
+    $transport = Mail::mailer()->getSymfonyTransport();
+    assert($transport instanceof ArrayTransport);
+    expect($overLimit)->toBe($first)->toContain('Jeśli mail nie dotrze, nic straconego: zapytanie mamy i odpiszemy.')
+        ->and($transport->messages())->toHaveCount(SendInquiryMail::CONFIRMATIONS_PER_HOUR);
 });
 
 it('s05-6: potwierdzenie bez wysłanego zapytania prowadzi do formularza', function () {
