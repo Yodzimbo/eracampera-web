@@ -87,6 +87,7 @@ it('s04-2: po szybkim formularzu kursor stoi na pustym polu, a wyjście z niego 
     $page->keys('#pole-name', 'Tab')->wait(1)->assertDontSee('Podaj imię i nazwisko.');
 });
 
+// Scenariusz: .ai/qa/zapytanie/zapytanie-006-dwa-klikniecia-jedno-zapytanie.md
 it('s03-11, s05-4, s05-6: dwa szybkie kliknięcia i odświeżenie to jedno zapytanie, a „wstecz” pokazuje pusty formularz', function () {
     $page = fillInquiry(visit('/zapytanie'), $this->pickup, $this->return);
     $page->script('const button = document.querySelector("button[type=submit]"); button.click(); button.click();');

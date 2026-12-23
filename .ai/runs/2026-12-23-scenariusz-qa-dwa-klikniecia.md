@@ -1,0 +1,9 @@
+# Scenariusz QA dla testu „dwa szybkie kliknięcia” (#141)
+
+Status: in-progress
+
+Cele: scenariusz w `.ai/qa/zapytanie/` dla testu „s03-11, s05-4, s05-6: dwa szybkie kliknięcia…” z `tests/Browser/InquiryTest.php` według override'u `om-integration-tests`, komentarz ze ścieżką nad testem. Przegląd innych testów w `tests/Browser/` zmienionych po override'ie (PR 69, `d1a0808`) bez scenariusza; braki wypisane w #141, bez dopisywania scenariuszy.
+
+Specyfikacja: brak (poprawka jednego miejsca).
+
+- 2026-12-23: scenariusz `zapytanie-006-dwa-klikniecia-jedno-zapytanie.md` z kryteriów s03-11, s05-4, s05-6 i specyfikacji strony zapytania; test uruchomiony lokalnie, zielony (7 asercji). Dwie warstwy ochrony sprawdzone w kodzie: `send()` wraca, gdy `sending`, a serwer bierze numer zgłoszenia z `token`. Test nie sprawdza napisu „Wysyłamy…” (zapisane w przypadkach brzegowych). Przegląd `git diff -U0 d1a0808..HEAD -- tests/Browser`: bez scenariusza zostały zmienione testy w `AccessibilityTest` (2), `CampersPanelTest` („duże zdjęcie z telefonu”), `HomeTest` (sekcja Instagram), `LegalDocumentTest` („PDF umowy”). Pułapka: w środowisku nie było `node_modules`, Pest Browser zgłasza wtedy „Playwright is not installed”; pomaga `npm ci`. Zostało: PR, przegląd, wpis braków w #141.
