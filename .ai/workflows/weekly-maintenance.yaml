@@ -6,8 +6,9 @@
 # Zmiany względem szablonu kursu:
 # - komendy Node zamienione na komendy projektu (check kontekstu, testy, jscpd, Larastan);
 # - ścieżki wiedzy dopasowane do repozytorium (bez docs/adr/, którego nie ma);
-# - każdy węzeł, który zmienia pliki, pracuje na własnej gałęzi od main i kończy się
-#   własnym PR (luka kursu: graf nie mówi, jak rozdzielić gałęzie w jednym zadaniu);
+# - drift i dead-code pracują na własnych gałęziach od main i kończą się własnym PR
+#   (luka kursu: graf nie mówi, jak rozdzielić gałęzie w jednym zadaniu); audit commituje
+#   raport na gałęzi drift, dependencies pracuje na gałęziach PR-ów Dependabota;
 #   verify uruchamia się na gałęzi dead-code;
 # - dead-code dostaje wynik verify przy powtórce (luka kursu, 00.07 :124).
 # Merge zawsze robi właściciel (AGENTS.md § Zgody); workflow kończy się na PR, komentarzu albo issue.
@@ -46,8 +47,9 @@ nodes:
       Format jak w .ai/maintenance/2026-12-23-audit.md.
 
       Zapisz całość w .ai/maintenance/YYYY-MM-DD-audit.md na gałęzi
-      maintenance/YYYY-MM-DD-drift (od aktualnego main). Niczego innego nie
-      zmieniaj.
+      maintenance/YYYY-MM-DD-drift (od aktualnego main) i zrób commit razem z
+      dziennikiem zadania (AGENTS.md § Dziennik zadania). Nie wypychaj: PR
+      otwiera węzeł drift. Poza raportem i dziennikiem niczego nie zmieniaj.
   - id: drift
     name: Drift dokumentacji
     type: agent
@@ -87,7 +89,10 @@ nodes:
       polecenia.
 
       Popraw kod bez wyłączania testów i bez obniżania progów. Testy uruchamiaj
-      na osobnej bazie DB_DATABASE=eracampera_testing_<nr PR>.
+      na osobnej bazie DB_DATABASE=eracampera_testing_<nr PR>. Commit z
+      poprawką ma wpis w dzienniku zadania (AGENTS.md § Dziennik zadania).
+      Zmiana plików z .github/CODEOWNERS wymaga przeglądu Codexem (zasada 8 w
+      SDLC.md); zaznacz to w komentarzu w PR.
 
       Jeśli nie dojdziesz do zielonych testów, niczego nie commituj. Zostaw w PR
       komentarz: co próbowałeś i co trzeba zdecydować. Nie scalaj i nie nadawaj
@@ -97,6 +102,8 @@ nodes:
     type: agent
     prompt: >
       Pracuj na gałęzi maintenance/YYYY-MM-DD-dead-code od aktualnego main.
+      Przy powtórce po czerwonym verify pracuj dalej na tej samej gałęzi i w
+      tym samym PR: nie twórz gałęzi od nowa i nie wypychaj z --force.
       Uruchom npm run duplicates (jscpd) i composer lint (Larastan zgłasza
       nieużywane prywatne metody i właściwości). Nieużywane klasy, widoki,
       komponenty Blade, trasy i klucze konfiguracji szukaj przez grep.
@@ -107,7 +114,8 @@ nodes:
       wołane po nazwie, widoki z nazwy w tekście, komendy Artisana i zadania
       z harmonogramu. Wątpliwe wpisz na listę do decyzji.
 
-      Trzy największe duplikaty opisz w PR, nie refaktoryzuj ich.
+      Trzy największe duplikaty opisz w PR, nie refaktoryzuj ich. Dziennik
+      zadania i etykiety według AGENTS.md i SDLC.md.
 
       Jeśli to powtórka po czerwonym verify, wynik verify:
       {{nodes.verify.output}}
