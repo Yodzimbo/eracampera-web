@@ -1,0 +1,7 @@
+# Utrzymanie: martwy kod (węzeł `dead-code`, faza 25, krok 25.6)
+
+Status: in-progress
+
+Cele: pierwszy przebieg węzła `dead-code` z `.ai/workflows/weekly-maintenance.yaml`. Znaleźć martwy kod (jscpd, Larastan, grep klas, widoków, komponentów Blade, tras, kluczy tłumaczeń i konfiguracji), usunąć tylko to, co na pewno nie jest używane, wątpliwe pozycje i trzy największe duplikaty opisać w PR bez refaktoryzacji. Specyfikacji nie ma (zmiana jednego miejsca).
+
+- 2026-12-23: usunięty stan `UserFactory::unverified()` ze szkieletu Laravela: zero wywołań w `app/`, `database/`, `tests/`, `resources/`, a `User` nie implementuje `MustVerifyEmail`. Reszta przeszukania bez martwych pozycji: Larastan 0 błędów, każda klasa z `app/` ma odwołanie albo ładuje się z nazwy (polityki, komponenty `<x-site-header>`/`<x-site-footer>`), każdy komponent Blade i widok jest użyty (`pages.about|contact|how-it-works` przez `PageKey::routeName()`, `errors.404` przez framework), 106 kluczy z `lang/pl/` bez dosłownego odwołania ma odwołanie składane (`__("camper.{$section}.{$key}")`, `__('inquiry.errors')` jako komunikaty walidatora i podobne). Pułapka: skrypt kluczy pomija `lang/pl/validation.php`, bo framework czyta go po nazwie reguły. jscpd: 39 klonów, 3,08% linii PHP. Sprawdzenia na bazie `eracampera_testing_dead`: `composer test` 849 testów, `composer coverage` 100%, `composer lint` 0 błędów, `npm run build` i `tokens.sh` bez uwag; widoków nie zmieniałem, więc bez `composer test:browser`. Zostało: verify, przegląd, decyzje z listy wątpliwych w PR, zgoda na scalenie.
