@@ -19,10 +19,10 @@ Po wysłaniu i po odświeżeniu klient widzi „Dziękujemy, zapytanie dotarło.
 | Krok | Działanie | Oczekiwany wynik |
 |---|---|---|
 | 1 | Otwórz `/zapytanie`, wypełnij daty, imię i nazwisko, e-mail `anna@example.com`, zaznacz zgodę | formularz bez błędów |
-| 2 | Kliknij „Wyślij zapytanie” dwa razy tuż po sobie | przycisk po pierwszym kliknięciu jest zablokowany; potwierdzenie „Dziękujemy, zapytanie dotarło.” |
+| 2 | Kliknij „Wyślij zapytanie” dwa razy tuż po sobie (test: dwa wywołania `click()` skryptem w tej samej chwili; ręcznie: dwa szybkie kliknięcia myszą) | przycisk po pierwszym kliknięciu jest zablokowany; potwierdzenie „Dziękujemy, zapytanie dotarło.” |
 | 3 | Odśwież stronę potwierdzenia | dalej „Dziękujemy, zapytanie dotarło.” i zdanie „Podsumowanie zapytania i te kroki powinny przyjść też na adres anna@example.com. Jeśli mail nie dotrze, nic straconego: zapytanie mamy i odpiszemy.” |
 | 4 | Sprawdź zapytania w panelu albo w bazie | jedno zapytanie |
-| 5 | Kliknij „Wstecz” w przeglądarce | adres `/zapytanie`, pola „Imię i nazwisko” i „E-mail” są puste |
+| 5 | Kliknij „Wstecz” w przeglądarce (test: `back()`, czyli krok wstecz w historii) | adres `/zapytanie`, pola „Imię i nazwisko” i „E-mail” są puste |
 
 ## Przypadki brzegowe
 - Test klika przycisk dwa razy skryptem, w tej samej chwili, a nie myszą. Tak sprawdza najkrótszy możliwy odstęp. Przy ręcznym przejściu dwa kliknięcia myszą też mają dać jedno zapytanie.
