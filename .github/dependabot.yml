@@ -34,7 +34,8 @@ updates:
         update-types: [minor, patch]
 
   # Akcje są przypięte do SHA z wersją w komentarzu; Dependabot aktualizuje oba.
-  # Te PR-y zmieniają `.github/workflows/`, więc przed scaleniem przechodzą przegląd
+  # Te PR-y zmieniają `.github/workflows/` albo `.github/actions/` (oba w CODEOWNERS),
+  # więc przed scaleniem przechodzą przegląd
   # Codexem (SDLC.md, zasada 8).
   - package-ecosystem: github-actions
     directories:
