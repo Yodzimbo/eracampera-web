@@ -104,12 +104,13 @@ Zasady, które obowiązują każdą zmianę strony. Zmiana zasady wymaga decyzji
 |---|---|---|---|---|
 | R01 | Klient wysyła zapytanie, a nie rezerwację. Termin i auto potwierdza obsługa w Vanyard. | właściciel produktu | active | D2 |
 | R02 | Cena, kaucja, zadatek, wiek kierowcy i czas odpowiedzi mają po jednym polu w panelu i są takie same na każdej stronie. | właściciel produktu | active | s00-6 |
-| R03 | Cena za dobę zależy od sezonu. Sezony to okresy dni w roku, wspólne dla wszystkich kamperów. Kwoty za cały pobyt nie pokazujemy, bo stawka ma zależeć też od limitu km, którego jeszcze nie ma (D44, wstępnie). | właściciel produktu | active | D44, D45, #19 |
+| R03 | Cena za dobę zależy od sezonu. Sezony to okresy dni w roku, wspólne dla wszystkich kamperów. Kwoty za cały pobyt nie pokazujemy, bo stawka ma zależeć też od limitu km, którego jeszcze nie ma (D44, wstępnie). | właściciel produktu | superseded (2026-12-23, zastąpiona przez R09) | D44, D45, #19 |
 | R04 | Z karty kampera zapytanie dotyczy modelu (`class`), z ogólnego przycisku „Bez znaczenia” (`any`). Konkretne auto przydziela obsługa. | właściciel produktu | active | D84, srv-7 |
 | R05 | Zapytanie nie może zginąć: najpierw zapis w bazie strony, potem wysyłka do Vanyard z ponawianiem i kopia mailem do firmy. | właściciel produktu | active | D12, srv-2, srv-3, srv-5 |
 | R06 | Dane osobowe w zapytaniach są usuwane po 90 dniach. | właściciel produktu; ekspert dziedzinowy (prawnik) potwierdza w polityce prywatności | active | D15, srv-10 |
 | R07 | Klient widzi tylko dokument prawny zatwierdzony przez prawnika. Bez polityki prywatności strona nie startuje. | ekspert dziedzinowy (prawnik) | active | D74 |
 | R08 | Do panelu wchodzi tylko konto obsługi, hasłem i kodem z aplikacji w telefonie. | właściciel produktu | active | D121 |
+| R09 | Cena za dobę zależy od sezonu. Sezony to okresy dni w roku, wspólne dla wszystkich kamperów. Kwoty za pobyt w datach klienta strona nie liczy, robi to obsługa w odpowiedzi, bo stawka ma zależeć też od limitu km, którego jeszcze nie ma (D44, wstępnie). Cennik pokazuje kwotę „do zapłaty razem” tylko dla przykładowego tygodnia, z notką „przykład, bez limitu km” (L16). | właściciel produktu | active | D44, D45, L16; zastępuje R03 (decyzja właściciela 2026-12-23, S5 z audytu tygodnia) |
 
 Daty przeglądu zasad ustali właściciel przy najbliższym `om-discover --refresh`.
 

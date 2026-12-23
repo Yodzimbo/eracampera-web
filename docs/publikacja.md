@@ -32,7 +32,7 @@ Robi obsługa w panelu albo właściciel. Pełna lista jest w `docs/design/kryte
 ## 3. Wdrożenie
 
 - [ ] Wdrożenie skryptem z taga według `wdrozenie.md` § 1: paczka (`composer install --no-dev`, `npm run build`), `storage:link` i `migrate --force`.
-- [ ] Teksty startowe (tylko przy pierwszym wdrożeniu, nie nadpisują zmian z panelu): `php artisan db:seed --class=FaqItemSeeder` i `php artisan db:seed --class=HandbookChapterSeeder`.
+- [ ] Teksty startowe (tylko przy pierwszym wdrożeniu, nie nadpisują zmian z panelu): `php artisan db:seed --class=FaqItemSeeder` i `php artisan db:seed --class=HandbookChapterSeeder`. Pozostałych seederów (`deploy.sh --seed`, `wdrozenie.md` § 4) przy publikacji dla klientów nie uruchamiaj: dają dane przykładowe do demo, a ceny, kampery i dane firmy obsługa wpisuje w panelu.
 - [ ] Bez `php artisan optimize` i `config:cache`: PHP strony widzi inne ścieżki niż PHP w SSH (`wdrozenie.md` § 3).
 - [ ] Konto obsługi: przy pierwszym logowaniu panel każe dodać aplikację z kodami (D121). Kody zapasowe trzymaj poza telefonem. Gdy zginą i telefon, i kody: `php artisan staff:reset-two-factor {email}`.
 - [ ] `php artisan site:check` kończy się bez błędu.

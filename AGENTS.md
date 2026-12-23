@@ -72,7 +72,7 @@ Po poprawce właściciela, po naprawionym błędzie i po pułapce narzędzia dop
 
 ## Zasady Laravel Boost
 
-Blok poniżej generuje `php artisan boost:update --ignore-skills --no-discover` (wyłączenia w `config/boost.php`); nie edytuj go ręcznie. Gdy kłóci się z zasadami wyżej albo ze standardami, obowiązują nasze: dzienniki, specyfikacje i wnioski piszemy zawsze.
+Blok poniżej generuje `php artisan boost:update --ignore-skills --no-discover` (wyłączenia w `config/boost.php`); nie edytuj go ręcznie. Gdy kłóci się z zasadami wyżej albo ze standardami, obowiązują nasze: dzienniki, specyfikacje i wnioski piszemy zawsze. Skilla `testing-best-practices`, do którego blok odsyła, nie instalujemy: zamiast niego czytaj `tests/AGENTS.md`.
 
 ===
 

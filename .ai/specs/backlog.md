@@ -40,7 +40,7 @@ Epik nadrzędny: **#31 Plan budowy strony EraCampera** (lista historii w kolejno
 
 | Historia | Przepływ / zasada | Zależy od |
 |---|---|---|
-| #19 Pełny cennik i warunki | F3, R02, R03 | #15 |
+| #19 Pełny cennik i warunki | F3, R02, R03 (dziś R09) | #15 |
 
 ### E5. Zapytanie
 
