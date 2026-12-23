@@ -6,7 +6,7 @@
 
 **Strona wypożyczalni kamperów z Kamieńca Wrocławskiego**
 
-Kampery, cennik, warunki najmu i zapytanie o termin. Szybka na telefonie, działa bez sieci, a treści zmienia obsługa w panelu.
+Kampery, cennik, warunki najmu i zapytanie o termin. Szybka na telefonie, najważniejsze strony działają bez sieci, a treści zmienia obsługa w panelu.
 
 </div>
 
@@ -16,7 +16,7 @@ Kampery, cennik, warunki najmu i zapytanie o termin. Szybka na telefonie, dział
 - 🚐 **Kampery:** lista z dopasowaniem do potrzeb i powiększanym rzutem, karta kampera ze zdjęciami, układem wnętrza, wyposażeniem i ceną.
 - ⚖️ **Porównanie kamperów** obok siebie, z wyborem na liście i na karcie kampera.
 - 💰 **Cennik i warunki najmu:** sezony, co jest w cenie, dodatki, kaucja, przykład kosztu, zadatek i opłaty dodatkowe.
-- ✉️ **Zapytanie o termin** na osobnej stronie, na karcie kampera i na stronie głównej. Trafia do Vanyard, aplikacji, która prowadzi flotę i rezerwacje, z ponawianiem po błędzie. Klient dostaje mail z potwierdzeniem.
+- ✉️ **Zapytanie o termin** na osobnej stronie, na karcie kampera i na stronie głównej. Trafia do Vanyard, aplikacji, która prowadzi flotę i rezerwacje, z ponawianiem po błędzie po stronie Vanyard. Klient dostaje mail z potwierdzeniem.
 - ❓ **FAQ** z pytaniami edytowanymi w panelu.
 - 📖 **Księga Pokładowa** dla najemców. Razem z kontaktem i odwiedzonymi stronami działa bez sieci, a stronę można dodać jako ikonę na telefonie.
 - 🔐 **Panel treści (Filament)** z logowaniem kodem z aplikacji i kodami odzyskiwania.
