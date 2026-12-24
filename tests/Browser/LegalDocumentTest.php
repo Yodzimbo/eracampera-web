@@ -69,6 +69,7 @@ it('s03-17: polityka prywatności przy zgodzie nie zaznacza pola, a po powrocie 
     $page->back()->assertPathIs('/zapytanie')->assertValue('#pole-name', 'Anna Przykładowa')->assertNotChecked('#pole-consent');
 });
 
+// Scenariusz: .ai/qa/panel/panel-006-pdf-umowy-zatwierdzony.md
 it('obsługa dodaje w panelu PDF umowy i zatwierdza go', function () {
     Storage::fake('tmp-for-tests');
     Storage::fake(LegalDocument::FILE_DISK);
