@@ -20,29 +20,54 @@ use Livewire\Form;
  */
 class InquiryFields extends Form
 {
-    /** Dni, o które klient może przesunąć termin. */
-    public const array FLEXIBLE_DAYS = [0, 1, 3, 7];
-
     /** Adres kampera albo pusty tekst, gdy klientowi jest wszystko jedno. */
-    public string $camper = '';
+    public string $camper;
 
-    public string $pickup_date = '';
+    public string $pickup_date;
 
-    public string $return_date = '';
+    public string $return_date;
 
-    public string $flexible_days = '0';
+    public string $flexible_days;
 
-    public string $people = '2';
+    public string $people;
 
-    public string $name = '';
+    public string $name;
 
-    public string $email = '';
+    public string $email;
 
-    public string $phone = '';
+    public string $phone;
 
-    public string $message = '';
+    public string $message;
 
-    public bool $consent = false;
+    public bool $consent;
+
+    /**
+     * Wartości początkowe pól. Stoją tutaj, a nie przy deklaracjach, bo linii deklaracji test mutacyjny nie łączy z żadnym
+     * testem (#98, #148). Wywołuje je `InquiryForm::mount()`.
+     */
+    public function setInitialValues(): void
+    {
+        $this->camper = '';
+        $this->pickup_date = '';
+        $this->return_date = '';
+        $this->flexible_days = '0';
+        $this->people = '2';
+        $this->name = '';
+        $this->email = '';
+        $this->phone = '';
+        $this->message = '';
+        $this->consent = false;
+    }
+
+    /**
+     * Dni, o które klient może przesunąć termin.
+     *
+     * @return list<int>
+     */
+    public static function flexibleDays(): array
+    {
+        return [0, 1, 3, 7];
+    }
 
     /** Termin liczymy w czasie polskim, także gdy serwer ma już inny dzień. */
     public static function today(): string
@@ -66,23 +91,26 @@ class InquiryFields extends Form
     /**
      * Wszystkie błędy, w kolejności pól. Brak e-maila i telefonu to jeden błąd „contact”.
      *
+     * Bez `bail` i `nullable`: z każdego pola bierzemy tylko pierwszy komunikat, a pustego tekstu reguły inne niż
+     * `required` i `accepted` nie sprawdzają, więc pusty wybór kampera też przechodzi.
+     *
      * @param  Collection<int, Camper>  $campers
      * @return array<string, string> pole => komunikat
      */
     public function problems(Collection $campers): array
     {
         $values = $this->cleaned();
-        $values['contact'] = $values['email'].$values['phone'];
+        $values['contact'] = $values['email'] !== '' ? $values['email'] : $values['phone'];
 
         $messages = Validator::make($values, [
-            'camper' => [Rule::in(['', ...$campers->pluck('slug')])],
+            'camper' => [Rule::in($campers->pluck('slug'))],
             ...self::dateRules($values['pickup_date']),
-            'flexible_days' => ['required', Rule::in(self::FLEXIBLE_DAYS)],
+            'flexible_days' => ['required', Rule::in(self::flexibleDays())],
             'people' => ['required', Rule::in(self::peopleOptions($campers))],
-            'name' => ['bail', 'required', 'regex:/\p{L}.*\p{L}/u', 'max:200'],
+            'name' => ['required', 'regex:/\p{L}.*\p{L}/u', 'max:200'],
             'contact' => ['required'],
-            'email' => ['bail', 'nullable', 'max:255', 'email', 'regex:/^[^\s@"()<>\[\]]+@[^\s@"()<>\[\]]+\.[^\s@"()<>\[\]]{2,}$/'],
-            'phone' => ['bail', 'nullable', 'max:40', $this->phoneRule(...)],
+            'email' => ['max:255', 'email', 'regex:/^[^\s@"()<>\[\]]+@[^\s@"()<>\[\]]+\.[^\s@"()<>\[\]]{2,}$/'],
+            'phone' => ['max:40', $this->phoneRule(...)],
             'message' => ['max:5000'],
             'consent' => ['accepted'],
         ], __('inquiry.errors'))->errors();
@@ -96,7 +124,7 @@ class InquiryFields extends Form
      */
     public static function peopleOptions(Collection $campers): array
     {
-        return range(1, max(2, (int) $campers->max('seats')));
+        return range(1, max(2, $campers->max('seats')));
     }
 
     /** @param  Collection<int, Camper>  $campers */
@@ -137,12 +165,12 @@ class InquiryFields extends Form
     private function cleaned(): array
     {
         $values = array_map(fn (mixed $value): mixed => is_string($value)
-            ? Str::trim((string) preg_replace('/[\x00-\x08\x0B-\x1F\x7F]/', '', $value))
+            ? Str::trim(preg_replace('/[\x00-\x08\x0B-\x1F\x7F]/', '', $value))
             : $value, $this->all());
 
         // Numer i adres wklejone ze strony mają czasem niewidoczne znaki, twarde spacje i półpauzy.
-        $values['email'] = (string) preg_replace('/\p{Cf}/u', '', $values['email']);
-        $values['phone'] = (string) preg_replace(['/\p{Cf}/u', '/\p{Z}/u', '/\p{Pd}/u'], ['', ' ', '-'], $values['phone']);
+        $values['email'] = preg_replace('/\p{Cf}/u', '', $values['email']);
+        $values['phone'] = preg_replace(['/\p{Cf}/u', '/\p{Z}/u', '/\p{Pd}/u'], ['', ' ', '-'], $values['phone']);
 
         return $values;
     }
@@ -150,7 +178,7 @@ class InquiryFields extends Form
     /** 9 cyfr, także z +48, albo numer zagraniczny z „+” lub „00” (D81). */
     private function phoneRule(string $attribute, string $value, Closure $fail): void
     {
-        $digits = (string) preg_replace('/[\s().\/-]/', '', $value);
+        $digits = preg_replace('/[\s().\/-]/', '', $value);
         $polish = preg_match('/^(\+48|0048|48)?\d{9}$/', $digits) === 1;
         $foreign = preg_match('/^(\+|00)(?!48)[1-9]\d{7,14}$/', $digits) === 1;
 

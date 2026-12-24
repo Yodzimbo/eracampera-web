@@ -31,3 +31,21 @@ it('formularz odrzuca 0 osób i więcej osób niż miejsc, także gdy kampery ma
     '2 osoby' => ['2', false],
     '3 osoby' => ['3', true],
 ]);
+
+it('termin można przesunąć o 0, 1, 3 albo 7 dni, a inną liczbę dni formularz odrzuca', function (string $days, bool $accepted) {
+    $form = livewire(InquiryForm::class)
+        ->assertSeeHtmlInOrder(['<option value="0">', '<option value="1">', '<option value="3">', '<option value="7">'])
+        ->set('fields.flexible_days', $days)->call('submit');
+
+    $accepted ? $form->assertHasNoErrors(['flexible_days']) : $form->assertHasErrors(['flexible_days']);
+})->with([
+    '0 dni' => ['0', true],
+    '1 dzień' => ['1', true],
+    '3 dni' => ['3', true],
+    '7 dni' => ['7', true],
+    '-1 dzień' => ['-1', false],
+    '2 dni' => ['2', false],
+    '4 dni' => ['4', false],
+    '6 dni' => ['6', false],
+    '8 dni' => ['8', false],
+]);

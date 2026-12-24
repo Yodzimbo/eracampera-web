@@ -68,7 +68,7 @@
         ],
         "test:mutate": [
             "@php artisan config:clear --ansi",
-            "@php vendor/bin/pest --compact --testsuite=Unit,Feature --mutate --parallel --class='App\\Http\\Controllers\\InquiryController,App\\Livewire\\InquiryForm' --min=100"
+            "@php vendor/bin/pest --compact --testsuite=Unit,Feature --mutate --parallel --class='App\\Http\\Controllers\\InquiryController,App\\Livewire\\InquiryForm,App\\Livewire\\Forms\\InquiryFields' --min=100"
         ],
         "test:browser": [
             "@php artisan config:clear --ansi",

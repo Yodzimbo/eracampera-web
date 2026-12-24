@@ -27,9 +27,9 @@ it('nadal wymaga pełnego pokrycia w composer coverage', function () {
     expect(pestStep('coverage'))->toContain(' --coverage --min=100');
 });
 
-it('bramka mutacyjna wymaga zabicia każdego mutanta kodu potwierdzenia zapytania i formularza zapytania', function () {
+it('bramka mutacyjna wymaga zabicia każdego mutanta kodu potwierdzenia zapytania, formularza zapytania i reguł jego pól', function () {
     expect(pestStep('test:mutate'))
         ->toContain(' --mutate')
-        ->toContain("--class='App\\Http\\Controllers\\InquiryController,App\\Livewire\\InquiryForm'")
+        ->toContain("--class='App\\Http\\Controllers\\InquiryController,App\\Livewire\\InquiryForm,App\\Livewire\\Forms\\InquiryFields'")
         ->toContain(' --min=100');
 });

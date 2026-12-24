@@ -109,6 +109,8 @@ it('srv-1, srv-9: serwer odrzuca złe wartości, także wysłane z pominięciem 
     'imię z jednej litery' => [['name' => ' A. '], 'name', 'Podaj imię i nazwisko.'],
     'za długie imię' => [['name' => str_repeat('a', 201)], 'name', 'najwyżej 200 znaków'],
     'e-mail bez domeny' => [['email' => 'anna@example'], 'email', 'Sprawdź adres e-mail.'],
+    'dwie kropki z rzędu w adresie' => [['email' => 'anna..nowak@example.com'], 'email', 'Sprawdź adres e-mail.'],
+    'za długi e-mail' => [['email' => str_repeat('a', 244).'@example.com'], 'email', 'najwyżej 255 znaków'],
     'reklama w nawiasie w adresie' => [['email' => 'anna@(reklama.example)example.com'], 'email', 'Sprawdź adres e-mail.'],
     'reklama w cudzysłowie w adresie' => [['email' => '"reklama.example"@example.com'], 'email', 'Sprawdź adres e-mail.'],
     'za długi telefon' => [['phone' => str_repeat('1', 41)], 'phone', 'najwyżej 40 znaków'],
@@ -143,7 +145,7 @@ it('s03-6: rozpoznaje numery telefonów', function (string $phone, bool $valid) 
 ]);
 
 it('czyści niewidoczne znaki, zanim zapisze dane', function () {
-    filledForm(['name' => "Anna\0 Przykładowa\u{00A0}", 'email' => "anna@example.com\u{00A0}", 'phone' => "600\u{00A0}100–200", 'message' => "Góry\nalbo\0 morze", 'camper' => "baron-573\u{00A0}\x01"])
+    filledForm(['name' => "Anna\0 Przykładowa\u{00A0}", 'email' => "anna\u{200B}@example.com\u{00A0}", 'phone' => "600\u{00A0}100–200", 'message' => "Góry\nalbo\0 morze", 'camper' => "baron-573\u{00A0}\x01"])
         ->call('submit')->assertHasNoErrors();
 
     expect(Inquiry::query()->sole())
