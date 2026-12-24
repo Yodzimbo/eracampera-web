@@ -1,0 +1,23 @@
+[
+  {
+    "name": "CSS strony (brotli)",
+    "path": "public/build/assets/app-*.css",
+    "limit": "10 kB"
+  },
+  {
+    "name": "JS strony (brotli)",
+    "path": "public/build/assets/app-*.js",
+    "limit": "3 kB"
+  },
+  {
+    "name": "CSS i JS strony razem (brotli)",
+    "path": ["public/build/assets/app-*.css", "public/build/assets/app-*.js"],
+    "limit": "13 kB"
+  },
+  {
+    "name": "Kroje woff2 razem (bez kompresji)",
+    "path": "public/build/assets/*.woff2",
+    "brotli": false,
+    "limit": "95 kB"
+  }
+]

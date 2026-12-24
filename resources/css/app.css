@@ -3,7 +3,6 @@
 @import './fonts.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
 /* Makiety i dokumentacja nie są częścią strony */
 @source not '../../prototypes';
 @source not '../../docs';
