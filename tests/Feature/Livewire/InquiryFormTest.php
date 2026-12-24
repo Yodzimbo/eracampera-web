@@ -13,11 +13,15 @@ use App\Models\Camper;
 use App\Models\CompanySettings;
 use App\Models\Inquiry;
 use App\Models\Season;
+use Illuminate\Database\QueryException;
+use Illuminate\Http\Request;
+use Illuminate\Log\Events\MessageLogged;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
@@ -46,7 +50,7 @@ it('srv-2: zapisuje zapytanie ze wszystkimi polami i prowadzi do potwierdzenia',
         ->call('submit')
         ->assertHasNoErrors()
         ->assertReturned(true)
-        ->assertRedirectContains('/zapytanie/wyslano?expires=');
+        ->assertRedirectContains('/zapytanie/wyslano?expires='.now()->addMinutes(10)->timestamp.'&');
 
     $inquiry = Inquiry::query()->sole();
 
@@ -79,6 +83,8 @@ it('s03-3: wystarczy e-mail albo telefon, a reszta pól jest nieobowiązkowa', f
 it('s03-3, s03-5: pusty formularz pokazuje wszystkie błędy z linkami do pól i nic nie zapisuje', function () {
     $form = livewire(InquiryForm::class)->call('submit')
         ->assertReturned(false)
+        ->assertSet('blocked', false)
+        ->assertDontSee('Spróbuj ponownie za kilka minut.')
         ->assertSeeHtmlInOrder([
             'Popraw zaznaczone pola (5).', 'Podaj datę odbioru.', 'Podaj datę zwrotu.', 'Podaj imię i nazwisko.',
             'Podaj e-mail albo telefon.', 'Zaznacz zgodę, żebyśmy mogli odpowiedzieć.',
@@ -112,6 +118,7 @@ it('srv-1, srv-9: serwer odrzuca złe wartości, także wysłane z pominięciem 
     'pusta liczba osób' => [['people' => ' '], 'people', 'Wybierz liczbę osób z listy.'],
     'puste dni' => [['flexible_days' => ''], 'flexible_days', 'Wybierz z listy'],
     'za dużo osób' => [['people' => '6'], 'people', 'Wybierz liczbę osób z listy.'],
+    'zero osób' => [['people' => '0'], 'people', 'Wybierz liczbę osób z listy.'],
     'bez zgody' => [['consent' => false], 'consent', 'Zaznacz zgodę'],
 ]);
 
@@ -155,14 +162,26 @@ it('s03-7: „dziś” liczy się w czasie polskim', function () {
 });
 
 it('s03-4: przed wysłaniem pokazuje tylko błędy pól, z których klient już wyszedł', function () {
-    $form = livewire(InquiryForm::class)->assertDontSee('Popraw zaznaczone pola');
+    $form = livewire(InquiryForm::class)->assertDontSee('Popraw zaznaczone pola')->assertDontSee('Spróbuj ponownie za kilka minut.')
+        ->assertSet('attempted', false)->assertSet('blocked', false)->assertSet('announcement', '')->assertSet('website', '');
 
     $form->call('leave', 'name')->assertSee('Podaj imię i nazwisko.')->assertDontSee('Podaj datę odbioru.')->assertDontSee('Popraw zaznaczone pola');
     expect($form->get('announcement'))->toBe('Podaj imię i nazwisko.');
+    $form->call('leave', 'name')->assertSet('left', ['name']);
+    $form->set('fields.consent', true)->assertSet('announcement', '');
     $form->call('leave', 'email')->assertSet('announcement', '')->assertDontSee('Podaj e-mail albo telefon.');
     $form->call('leave', 'phone')->assertSee('Podaj e-mail albo telefon.')->assertSet('announcement', 'Podaj e-mail albo telefon.');
     $form->set('fields.email', 'anna@example.com')->assertDontSee('Podaj e-mail albo telefon.');
+    $form->call('leave', 'email')->assertSet('announcement', '');
     $form->set('fields.name', 'Anna Przykładowa')->assertDontSee('Podaj imię i nazwisko.');
+    $form->call('leave', 'name')->assertSet('announcement', '');
+
+    // Błąd kontaktu widać dopiero po wyjściu z obu pól, w dowolnej kolejności.
+    livewire(InquiryForm::class)->call('leave', 'phone')->assertSet('announcement', '')->assertDontSee('Podaj e-mail albo telefon.')
+        ->call('leave', 'email')->assertSet('announcement', 'Podaj e-mail albo telefon.');
+
+    // Pusty zwrot nie ma błędu, gdy klient wyszedł tylko z daty odbioru.
+    livewire(InquiryForm::class)->set('fields.pickup_date', '2027-07-10')->call('leave', 'pickup_date')->assertDontSee('Podaj datę zwrotu.');
 
     // Zwrot jest już wpisany, więc zmiana odbioru od razu pokazuje konflikt.
     $form->set('fields.return_date', '2027-07-01')->set('fields.pickup_date', '2027-07-10')->assertDontSee('musi być późniejsza')
@@ -176,6 +195,7 @@ it('s03-10: krótszy termin niż minimum sezonu tylko podpowiada', function () {
         ->assertSee('Sezon wysoki: minimalny najem to 7 dób, a Twój termin ma 2 doby. Zapytanie i tak możesz wysłać.')
         ->set('fields.return_date', '2027-07-17')->assertDontSee('minimalny najem')
         ->set(['fields.pickup_date' => '2027-06-10', 'fields.return_date' => '2027-06-11'])->assertDontSee('minimalny najem')
+        ->set(['fields.pickup_date' => '2027-07-10', 'fields.return_date' => '2027-07-10'])->assertDontSee('minimalny najem')
         ->set(['fields.pickup_date' => '2027-07-10', 'fields.return_date' => '2027-07-12'])
         ->call('submit')->assertHasNoErrors();
 });
@@ -271,17 +291,16 @@ it('klient nie zmieni numeru zgłoszenia', function () {
 })->throws(CannotUpdateLockedPropertyException::class);
 
 it('s03-13: błąd zapisu kończy się odpowiedzią 503, a w logu nie ma danych klienta', function () {
-    $written = [];
-    Log::listen(function ($event) use (&$written): void {
-        $written[] = $event->message.json_encode($event->context, JSON_UNESCAPED_UNICODE);
+    $logged = [];
+    Log::listen(function (MessageLogged $event) use (&$logged): void {
+        $logged[] = [$event->message, $event->context];
     });
     DB::statement('ALTER TABLE inquiries ADD CONSTRAINT awaria CHECK (people = 0)');
 
     filledForm()->call('submit')->assertStatus(503);
 
-    expect($written)->toHaveCount(1)
-        ->and($written[0])->toContain('Nie udało się zapisać zapytania.', 'QueryException')
-        ->not->toContain('Anna')->not->toContain('anna@')->not->toContain('600');
+    // Kod 23514 to naruszenie warunku CHECK w PostgreSQL.
+    expect($logged)->toBe([['Nie udało się zapisać zapytania.', ['exception' => QueryException::class, 'code' => '23514']]]);
 });
 
 it('srv-6: zapisuje kampanię i stronę pierwszego wejścia', function () {
@@ -323,9 +342,46 @@ it('szóste zapytanie z jednego adresu w 10 minut czeka, a potem przechodzi', fu
     $form = filledForm()->call('submit')->assertSee('Spróbuj ponownie za kilka minut.')->assertSet('fields.email', 'anna@example.com');
     $this->assertDatabaseCount('inquiries', 5);
 
-    $this->travel(11)->minutes();
+    // Okno ma dokładnie 10 minut od pierwszego zapytania.
+    $this->travel(599)->seconds();
+    $form->call('submit')->assertReturned(false);
+    $this->travel(1)->seconds();
     $form->call('submit')->assertRedirectContains('/zapytanie/wyslano?expires=');
     $this->assertDatabaseCount('inquiries', 6);
+});
+
+/** Kolejne żądania formularza przychodzą z tego adresu IP. */
+function fromAddress(?string $address): void
+{
+    app()->rebinding('request', function ($app, Request $request) use ($address): void {
+        $address === null ? $request->server->remove('REMOTE_ADDR') : $request->server->set('REMOTE_ADDR', $address);
+    });
+}
+
+it('limit liczy się osobno dla każdego adresu IP, a w pamięci podręcznej jest skrót adresu', function () {
+    fromAddress('203.0.113.1');
+    foreach (range(1, 5) as $_) {
+        filledForm()->call('submit')->assertReturned(true);
+    }
+    filledForm()->call('submit')->assertReturned(false)->assertSee('Spróbuj ponownie za kilka minut.');
+
+    fromAddress('203.0.113.2');
+    filledForm()->call('submit')->assertReturned(true);
+
+    fromAddress('203.0.113.1');
+    filledForm()->call('submit')->assertReturned(false);
+
+    expect(RateLimiter::attempts('inquiry:'.sha1('203.0.113.1')))->toBe(7)
+        ->and(RateLimiter::attempts('inquiry:'.sha1('203.0.113.2')))->toBe(1);
+    $this->assertDatabaseCount('inquiries', 6);
+});
+
+it('żądanie bez adresu IP kończy się odpowiedzią 503 i nic nie zapisuje', function () {
+    fromAddress(null);
+
+    filledForm()->call('submit')->assertStatus(503);
+
+    $this->assertDatabaseEmpty('inquiries');
 });
 
 it('ponowna wysyłka po utraconej odpowiedzi zapisuje poprawione dane w tym samym zapytaniu', function () {
@@ -535,6 +591,12 @@ it('s03-2: data odbioru wskazuje sezon na karcie, a pusta, dawna albo spoza sezo
         ->set('fields.pickup_date', '')->assertDispatched('season-chosen', season: null);
 
     livewire(InquiryForm::class)->set('fields.pickup_date', '2027-07-10')->assertNotDispatched('season-chosen');
+
+    // Odbiór dziś to jeszcze termin klienta, a zepsute daty nie dają ani sezonu, ani błędu serwera.
+    $this->travelTo('2027-07-10 12:00:00');
+    camperPageForm('baron-573')->set('fields.pickup_date', '2027-07-10')->assertDispatched('season-chosen', season: $season->id)
+        ->set('fields.pickup_date', 'zzz')->assertDispatched('season-chosen', season: null)->assertOk();
+    camperPageForm('baron-573', ['pickup_date' => '2027-07-11'])->set('fields.return_date', 'zzz')->assertOk()->assertDontSee('minimalny najem');
 });
 
 it('s03-9, s07-2: przy 5 osobach Baron 573 podpowiada Baron 65, a karta Baron 65 nie podpowiada nic', function () {
