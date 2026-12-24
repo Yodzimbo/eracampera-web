@@ -2,6 +2,7 @@
 
 Wnioski o worktree, środowisku QA (`.ai/scripts/test-env-*.sh`) i krokach CI. Przeniesione z `.ai/lessons.md` przy rotacji 2026-12-23 (#132); najnowsze na górze.
 
+- 2026-12-24: hook projektu blokuje jako „pobieranie skryptu prosto do powłoki” polecenia powłoki ze słowem `curl` (np. `grep` po skrypcie środowiska QA albo tekst wniosku w heredocu), nawet gdy nic się nie pobiera (#71). Skrypty i teksty z tym słowem czytaj i pisz narzędziami do odczytu i edycji plików, opisy PR podawaj z pliku; nie obchodź blokady innym poleceniem powłoki. Sondy `curl` w pętli czekania na serwer uruchamiaj z `-fs` (bez `-S`), bo każda odmowa połączenia przed startem serwera wygląda jak błąd.
 - 2026-12-23: zrzut panelu w środowisku QA stoi na konfiguracji kodu z aplikacji, bo konto z seedera go nie ma (README). W bazie QA nadaj kontu sekret z `UserFactory::staff()` i licz kod jak `PanelLoginTest`; sekretu ani kodu QR nie pokazuj na zrzucie.
 - 2026-12-23: sprzątanie Playwrighta w innym katalogu (nowsza wersja w worktree przebiegu zależności) usunęło ze wspólnego `~/.cache/ms-playwright` przeglądarkę, której używa wersja z `main`, i `composer test:browser` dał 301 × `PlaywrightOutdatedException` (#101). Przy tym wyjątku uruchom `npx playwright install chromium` z katalogu, w którym testujesz; to nie błąd testów.
 - 2026-12-23: bez `node_modules` w `repo/` Pest Browser zgłasza „Playwright is not installed” (#141), choć przeglądarki są w `~/.cache/ms-playwright`. Pomaga `npm ci` (wersje z lockfile'a), nie `npx playwright install`.
