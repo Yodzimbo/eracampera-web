@@ -8,6 +8,8 @@
 #   2026-12-19 repair: serwer PHP startuje z public/ (500: server.php szukał index.php w katalogu repo); sprzątanie kontenera przy błędzie startu
 #   2026-12-20 repair: BUILD_INPUTS obejmuje resources/views, app i docs/design/tokens.css (#70: nowa klasa
 #              Tailwinda tylko w widoku nie trafiała do stylów środowiska QA, bo build się nie powtarzał)
+#   2026-12-24 repair: sondy ponownego użycia i pętla czekania na serwer bez curl -S (#71: każdy start
+#              wypisywał „curl: (7) Failed to connect … port 8765”, zanim serwer PHP wstał)
 #
 # Środowisko do QA i testów integracyjnych: osobna baza (nie dotyka bazy z docker-compose),
 # migrate:fresh --seed (konto obsługi z DatabaseSeeder), kolejka bez workera, więc zapytania
@@ -102,8 +104,9 @@ reusable() {
   pid=$(json_get pid "$DESCRIPTOR"); url=$(json_get baseUrl "$DESCRIPTOR")
   [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null || return 1
   docker inspect -f '{{.State.Running}}' "$PG_CONTAINER" 2>/dev/null | grep -q true || return 1
-  curl -fsS -o /dev/null --max-time 10 "$url$HEALTH_PATH" || return 1   # strona główna czyta bazę
-  curl -fsS -o /dev/null --max-time 10 "$url$DEEP_PATH" || return 1
+  # Sondy po cichu: niedziałające środowisko oznacza tylko nowy start, nie błąd (#71).
+  curl -fs -o /dev/null --max-time 10 "$url$HEALTH_PATH" || return 1   # strona główna czyta bazę
+  curl -fs -o /dev/null --max-time 10 "$url$DEEP_PATH" || return 1
   started=$(json_get startedAt "$DESCRIPTOR")
   age=$(( $(date -u +%s) - $(date -u -d "$started" +%s 2>/dev/null || echo 0) ))
   [ "$age" -le "$TEST_ENV_CACHE_TTL_SECONDS" ] || return 1
@@ -174,7 +177,8 @@ php artisan migrate:fresh --seed --force --no-interaction >&2 || fail "Migracja 
   > "$LOG_FILE" 2>&1 &
 APP_PID=$!
 tries=0
-until curl -fsS -o /dev/null --max-time 5 "$BASE_URL$HEALTH_PATH"; do
+# Bez -S: zanim serwer wstanie, każda próba kończy się odmową połączenia, a to nie błąd (#71).
+until curl -fs -o /dev/null --max-time 5 "$BASE_URL$HEALTH_PATH"; do
   tries=$((tries + 1)); [ "$tries" -ge 60 ] && fail "Aplikacja nie odpowiada pod $BASE_URL (log: $LOG_FILE)"
   kill -0 "$APP_PID" 2>/dev/null || fail "Serwer PHP się zatrzymał (log: $LOG_FILE)"
   sleep 1
