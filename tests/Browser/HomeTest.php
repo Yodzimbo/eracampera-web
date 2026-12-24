@@ -138,6 +138,7 @@ it('s01-5: na telefonie kampery przewijają się w bok, na komputerze stoją obo
     $page->click('article:first-child h3 a')->assertPathIs('/kampery/baron-573');
 });
 
+// Scenariusz: .ai/qa/strona-glowna/strona-glowna-001-instagram-dlugie-nazwy.md
 it('s01-9, s01-10, s00-1: sekcja Instagram nie rozpycha strony, link działa z klawiatury i nie ma błędów dostępności', function (int $width) {
     // Najdłuższa nazwa profilu, jaką dopuszcza Instagram (30 znaków).
     $profile = str_repeat('example', 4).'_x';

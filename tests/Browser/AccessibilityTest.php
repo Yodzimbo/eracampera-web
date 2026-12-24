@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 // Bramka 06 (D127): każda strona dla klienta przechodzi axe bez żadnego naruszenia, także drobnego.
 // Pomiar dopiero w stanie końcowym: w trakcie przejścia albo animacji axe liczy kolory pośrednie (#65).
+// Scenariusz: .ai/qa/dostepnosc/dostepnosc-001-kazda-strona-bez-bledow-axe.md
 it('żadna strona nie ma błędów dostępności', function (int $width) {
     $page = visitForAudit('/', $width);
 
@@ -14,6 +15,7 @@ it('żadna strona nie ma błędów dostępności', function (int $width) {
     }
 })->with([390, 1440]);
 
+// Scenariusz: .ai/qa/dostepnosc/dostepnosc-002-formularz-z-bledami-i-menu.md
 it('formularz z błędami i otwarte menu nie mają błędów dostępności', function () {
     publishedCamper(['slug' => 'baron-573']);
 

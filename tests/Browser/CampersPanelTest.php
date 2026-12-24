@@ -23,6 +23,7 @@ beforeEach(function () {
     actingAs(User::factory()->staff()->create());
 });
 
+// Scenariusz: .ai/qa/panel/panel-005-duze-zdjecie-z-telefonu.md
 it('obsługa dodaje do kampera duże zdjęcie z telefonu', function () {
     $camper = Camper::factory()->create();
     // Panel rozpoznaje typ po rozszerzeniu, a plik tymczasowy go nie ma.
