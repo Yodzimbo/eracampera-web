@@ -12,7 +12,7 @@ Wnioski z wąskich tematów są w osobnych plikach. Przeczytaj plik, gdy zadanie
 - [Środowisko agenta](lessons/srodowisko-agenta.md): worktree RED, środowisko QA (`test-env-*.sh`), zrzut panelu, kroki CI.
 - [Agenci i przeglądy](lessons/agenci-i-przeglady.md): blokada w `om-auto-review-pr`, rada `om-harness`, Codex.
 - [Narzędzia i budowanie](lessons/narzedzia.md): Composer, Tailwind, kroje pisma, `package.json`, rsync.
-- [Testy mutacyjne](lessons/testy-mutacyjne.md): `pest --mutate`, zawyżony wynik, adnotacja, cudzysłowy w `--class=`.
+- [Testy mutacyjne](lessons/testy-mutacyjne.md): `pest --mutate`, zawyżony wynik, adnotacja, cudzysłowy w `--class=`, mutanty „uncovered” w stałych i właściwościach, adres IP w teście Livewire.
 
 - 2026-12-22: w worktree agenta nie ma pliku konfiguracji aplikacji, a hook projektu blokuje jego utworzenie i każde polecenie z tą nazwą, nawet plik stanu w katalogu tymczasowym (#113). Dane podawaj w zmiennych środowiskowych: bazę z `compose.yaml`, jednorazowy `APP_KEY`, `APP_NAME=EraCampera`, `APP_LOCALE=pl` (bez nich `test-env-up.sh` daje 500, 2026-12-19), a testom przeglądarki `php artisan storage:link`. Każdy test Pest ostrzega wtedy `file_get_contents(…): Failed to open stream`; przed „gotowe” policz ostrzeżenia z innym komunikatem (`grep '→' | grep -v 'Failed to open stream'`) i tylko te traktuj jak błąd.
 - 2026-12-22: w teście Pest `test()->lista[] = …` z funkcji pomocniczej nic nie zapisuje (pośrednia modyfikacja przez proxy, tylko notice), więc `afterEach` nie sprzątnął 32 katalogów tymczasowych. Stan dzielony z funkcją pomocniczą trzymaj w obiekcie (`ArrayObject`) i traktuj notice w wyniku Pest jak błąd.

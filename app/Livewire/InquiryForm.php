@@ -41,10 +41,6 @@ class InquiryForm extends Component
     /** Identyfikator wysłanego zapytania w sesji. Czyta go strona potwierdzenia. */
     public const string SENT_INQUIRY = 'sent_inquiry_id';
 
-    private const int MAX_ATTEMPTS = 5;
-
-    private const int ATTEMPTS_WINDOW = 600;
-
     public InquiryFields $fields;
 
     /** Nazwa kampera, z którego karty pyta klient. Null na stronie zapytania, gdzie kamper wybiera się z listy. */
@@ -65,26 +61,35 @@ class InquiryForm extends Component
 
     /** Po pierwszej próbie wysłania pokazujemy wszystkie błędy. */
     #[Locked]
-    public bool $attempted = false;
+    public bool $attempted;
 
     /** Pole ukryte przed ludźmi. Wypełniają je automaty. */
-    public string $website = '';
+    public string $website;
 
     #[Locked]
-    public bool $blocked = false;
+    public bool $blocked;
 
     /** Błąd pola, z którego klient właśnie wyszedł, dla czytnika ekranu. */
     #[Locked]
-    public string $announcement = '';
+    public string $announcement;
 
     #[Locked]
-    public bool $needsAdvice = false;
+    public bool $needsAdvice;
 
     #[Locked]
-    public bool $startsAtName = false;
+    public bool $startsAtName;
 
+    /**
+     * Wartości początkowe właściwości stoją tutaj, a nie przy deklaracjach: linii deklaracji test mutacyjny nie łączy z żadnym testem (#98).
+     */
     public function mount(?Camper $camper = null): void
     {
+        $this->attempted = false;
+        $this->website = '';
+        $this->blocked = false;
+        $this->announcement = '';
+        $this->needsAdvice = false;
+        $this->startsAtName = false;
         $this->externalRef = (string) Str::uuid();
         $this->token = Crypt::encryptString($this->externalRef);
 
@@ -108,7 +113,10 @@ class InquiryForm extends Component
     /** Klient wyszedł z pola albo je poprawił. */
     public function leave(string $field): void
     {
-        $this->left = array_values(array_unique([...$this->left, $field]));
+        if (! in_array($field, $this->left, true)) {
+            $this->left[] = $field;
+        }
+
         $problems = $this->showProblems();
 
         $contact = in_array($field, ['email', 'phone'], true) ? $problems['contact'] ?? '' : '';
@@ -123,10 +131,10 @@ class InquiryForm extends Component
     }
 
     /**
-     * @param  string  $token  numer zgłoszenia z przeglądarki: po odświeżeniu strony to dalej to samo zapytanie
+     * @param  ?string  $token  numer zgłoszenia z przeglądarki: po odświeżeniu strony to dalej to samo zapytanie
      * @return bool czy zapytanie jest zapisane; przeglądarka blokuje wtedy przycisk aż do zmiany strony
      */
-    public function submit(SubmitInquiry $submitInquiry, string $token = ''): bool
+    public function submit(SubmitInquiry $submitInquiry, ?string $token = null): bool
     {
         $this->attempted = true;
         $this->blocked = false;
@@ -135,17 +143,22 @@ class InquiryForm extends Component
             return false;
         }
 
-        $limiterKey = 'inquiry:'.sha1((string) request()->ip());
+        // Limit: 5 nowych zapytań z jednego adresu IP w 10 minut. W pamięci podręcznej jest skrót adresu, nie sam adres.
+        // Liczby stoją tutaj, a nie w stałych klasy, bo linii stałej test mutacyjny nie łączy z żadnym testem (#98).
+        // Żądanie HTTP zawsze ma adres IP; bez niego limitu nie da się policzyć, więc formularz nie przyjmuje zapytania.
+        $limiterKey = 'inquiry:'.sha1(request()->ip() ?? throw new ServiceUnavailableHttpException);
+        $maxAttempts = 5;
+        $window = 600;
 
         $data = $this->fields->toData(
-            $this->refFrom($token),
+            $token === null ? $this->externalRef : $this->refFrom($token),
             $this->camperName === null ? InquirySource::InquiryPage : InquirySource::CamperPage,
             $this->camper(),
             session(RememberCampaign::LANDING_PAGE),
             session(RememberCampaign::UTM, []),
         );
 
-        if ($this->website !== '' || (RateLimiter::hit($limiterKey, self::ATTEMPTS_WINDOW) > self::MAX_ATTEMPTS && ! $this->isSaved($data))) {
+        if ($this->website !== '' || (RateLimiter::hit($limiterKey, $window) > $maxAttempts && ! $this->isSaved($data))) {
             $this->blocked = true;
 
             return false;
@@ -154,7 +167,7 @@ class InquiryForm extends Component
         try {
             $inquiry = $submitInquiry->handle($data);
         } catch (Throwable $exception) {
-            RateLimiter::decrement($limiterKey, self::ATTEMPTS_WINDOW);
+            RateLimiter::decrement($limiterKey, $window);
 
             // Sama treść błędu bazy zawiera dane klienta, dlatego do logu trafia tylko jego rodzaj.
             Log::error('Nie udało się zapisać zapytania.', ['exception' => $exception::class, 'code' => $exception->getCode()]);
@@ -164,7 +177,7 @@ class InquiryForm extends Component
 
         // Limit liczy tylko nowe zapytania: po awarii i przy ponowieniu próba się nie liczy.
         if (! $inquiry->wasRecentlyCreated) {
-            RateLimiter::decrement($limiterKey, self::ATTEMPTS_WINDOW);
+            RateLimiter::decrement($limiterKey, $window);
         }
 
         $this->externalRef = $inquiry->external_ref;
@@ -188,7 +201,7 @@ class InquiryForm extends Component
         $company = CompanySettings::current();
         $season = $this->season();
         $tooSmall = $this->tooSmallCamper();
-        $roomier = $tooSmall === null ? null : $this->campers->firstWhere('seats', '>=', (int) $this->fields->people);
+        $roomier = $tooSmall === null ? null : $this->campers->firstWhere('seats', '>=', $this->people());
 
         // Obok formularza na karcie stoją ceny. Sezon klienta dostaje tam oznaczenie „Twój termin” (s03-2).
         if ($this->camperName !== null) {
@@ -262,12 +275,18 @@ class InquiryForm extends Component
     {
         $camper = $this->camper();
 
-        return $camper !== null && $camper->seats < (int) $this->fields->people ? $camper : null;
+        return $camper !== null && $camper->seats < $this->people() ? $camper : null;
+    }
+
+    /** Pole ma tekst z listy, a porównujemy je z liczbą miejsc kampera. */
+    private function people(): int
+    {
+        return (int) $this->fields->people;
     }
 
     private function seats(Camper $camper): string
     {
-        return trans_choice('inquiry.seats', (int) $camper->seats, ['camper' => $camper->model_name]);
+        return trans_choice('inquiry.seats', $camper->seats, ['camper' => $camper->model_name]);
     }
 
     /** Sezon dnia odbioru. Null, gdy data jest pusta, minęła albo nie należy do żadnego sezonu. */
@@ -287,7 +306,8 @@ class InquiryForm extends Component
             return null;
         }
 
-        $days = (int) CarbonImmutable::parse($pickup)->diffInDays(CarbonImmutable::parse($return));
+        // Daty są bez godzin, więc różnica to pełne doby (Carbon zwraca je jako float).
+        $days = CarbonImmutable::parse($pickup)->diffInDays(CarbonImmutable::parse($return));
 
         return $days >= $season->min_days ? null : __('inquiry.minimum_hint', [
             'season' => $season->name,
