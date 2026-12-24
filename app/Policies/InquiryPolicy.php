@@ -11,13 +11,8 @@ use Illuminate\Database\Eloquent\Model;
 /**
  * Zapytania obsługa czyta i może ponowić ich wysyłkę. Powstają wyłącznie z formularza na stronie.
  */
-class InquiryPolicy extends StaffPolicy
+class InquiryPolicy extends FixedListPolicy
 {
-    public function create(User $user): bool
-    {
-        return false;
-    }
-
     public function update(User $user, Model $record): bool
     {
         return false;
@@ -27,20 +22,5 @@ class InquiryPolicy extends StaffPolicy
     public function resend(User $user, Inquiry $record): bool
     {
         return $user->is_staff && $record->needsResend();
-    }
-
-    public function delete(User $user, Model $record): bool
-    {
-        return false;
-    }
-
-    public function deleteAny(User $user): bool
-    {
-        return false;
-    }
-
-    public function reorder(User $user): bool
-    {
-        return false;
     }
 }
