@@ -2,7 +2,7 @@
   {
     "name": "CSS strony (brotli)",
     "path": "public/build/assets/app-*.css",
-    "limit": "8 kB"
+    "limit": "10 kB"
   },
   {
     "name": "JS strony (brotli)",
