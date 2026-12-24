@@ -24,9 +24,9 @@ it('s00-5: przycisk ma kolor docelowy od pierwszego nałożenia stylu, bez przej
         (() => {
             const sheet = [...document.styleSheets].find((s) => s.href && s.href.includes('/build/assets/app-'));
             const buttons = [...document.querySelectorAll('.btn')];
-            const form = document.querySelector(%BUTTON%);
+            const formButton = document.querySelector(%BUTTON%);
             sheet.disabled = true;
-            const before = getComputedStyle(form).backgroundColor;
+            const before = getComputedStyle(formButton).backgroundColor;
             buttons.forEach((b) => getComputedStyle(b).backgroundColor);
             sheet.disabled = false;
             const probe = document.createElement('div');
@@ -36,7 +36,7 @@ it('s00-5: przycisk ma kolor docelowy od pierwszego nałożenia stylu, bez przej
             probe.remove();
             return {
                 before,
-                after: getComputedStyle(form).backgroundColor,
+                after: getComputedStyle(formButton).backgroundColor,
                 action,
                 transitions: document.getAnimations()
                     .filter((a) => a instanceof CSSTransition && a.effect.target.matches('.btn'))
@@ -50,24 +50,53 @@ it('s00-5: przycisk ma kolor docelowy od pierwszego nałożenia stylu, bez przej
         ->and($result['after'])->toBe($result['action']);
 })->with('form buttons');
 
-it('s00-5: przy najechaniu przycisk formularza płynnie przechodzi w kolor najechania (#110)', function (string $path, string $button) {
-    $page = visit($path)->resize(1440, 900)->assertVisible($button)->hover($button);
+it('s00-5: przy najechaniu przycisk formularza płynnie przechodzi w kolor najechania, a po zjechaniu wraca od razu (#110)', function (string $path, string $button) {
+    $page = visit($path)->resize(1440, 900)->assertVisible($button);
 
-    $hovered = $page->script(strtr(<<<'JS'
-        new Promise((done) => {
-            const button = document.querySelector(%BUTTON%);
+    $colors = <<<'JS'
+        const color = (token) => {
             const probe = document.createElement('div');
-            probe.style.cssText = 'transition: none; background-color: var(--color-action-hover)';
+            probe.style.cssText = `transition: none; background-color: var(${token})`;
             document.body.append(probe);
-            const target = getComputedStyle(probe).backgroundColor;
+            const value = getComputedStyle(probe).backgroundColor;
             probe.remove();
-            const style = getComputedStyle(button);
-            const check = () => style.backgroundColor === target
-                ? done({ hover: button.matches(':hover'), property: style.transitionProperty, duration: style.transitionDuration })
+            return value;
+        };
+        JS;
+
+    // Nasłuch przed najechaniem: zdarzenie transitionrun dowodzi, że kolor zmienia się przejściem, a nie od razu.
+    $page->script(strtr(<<<'JS'
+        (() => {
+            window.buttonTransitions = [];
+            document.querySelector(%BUTTON%).addEventListener('transitionrun', (event) => window.buttonTransitions.push(event.propertyName));
+        })()
+        JS, ['%BUTTON%' => json_encode($button)]));
+
+    $hovered = $page->hover($button)->script(strtr(<<<'JS'
+        new Promise((done) => {
+            %COLORS%
+            const button = document.querySelector(%BUTTON%);
+            const target = color('--color-action-hover');
+            const check = () => getComputedStyle(button).backgroundColor === target
+                ? done({ hover: button.matches(':hover'), runs: window.buttonTransitions, duration: getComputedStyle(button).transitionDuration })
                 : requestAnimationFrame(check);
             check();
         })
-        JS, ['%BUTTON%' => json_encode($button)]));
+        JS, ['%BUTTON%' => json_encode($button), '%COLORS%' => $colors]));
 
-    expect($hovered)->toBe(['hover' => true, 'property' => 'background-color', 'duration' => '0.2s']);
+    expect($hovered)->toBe(['hover' => true, 'runs' => ['background-color'], 'duration' => '0.2s']);
+
+    $left = $page->hover('body > footer')->script(strtr(<<<'JS'
+        (() => {
+            %COLORS%
+            const button = document.querySelector(%BUTTON%);
+            return {
+                hover: button.matches(':hover'),
+                color: getComputedStyle(button).backgroundColor === color('--color-action'),
+                transitions: button.getAnimations().filter((a) => a instanceof CSSTransition).length,
+            };
+        })()
+        JS, ['%BUTTON%' => json_encode($button), '%COLORS%' => $colors]));
+
+    expect($left)->toBe(['hover' => false, 'color' => true, 'transitions' => 0]);
 })->with('form buttons');
