@@ -1,0 +1,9 @@
+# Przycisk formularza bez przejścia z szarego w rdzawy przy wczytaniu (#110)
+
+Status: in-progress
+
+Cele: pierwsze nałożenie stylu na `.btn` nie uruchamia przejścia (brak `transitionrun` z przycisków przy wczytaniu `/` i `/zapytanie` z opóźnionym CSS); najechanie nadal płynnie zmienia kolor na `--color-action-hover`; test w `tests/Browser/` pokazuje błąd na `main`. Bez zmian kolorów, tokenów i progu kontrastu.
+
+Specyfikacja: brak (poprawka jednej reguły CSS, zakres w zgłoszeniu).
+
+- 2026-12-24: przyczyna: `transition: background-color` na stanie spoczynku `.btn` (`resources/css/app.css`) obejmuje też zmianę z szarego tła przeglądarki na `--color-action`, gdy styl przycisku policzono przed CSS. Odtworzenie (Playwright poza repo, arkusz wstawiony skryptem z `blocking="render"`, CSS opóźniony 400 ms) na `main`: 2 × `BUTTON.btn background-color` na `/` przy 390 i 1440 px, na `/zapytanie` zero (tam nic nie czyta układu przed CSS); po zmianie zero wszędzie. Poprawka: przejście tylko w `.btn:hover, .btn:focus-visible`; konsekwencja: powrót koloru po zjechaniu kursorem bez przejścia. Sprawdzony wariant bez skryptu z płynnym powrotem (kolor najechania jako `box-shadow: inset 0 0 0 100vmax`, przejście `box-shadow` na spoczynku): zero przejść przy wczytaniu, płynnie w obie strony, `tokens.sh` przechodzi; opisany w PR do decyzji właściciela. Test `ButtonTransitionTest` (wyłącza i włącza arkusz zamiast opóźniać sieć) czerwony na `main` (`88a5e9b`), zielony po zmianie. Pułapka: `tokens.sh` bierze `#110` w komentarzu CSS za kolor (wniosek). Bramka: `composer lint`, `tokens.sh`, `npm run build`, `npm run size` przechodzą; `composer coverage` 873 testy, 100%; `composer test:browser` 305/305. `test:mutate` pominięty (bez zmian w PHP formularza). Zostało: PR, przegląd, QA, decyzja właściciela A czy B.
