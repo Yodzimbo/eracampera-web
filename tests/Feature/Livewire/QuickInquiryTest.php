@@ -37,3 +37,15 @@ it('bez skryptu jest zwykłym formularzem, a lista osób kończy się na najwię
         ->assertSeeHtml('id="final-od"')->assertSeeHtml('name="do"')
         ->assertSeeHtml('<option value="4"')->assertDontSeeHtml('<option value="5"');
 });
+
+it('zła data ma jeden komunikat, a data zwrotu bez daty odbioru nie ma błędu kolejności', function () {
+    $form = livewire(QuickInquiry::class, ['place' => 'wstep'])
+        ->set('pickup_date', '2026-12-20')->set('return_date', 'jutro')->call('check');
+    expect($form->errors()->get('return_date'))->toBe(['Podaj datę zwrotu.']);
+
+    $form->set('pickup_date', 'dziś')->set('return_date', '')->call('check');
+    expect($form->errors()->get('pickup_date'))->toBe(['Podaj datę odbioru.']);
+
+    $form->set('pickup_date', '')->set('return_date', '2026-12-16')->call('submit')
+        ->assertSee('Podaj datę odbioru.')->assertDontSee('Data zwrotu musi być późniejsza niż data odbioru.')->assertHasNoErrors(['return_date']);
+});

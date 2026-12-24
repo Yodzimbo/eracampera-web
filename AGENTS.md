@@ -49,7 +49,7 @@ Wzorcowy przykład całej funkcji to `Season`: `app/Models/Season.php`, `app/Pol
 
 - W trakcie pracy: `composer test` (baza: `docker compose up -d --wait`).
 - Przed „gotowe” uruchom i podaj wynik: `composer lint`, `bash .github/scripts/tokens.sh`, `composer coverage` (każda nowa funkcja ma 100% pokrycia), `npm run build`, a po zmianie widoku także `composer test:browser`.
-- `composer test:mutate` (każdy mutant zabity) jest w bramce i w CI każdego PR; lokalnie uruchom go co najmniej po zmianie `app/Http/Controllers/InquiryController.php`, `app/Livewire/InquiryForm.php` albo ich testów.
+- `composer test:mutate` (każdy mutant zabity) jest w bramce i w CI każdego PR; lokalnie uruchom go co najmniej po zmianie `app/Http/Controllers/InquiryController.php`, `app/Livewire/InquiryForm.php`, `app/Livewire/Forms/InquiryFields.php` albo ich testów.
 - Test kontroli dostępu sprawdza ścieżkę pozytywną, odmowę odczytu i odmowę zapisu cudzych danych, razem ze stanem danych po próbie.
 - `bash .github/scripts/agents-check.sh` po zmianie plików `AGENTS.md`.
 - Jeśli czegoś nie sprawdziłeś, napisz to wprost.

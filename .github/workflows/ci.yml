@@ -89,7 +89,7 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           node: 'false'
-      # Każdy mutant kodu potwierdzenia zapytania (poprawka T-03, #89) i formularza zapytania (#98) ma zginąć w testach (faza 17).
+      # Każdy mutant kodu potwierdzenia zapytania (poprawka T-03, #89), formularza zapytania (#98) i reguł jego pól (#148) ma zginąć w testach (faza 17).
       - run: docker compose up -d --wait
       # Pest liczy przekroczenie czasu jako zabitego mutanta, więc timeout też oblewa bramkę.
       - run: composer test:mutate 2>&1 | tee mutate.log

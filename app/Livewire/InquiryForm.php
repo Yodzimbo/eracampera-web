@@ -84,6 +84,7 @@ class InquiryForm extends Component
      */
     public function mount(?Camper $camper = null): void
     {
+        $this->fields->setInitialValues();
         $this->attempted = false;
         $this->website = '';
         $this->blocked = false;
