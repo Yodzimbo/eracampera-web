@@ -48,6 +48,7 @@ bash .github/scripts/tokens.sh   # kolory i rozmiary tylko z tokenów
 
 npx playwright install chromium   # raz, przed pierwszym testem w przeglądarce
 npm run build
+npm run size            # progi rozmiaru CSS, JS i krojów z .size-limit.json, po buildzie
 composer test:browser   # testy w przeglądarce
 ```
 

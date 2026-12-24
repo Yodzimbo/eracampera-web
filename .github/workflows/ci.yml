@@ -24,6 +24,8 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup
       - run: npm run build
+      # Progi rozmiaru CSS, JS i krojów strony publicznej (.size-limit.json, #99).
+      - run: npm run size
 
   lint:
     name: Lint
