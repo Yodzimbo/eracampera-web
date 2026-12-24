@@ -276,7 +276,7 @@ Klasy z `@layer components` w `resources/css/app.css`. Kolory i rozmiary w nich 
 - **Kiedy nie używać:** wewnątrz karty (tam `line`). Do ciasnych list kwot i spisu (`<x-amounts>`, `<x-contents>` mają `py-2`) i do cen sezonów (`<x-season-prices>`, większy odstęp). Do podziału sekcji (sekcje dzieli odstęp).
 
 ### `btn`
-- **Do czego:** rdzawy pełny przycisk. **Tylko** zapytanie: „Sprawdź wolny termin”, „Wyślij zapytanie”, „Zapytaj o ten kamper” (§ 6, D35, s00-3).
+- **Do czego:** rdzawy pełny przycisk. **Tylko** zapytanie: „Sprawdź wolny termin”, „Wyślij zapytanie”, „Zapytaj o ten kamper” (§ 6, D35, s00-3). Kolor zmienia się płynnie tylko przy najechaniu i fokusie; po wczytaniu strony przycisk od razu ma kolor docelowy, a po zjechaniu kursorem wraca do niego bez przejścia (#110).
 - **Kiedy nie używać:** do każdej innej akcji, nawet ważnej: „Zobacz …” to `btn btn-dark`, reszta to `tlink`. Klasa `btn` bez `btn-dark` daje kolor `action`, więc nie używaj jej jako bazy dla innego przycisku bez `btn-dark`.
 
 ### `btn-dark`
