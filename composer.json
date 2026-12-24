@@ -99,6 +99,11 @@
         }
     },
     "config": {
+        "audit": {
+            "ignore": {
+                "PKSA-fzw3-cjhk-3239": "openspout/openspout (GHSA-84qc-g7hh-cwgg): czytniki ODS/XLSX, których aplikacja nie używa; poprawka tylko w 5.x, a filament/actions wymaga ^4. Usunąć po podbiciu, #130."
+            }
+        },
         "optimize-autoloader": true,
         "preferred-install": "dist",
         "sort-packages": true,

@@ -1,7 +1,8 @@
 name: Nocne testy
 
 # Automatyzacja utrzymaniowa z fazy 13: pełne testy w przeglądarce na main trzy razy,
-# żeby złapać niestabilne testy (#65, #75). Nie jest wymaganym sprawdzeniem PR-ów.
+# żeby złapać niestabilne testy (#65, #75), i audyt znanych podatności zależności
+# (#92, T-15 z modelu zagrożeń fazy 16). Nie jest wymaganym sprawdzeniem PR-ów.
 on:
   schedule:
     # Poza pełną godziną: GitHub opóźnia i pomija harmonogramy o pełnej godzinie (#88).
@@ -43,3 +44,26 @@ jobs:
             storage/logs
           if-no-files-found: ignore
           retention-days: 7
+
+  audit:
+    name: Audyt zależności
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.5'
+          coverage: none
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+      # Audyt czyta same pliki blokad, bez instalacji. Świadome wyjątki są w composer.json
+      # (config.audit.ignore, z powodem i numerem zgłoszenia).
+      - name: composer audit
+        run: composer audit --locked
+      - name: npm audit
+        if: ${{ !cancelled() }}
+        run: npm audit --audit-level=high --package-lock-only
