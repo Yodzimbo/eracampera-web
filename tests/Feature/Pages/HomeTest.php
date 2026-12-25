@@ -20,7 +20,7 @@ it('pokazuje tytuł, wstęp i ceny sezonów z panelu w tej kolejności', functio
         ->assertOk()
         ->assertSeeTextInOrder([
             'Era Campera.', 'Twój wyjazd zaczyna się tutaj.',
-            'Wynajem kamperów Wrocław', 'Kampery czekają w Kamieńcu Wrocławskim', 'Zapytaj o termin i cenę',
+            'Wynajem kamperów Wrocław', 'Kampery czekają w Kamieńcu Wrocławskim', 'Wybierz daty, zostaw telefon lub e-mail.',
             'Ile kosztuje wynajem?',
             'Sezon niski', "400\u{00A0}zł", 'listopad–marzec', '3 doby',
             'Sezon wysoki', "695\u{00A0}zł", 'lipiec–sierpień', '7 dób',
@@ -78,8 +78,8 @@ it('s01-1: sekcje są w stałej kolejności', function () {
     $this->seed(DatabaseSeeder::class);
 
     $this->get('/')->assertSeeTextInOrder([
-        'Twój wyjazd zaczyna się tutaj.', 'Wynajem kamperów Wrocław', 'Zapytaj o termin i cenę', 'Nasze kampery', 'Elnagh Baron 573', 'Elnagh Baron 65',
-        'Ile kosztuje wynajem?', 'Cztery kroki i ruszasz', 'Wszystko Ci pokażemy.', 'Gotowy kamper. Gotowy Ty. Czas ruszać.', 'Zapytaj o termin i cenę',
+        'Twój wyjazd zaczyna się tutaj.', 'Wynajem kamperów Wrocław', 'Wybierz daty, zostaw telefon lub e-mail.', 'Nasze kampery', 'Elnagh Baron 573', 'Elnagh Baron 65',
+        'Ile kosztuje wynajem?', 'Cztery kroki i ruszasz', 'Wszystko Ci pokażemy.', 'Gotowy kamper. Gotowy Ty. Czas ruszać.', 'Wybierz daty, zostaw telefon lub e-mail.',
     ])->assertSee('<img', escape: false);
 });
 
@@ -89,11 +89,11 @@ it('s01-2, s00-6: karty zapytania i kroki biorą czas odpowiedzi i kaucję z pan
     RentalTerms::current()->update(['deposit_grosze' => 4000_00]);
 
     $html = (string) $this->get('/')->assertSeeTextInOrder([
-        'Nic nie płacisz.', 'Odpowiemy w ciągu 5 godzin z ceną i warunkami.', "Kaucja 4000\u{00A0}zł jest zwrotna.",
-        'W ciągu 5 godzin otrzymujesz od nas potwierdzenie', 'a w ciągu 5 godzin otrzymasz potwierdzenie', 'Nic nie płacisz.',
+        'Odpowiemy w ciągu 5 godzin z ceną.', 'Nic nie płacisz i do niczego się nie zobowiązujesz.', "Kaucja 4000\u{00A0}zł jest zwrotna.",
+        'W ciągu 5 godzin otrzymujesz od nas potwierdzenie', 'Odpowiemy w ciągu 5 godzin z ceną.', 'Nic nie płacisz',
     ])->getContent();
 
-    expect(substr_count($html, 'To zapytanie, a nie rezerwacja. Nic nie płacisz.'))->toBe(2);
+    expect(substr_count($html, 'Nic nie płacisz i do niczego się nie zobowiązujesz.'))->toBe(2);
 });
 
 it('s00-7: bez czasu odpowiedzi, kaucji, kamperów i zdjęć nie zostają puste miejsca', function () {

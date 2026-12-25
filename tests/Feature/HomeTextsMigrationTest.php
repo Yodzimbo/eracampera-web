@@ -22,6 +22,23 @@ it('strona główna mówi, że wyposażenie jest na cały wyjazd, a tekst z pane
     expect($page->refresh()->content['pricing_included'])->toBe('<p>Własny tekst obsługi.</p>');
 });
 
+it('ramka zapytania i cennik mają nowe teksty, a tekst z panelu zostaje', function () {
+    $migration = require database_path('migrations/2026_12_25_220000_simplify_home_inquiry_and_price_texts.php');
+    $page = Page::for(PageKey::Home);
+    $new = $page->content;
+    expect($new['pricing_text'])->toContain('Podajemy ceny z VAT.')->and($new['final_text'])->toBe($new['inquiry_text']);
+
+    $migration->down();
+    expect($page->refresh()->content['pricing_text'])->toContain('Wszystkie kwoty są brutto.')->and($page->content['final_text'])->toStartWith('Podaj termin');
+
+    $migration->up();
+    expect($page->refresh()->content)->toEqual($new)->and($page->updated_at)->toBeNull();
+
+    $page->update(['content' => [...$page->content, 'inquiry_text' => 'Własny tekst.']]);
+    $migration->up();
+    expect($page->refresh()->content['inquiry_text'])->toBe('Własny tekst.');
+});
+
 it('cztery kroki są krótkie, a krok zmieniony w panelu zostaje', function () {
     $migration = require database_path('migrations/2026_12_25_210000_shorten_home_steps.php');
     $page = Page::for(PageKey::Home);

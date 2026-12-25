@@ -4,17 +4,19 @@ declare(strict_types=1);
 
 namespace App\Livewire;
 
+use App\Enums\InquirySource;
+use App\Enums\LegalDocumentKey;
 use App\Livewire\Forms\InquiryFields;
-use App\Models\Camper;
+use App\Models\CompanySettings;
+use App\View\LegalLinks;
 use Illuminate\Contracts\View\View;
-use Illuminate\Support\Facades\Validator;
 use Livewire\Attributes\Locked;
-use Livewire\Component;
 
 /**
- * Szybki formularz na stronie głównej (s01). Sprawdza daty, a klient przechodzi z nimi do /zapytanie. Niczego nie zapisuje.
+ * Zapytanie w dwóch krokach na stronie głównej (s01): termin, a po „Dalej” kontakt w tej samej ramce.
+ * Reguły, limit i zapis są te same co w pełnym formularzu.
  */
-class QuickInquiry extends Component
+class QuickInquiry extends InquiryForm
 {
     /** Formularz jest na stronie dwa razy, więc identyfikatory pól zaczynają się od jego miejsca. */
     #[Locked]
@@ -24,50 +26,63 @@ class QuickInquiry extends Component
     #[Locked]
     public bool $row = false;
 
-    public string $pickup_date = '';
-
-    public string $return_date = '';
-
-    /** Po kliknięciu przycisku błędem jest też pusta data (s01-3). */
+    /** Po kliknięciu „Dalej” błędem jest też pusta data (s01-3). */
     #[Locked]
-    public bool $attempted = false;
+    public bool $datesAttempted = false;
+
+    /** Daty są poprawne, więc widać pola kontaktowe. */
+    #[Locked]
+    public bool $asksContact = false;
 
     /** Data została wybrana albo poprawiona. */
     public function check(): void
     {
+        if (! $this->datesAttempted) {
+            $this->left = array_keys(array_filter($this->fields->only(['pickup_date', 'return_date'])));
+        }
+
         $this->showProblems();
     }
 
-    /** @return bool czy można przejść do zapytania */
-    public function submit(): bool
+    /** @return bool czy można zapytać o kontakt */
+    public function next(): bool
     {
-        $this->attempted = true;
+        $this->datesAttempted = true;
+        $this->left = ['pickup_date', 'return_date'];
 
-        return $this->showProblems() === [];
+        return $this->asksContact = $this->showProblems() === [];
     }
 
     public function render(): View
     {
+        $company = CompanySettings::current();
         $today = InquiryFields::today();
 
         return view('livewire.quick-inquiry', [
-            'earliest' => ['pickup_date' => $today, 'return_date' => max($today, $this->pickup_date)],
+            'earliest' => ['pickup_date' => $today, 'return_date' => max($today, $this->fields->pickup_date)],
             'flexibleDaysOptions' => InquiryFields::flexibleDaysOptions(),
-            'peopleOptions' => InquiryFields::peopleOptions(Camper::query()->published()->get()),
+            'peopleOptions' => InquiryFields::peopleOptions($this->campers),
+            'minimumHint' => $this->minimumHint($this->season()),
+            'phone' => $company->phone,
+            'privacyUrl' => LegalLinks::current()->url(LegalDocumentKey::PrivacyPolicy),
+            'privacyNotice' => $company->inquiry_privacy_notice,
         ]);
     }
 
-    /** @return array<string, list<string>> */
-    private function showProblems(): array
+    protected function source(): InquirySource
     {
-        $dates = $this->only(['pickup_date', 'return_date']);
-        $problems = Validator::make($dates, InquiryFields::dateRules($this->pickup_date), __('inquiry.errors'))->errors()->toArray();
+        return InquirySource::HomePage;
+    }
 
-        if (! $this->attempted) {
-            $problems = array_filter($problems, fn (string $field): bool => $dates[$field] !== '', ARRAY_FILTER_USE_KEY);
+    /** Ramka pyta tylko o imię, więc jego brak ma własny komunikat. */
+    protected function showProblems(): array
+    {
+        $problems = parent::showProblems();
+
+        if (($problems['name'] ?? null) === __('inquiry.errors')['name.required']) {
+            $problems['name'] = (string) __('home.inquiry.name_required');
+            $this->setErrorBag($problems);
         }
-
-        $this->setErrorBag($problems);
 
         return $problems;
     }

@@ -25,7 +25,7 @@ Cztery miejsca, w których zaakceptowane ekrany nie zgadzały się ze sobą albo
 |---|---|---|---|
 | s00-1 | Przy 320, 360, 390 i 1440 px żaden ekran nie przewija się w bok i nie ucina treści. | zasady-strony § 11; D75 | P |
 | s00-2 | W treści są 3 rozmiary pisma, a odstęp między sekcjami to 72 px na komputerze i 48 px na telefonie. | D32, D33 | P |
-| s00-3 | Rdzawy pełny przycisk występuje tylko przy wysłaniu zapytania lub przejściu do niego. Przycisk do `/zapytanie/` nazywa się „Sprawdź wolny termin”, na karcie kampera „Zapytaj o ten kamper”, przy wysyłce „Wyślij zapytanie”; wyjątkiem jest „Sprawdź termin” na kaflu kampera. | K29, D35, L19 | P |
+| s00-3 | Rdzawy pełny przycisk występuje tylko przy wysłaniu zapytania lub przejściu do niego. Przycisk do `/zapytanie/` nazywa się „Sprawdź wolny termin”, na karcie kampera „Zapytaj o ten kamper”, przy wysyłce „Wyślij zapytanie”, w ramce na stronie głównej „Dalej” i „Wyślij”; wyjątkiem jest „Sprawdź termin” na kaflu kampera. | K29, D35, L19 | P |
 | s00-4 | Obie drogi do wysłanego zapytania (przez kartę kampera i przez szybki formularz) da się przejść samą klawiaturą; fokus jest zawsze widoczny (kontrast co najmniej 3:1). | K03, L01; audyt | P |
 | s00-5 | Błąd, ostrzeżenie i sukces mają ikonę i tekst, nie sam kolor. Tekst ma kontrast co najmniej 4,5:1. | D69, D73 | P |
 | s00-6 | Cena, kaucja, zadatek, wiek kierowcy i czas odpowiedzi mają po jednym polu w CMS. Zmiana pola zmienia wartość na wszystkich stronach. | brief § 3 cel 2 i 4; mapa-witryny § 4 | S |
@@ -39,15 +39,17 @@ Cztery miejsca, w których zaakceptowane ekrany nie zgadzały się ze sobą albo
 | ID | Kryterium | Stan | Źródło | Gdzie |
 |---|---|---|---|---|
 | s01-1 | Kolejność: zdjęcie z tytułem, wstęp z kartą zapytania, kampery, cennik, cztery kroki, pierwszy raz kamperem, finał z kartą zapytania, Instagram (gdy jest, s01-9), stopka. | s01.1 | K18, D27–D29 | P |
-| s01-2 | Karta zapytania ma odbiór, zwrot, termin elastyczny i osoby oraz zdanie „To zapytanie, a nie rezerwacja. Nic nie płacisz.” Obie karty (pod wstępem i w finale) obiecują odpowiedź w ciągu 24 godzin. | s01.1 | K12, L03 | P |
+| s01-2 | Karta zapytania ma odbiór, zwrot, termin elastyczny i osoby oraz zdanie „Nic nie płacisz i do niczego się nie zobowiązujesz.” Obie karty (pod wstępem i w finale) obiecują odpowiedź w ciągu 24 godzin. | s01.1 | K12, L03 | P |
 | s01-3 | Odbiór w przeszłości i zwrot nie później niż odbiór dają błąd pod polem od razu po wyborze daty. Puste daty dają błąd dopiero po kliknięciu przycisku. | s01.2 | L12, D81 | P |
-| s01-4 | Poprawne dane otwierają `/zapytanie/` z tymi samymi datami, elastycznością terminu i liczbą osób. Nic nie jest jeszcze wysyłane. | s01.3 | K12 | P |
+| s01-4 | Po „Dalej” poprawne daty odsłaniają w tej samej ramce imię, telefon, e-mail i zgodę. Nic nie jest jeszcze wysyłane. Bez skryptu i przy awarii daty przechodzą na `/zapytanie/`. | s01.3 | K12 | P |
 | s01-5 | Na telefonie kampery przewijają się w bok, z licznikiem „1 z 2” i strzałkami; na komputerze stoją obok siebie. Zdjęcie, nazwa i „Zobacz kampera” otwierają kartę. | s01.4 | K17, D48, D49 | P |
 | s01-6 | Menu na telefonie otwiera się z każdego miejsca strony głównej. | s01.5 | K19 | P |
 | s01-7 | Bez sieci odwiedzona wcześniej strona główna otwiera się z pamięci, nieodwiedzona pokazuje stronę offline. | s01.6 | brief § 7 | S |
 | s01-8 | Sekcji opinii nie ma, dopóki w CMS nie ma co najmniej 2 prawdziwych opinii. | s01.1 | K26 | S |
 | s01-9 | Sekcji Instagram nie ma, dopóki w panelu nie ma adresu profilu (dane firmy) i tytułu sekcji (strona główna). Wtedy jest ostatnia przed stopką, po zakończeniu. | s01.1 | brief § 5, właściciel 2026-12-19 | S |
 | s01-10 | Sekcja Instagram ma tytuł, opcjonalny tekst i link „@nazwa na Instagramie” (albo „Instagram”, gdy nazwy nie da się odczytać z adresu); bez zdjęć i skryptów z Instagrama. | s01.1 | właściciel 2026-12-19 | S |
+| s01-11 | „Wyślij” zapisuje zapytanie prosto z ramki, z tymi samymi regułami, limitem i potwierdzeniem co pełny formularz. | s01.3 | właścicielka 2026-12-25 | P |
+| s01-12 | Gdy sesja wygasła, wpisane dane przejmuje `/zapytanie/`; przy błędzie serwera i braku sieci zostają w ramce z telefonem. | s01.3 | właścicielka 2026-12-25 | P |
 
 ### s02 Karta kampera Elnagh Baron 573
 

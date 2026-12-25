@@ -386,7 +386,7 @@ Klasy w `app/Livewire/`, widoki w `resources/views/livewire/`. Pola i reguły za
 - **Kiedy nie używać:** bezpośrednio w widoku strony: zawsze przez `<x-inquiry-panel>`. Na stronie głównej: tam `quick-inquiry`. Nie dodawaj pól o dokumenty, dodatki ani cechy auta (s03-3, kryteria § 6). Reguł nie powtarzaj w przeglądarce: są tylko na serwerze.
 
 ### `livewire:quick-inquiry` (`QuickInquiry`)
-- **Do czego:** szybka karta „Zapytaj o termin i cenę” (odbiór, zwrot, termin elastyczny, osoby). Sprawdza daty i przenosi je na `/zapytanie`; niczego nie zapisuje (s01-2 do s01-4, § 7).
+- **Do czego:** ramka „Sprawdź wolny termin” w dwóch krokach: termin, potem kontakt. Dziedziczy po `InquiryForm` reguły, limit i zapis (s01-2 do s01-4, s01-11, s01-12, § 7).
 - **Parametry:** `place` (przedrostek id pól, bo karta jest na stronie dwa razy), `row` (pola w jednym rzędzie na szerokim ekranie).
 - **Użycie:** tylko `pages/home` (wstęp z `row` i finał).
 - **Kiedy nie używać:** na karcie kampera i na `/zapytanie`: tam pełny formularz w `<x-inquiry-panel>`. Dwa razy z tym samym `place`.

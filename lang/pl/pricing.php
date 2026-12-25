@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 return [
     'title' => 'Cennik wynajmu kampera',
-    'description' => 'Ceny wynajmu kampera za dobę w każdym sezonie, co jest w cenie, kaucja, zadatek, rezygnacja i opłaty dodatkowe. Wszystkie kwoty brutto.',
+    'description' => 'Ceny wynajmu kampera za dobę w każdym sezonie, co jest w cenie, kaucja, zadatek, rezygnacja i opłaty dodatkowe. Podajemy ceny z VAT.',
     'breadcrumb' => 'Cennik i warunki',
     'intro' => 'Ceny brutto za dobę zależą od sezonu. Zwrotną kaucję wpłacasz osobno.',
     'from' => 'od',

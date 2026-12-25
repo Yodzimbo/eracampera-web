@@ -33,6 +33,7 @@ use Throwable;
 
 /**
  * Formularz zapytania o wolny termin, na stronie zapytania (s04) i na karcie kampera (s03). Pola i reguły są w InquiryFields.
+ * Krótka wersja na stronie głównej (`QuickInquiry`) wysyła zapytanie tym samym kodem.
  *
  * @property-read Collection<int, Camper> $campers
  */
@@ -154,7 +155,7 @@ class InquiryForm extends Component
 
         $data = $this->fields->toData(
             $token === null ? $this->externalRef : $this->refFrom($token),
-            $this->camperName === null ? InquirySource::InquiryPage : InquirySource::CamperPage,
+            $this->source(),
             $this->camper(),
             session(RememberCampaign::LANDING_PAGE),
             session(RememberCampaign::UTM, []),
@@ -227,7 +228,7 @@ class InquiryForm extends Component
      *
      * @return array<string, string>
      */
-    private function showProblems(): array
+    protected function showProblems(): array
     {
         $problems = $this->fields->problems($this->campers);
 
@@ -291,8 +292,13 @@ class InquiryForm extends Component
         return trans_choice('inquiry.seats', $camper->seats, ['camper' => $camper->model_name]);
     }
 
+    protected function source(): InquirySource
+    {
+        return $this->camperName === null ? InquirySource::InquiryPage : InquirySource::CamperPage;
+    }
+
     /** Sezon dnia odbioru. Null, gdy data jest pusta, minęła albo nie należy do żadnego sezonu. */
-    private function season(): ?Season
+    protected function season(): ?Season
     {
         $pickup = $this->fields->pickup_date;
 
@@ -300,7 +306,7 @@ class InquiryForm extends Component
     }
 
     /** Termin krótszy niż minimum sezonu nie blokuje wysłania (L08). */
-    private function minimumHint(?Season $season): ?string
+    protected function minimumHint(?Season $season): ?string
     {
         ['pickup_date' => $pickup, 'return_date' => $return] = $this->fields->all();
 

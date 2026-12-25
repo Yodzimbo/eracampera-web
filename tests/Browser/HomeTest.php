@@ -2,8 +2,10 @@
 
 declare(strict_types=1);
 
+use App\Enums\InquirySource;
 use App\Enums\PageKey;
 use App\Models\CompanySettings;
+use App\Models\Inquiry;
 use App\Models\Page;
 use Database\Seeders\DatabaseSeeder;
 
@@ -45,7 +47,7 @@ it('s00-2: pod zdjęciem są trzy rozmiary pisma, a odstęp między sekcjami jes
         ->and($page->script('[...new Set([...document.querySelectorAll("main section[aria-labelledby]")].map((section) => getComputedStyle(section).paddingTop))].join()'))->toBe($gap);
 })->with([[390, '48px'], [1440, '72px']]);
 
-it('s01-3, s01-4: daty sprawdza od razu, a poprawne przenosi do zapytania', function (string $place) {
+it('s01-3, s01-4, s01-11: daty sprawdza od razu, a zapytanie wysyła z tej samej ramki', function (string $place) {
     $page = visit('/')->resize(390, 844);
 
     $page->fill("#{$place}-od", now()->subDays(3)->toDateString())->assertSee('Data odbioru nie może być w przeszłości.');
@@ -56,9 +58,30 @@ it('s01-3, s01-4: daty sprawdza od razu, a poprawne przenosi do zapytania', func
     expect($page->script('document.activeElement.id'))->toBe("{$place}-do");
 
     $page->fill("#{$place}-do", $this->return)->assertDontSee('Podaj datę zwrotu.')->select("#{$place}-elastycznie", '3')->select("#{$place}-osoby", '4')
-        ->click("form:has(#{$place}-od) button")->assertPathIs('/zapytanie')
-        ->assertValue('#pole-pickup_date', $this->pickup)->assertValue('#pole-return_date', $this->return)->assertValue('#pole-flexible_days', '3')->assertValue('#pole-people', '4');
+        ->click("form:has(#{$place}-od) button")->assertVisible("#{$place}-name")->wait(0.3);
+    expect($page->script('document.activeElement.id'))->toBe("{$place}-name")
+        ->and($page->script('document.documentElement.scrollWidth'))->toBeLessThanOrEqual(390);
+
+    $page->fill("#{$place}-name", 'Anna')->click("form:has(#{$place}-od) button")->assertSee('Podaj e-mail albo telefon.')
+        ->fill("#{$place}-phone", '600 100 200')->check("#{$place}-consent")->wait(0.5)
+        ->click("form:has(#{$place}-od) button")->assertPathIs('/zapytanie/wyslano')->assertSee('Dziękujemy, zapytanie dotarło.');
+
+    expect(Inquiry::query()->sole())->source->toBe(InquirySource::HomePage)->pickup_date->toDateString()->toBe($this->pickup)
+        ->return_date->toDateString()->toBe($this->return)->flexible_days->toBe(3)->people->toBe(4)->name->toBe('Anna');
 })->with(['wstep', 'final']);
+
+it('s01-12: po wygaśnięciu sesji dane przejmuje pełny formularz, a przy awarii zostają w ramce', function (string $response, bool $movesOn, string $message) {
+    $page = visit('/')->fill('#wstep-od', $this->pickup)->fill('#wstep-do', $this->return)->wait(1)
+        ->click('form:has(#wstep-od) button')->assertVisible('#wstep-name')->fill('#wstep-name', 'Anna')->fill('#wstep-phone', '600 100 200')->check('#wstep-consent')->wait(1);
+    $page->script("window.fetch = () => {$response}; null");
+    $page->click('form:has(#wstep-od) button')->assertSee($message)
+        ->assertPathIs($movesOn ? '/zapytanie' : '/')->assertValue($movesOn ? '#pole-name' : '#wstep-name', 'Anna')
+        ->assertValue($movesOn ? '#pole-pickup_date' : '#wstep-od', $this->pickup);
+})->with([
+    'wygasła sesja' => ['Promise.resolve(new Response("", { status: 419 }))', true, 'Formularz był otwarty zbyt długo'],
+    'błąd serwera' => ['Promise.resolve(new Response("", { status: 503 }))', false, 'Nie udało się wysłać zapytania.'],
+    'brak sieci' => ['Promise.reject(new TypeError("offline"))', false, 'Brak sieci.'],
+]);
 
 it('s00-4: szybki formularz da się wypełnić i wysłać samą klawiaturą, także przy wolnym serwerze', function () {
     $page = visit('/')->assertVisible('#wstep-od');
@@ -77,11 +100,11 @@ it('s00-4: szybki formularz da się wypełnić i wysłać samą klawiaturą, tak
     expect($page->script('window.sawError === true'))->toBeFalse();
 
     $page->keys('#wstep-osoby', 'Tab');
-    expect($page->script('document.activeElement.textContent.trim()'))->toBe('Sprawdź wolny termin')
+    expect($page->script('document.activeElement.textContent.trim()'))->toBe('Dalej')
         ->and($page->script('getComputedStyle(document.activeElement).outlineStyle'))->toBe('solid')
         ->and($page->script('getComputedStyle(document.activeElement).outlineWidth'))->toBe('2px');
 
-    $page->keys('form:has(#wstep-od) button', 'Enter')->assertPathIs('/zapytanie')->assertValue('#pole-pickup_date', "{$year}-10-10");
+    $page->keys('form:has(#wstep-od) button', 'Enter')->assertVisible('#wstep-name')->assertValue('#wstep-od', "{$year}-10-10");
 });
 
 it('skasowana data odbioru zdejmuje błąd z daty zwrotu', function () {

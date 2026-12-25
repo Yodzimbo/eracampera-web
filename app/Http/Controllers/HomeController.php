@@ -25,7 +25,6 @@ class HomeController extends Controller
             'campers' => Camper::query()->published()->ordered()->get(),
             'seasons' => $seasons,
             'priceFrom' => $seasons->min('price_per_day_grosze'),
-            'responseTime' => $company->response_time,
             'instagramUrl' => $company->instagram_url,
             'instagramProfile' => $company->instagramProfile(),
         ]);
