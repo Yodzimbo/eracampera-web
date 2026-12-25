@@ -19,7 +19,7 @@ class IncludedItemSeeder extends Seeder
         }
 
         foreach ([
-            'Ubezpieczenie OC, AC i assistance',
+            'Ubezpieczenie',
             'Stolik i krzesła kempingowe',
             'Naczynia, sztućce, garnki i patelnie',
             'Markiza z zestawem do mocowania',

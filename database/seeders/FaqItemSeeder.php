@@ -90,10 +90,10 @@ class FaqItemSeeder extends Seeder
                     'Jeśli trzeba coś rozliczyć – w ciągu {rozliczenie_kaucji}. Potrącenia wynikają z cennika opłat dodatkowych, a Ty dostajesz wyliczenie.',
                 ],
                 'Czy można wynająć kamper bez kaucji?' => ['Nie. Kaucja zabezpiecza ewentualne szkody i wraca do Ciebie po rozliczeniu najmu.'],
-                'Co obejmuje ubezpieczenie?' => [
-                    'Ubezpieczenie OC, AC i assistance jest w cenie najmu.',
-                    'Przy szkodzie z AC odpowiadasz do wysokości udziału własnego – maksymalnie {udzial_wlasny} za jedno zdarzenie.',
-                    'Ochrona AC nie działa przy jeździe po alkoholu lub środkach odurzających, ucieczce z miejsca zdarzenia i rażącym niedbalstwie.',
+                'Czy kamper jest ubezpieczony?' => [
+                    'Tak, ubezpieczenie jest w cenie najmu.',
+                    'Przy szkodzie odpowiadasz do wysokości udziału własnego – maksymalnie {udzial_wlasny} za jedno zdarzenie.',
+                    'Ochrona nie działa przy jeździe po alkoholu lub środkach odurzających, ucieczce z miejsca zdarzenia i rażącym niedbalstwie.',
                 ],
             ],
             FaqGroup::Equipment->value => [
@@ -112,7 +112,7 @@ class FaqItemSeeder extends Seeder
                 'Co zrobić w razie awarii albo wypadku?' => [
                     'Zadzwoń pod numer: {telefon_awaryjny}.',
                     'Nie naprawiaj niczego i nie kupuj części bez naszej zgody (SMS lub e-mail) – koszty bez zgody nie są zwracane.',
-                    'Przy kolizji lub wypadku zawsze wezwij policję, zrób zdjęcia i daj nam znać w ciągu 4 godzin. Pomoc drogową, holowanie i auto zastępcze lub hotel zapewnia assistance z polisy.',
+                    'Przy kolizji lub wypadku zawsze wezwij policję, zrób zdjęcia i daj nam znać w ciągu 4 godzin.',
                     FaqLink::Contact,
                 ],
                 'Czego nie wolno w kamperze?' => [

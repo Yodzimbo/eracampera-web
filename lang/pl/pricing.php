@@ -38,11 +38,11 @@ return [
         'return_clean' => 'do :days, gdy protokół jest bez uwag',
         'return_settlement' => 'do :days, gdy trzeba coś rozliczyć',
         'or' => ', albo ',
-        'excess' => 'Udział własny w szkodzie z AC: do :amount.',
+        'excess' => 'Udział własny w szkodzie: do :amount.',
     ],
     // Osobno tylko wtedy, gdy kaucja nie jest jeszcze ustalona.
     'damage_excess' => [
-        'title' => 'Udział własny w szkodzie z AC',
+        'title' => 'Udział własny w szkodzie',
         'text' => 'Do :amount.',
     ],
     'service_fee' => [
@@ -98,7 +98,7 @@ return [
         'driver_age' => 'minimalny wiek kierowcy',
         'licence' => 'prawo jazdy kat. B',
         'deposit' => 'kaucja zwrotna',
-        'insurance' => ['OC + AC + assistance', 'w cenie wynajmu'],
+        'insurance' => ['Ubezpieczenie', 'w cenie wynajmu'],
         'season' => ['Cały rok', 'wynajem kamperów'],
         'location' => ['Kamieniec Wrocławski', 'odbiór i zwrot'],
         'pets' => 'Zwierzęta',

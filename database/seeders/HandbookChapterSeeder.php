@@ -102,7 +102,8 @@ class HandbookChapterSeeder extends Seeder
                 'short_title' => 'Gaz i lodówka',
                 'blocks' => [
                     [HandbookBlockType::Text, 'Butla', 'Jest w zewnętrznej szafce. Gaz zasila kuchenkę, ogrzewanie i lodówkę (poza kempingiem). Przed uruchomieniem urządzenia odkręć zawór na butli (w lewo).'],
-                    [HandbookBlockType::Text, 'Crash Sensor', 'Reduktor typu Truma MonoControl CS pozwala jechać z otwartym gazem. Jeśli po wjechaniu w dziurę instalacja odetnie gaz, wciśnij zielony przycisk resetu na reduktorze przy butli.'],
+                    [HandbookBlockType::Warning, 'Kiedy zakręcić gaz', 'Zakręć gaz przed jazdą – chyba że przy wydaniu powiedzieliśmy, że instalacja w Twoim kamperze jest przystosowana do jazdy z otwartym gazem. Zakręć go też na czas tankowania paliwa i gazu, na promie i wszędzie, gdzie wymagają tego przepisy lub obsługa.'],
+                    [HandbookBlockType::Warning, 'Czujesz gaz? Zrób to od razu', "Zgaś wszystkie płomienie, nie pal i nie używaj zapalniczek. Nie włączaj i nie wyłączaj światła ani urządzeń elektrycznych. Zakręć zawór gazu w szafce gazowej. Otwórz okna i drzwi i wyjdź z kampera ze wszystkimi osobami.\nZadzwoń do nas: {telefon_awaryjny}.\nJeśli zapach jest silny albo nie mija, dzwoń na 112. Nie używaj gazu, dopóki instalacja nie zostanie sprawdzona."],
                     [HandbookBlockType::Text, 'Lodówka w trybie Auto', 'Pokrętło w pozycji A. W czasie jazdy lodówka działa na 12 V z akumulatora silnika, na kempingu – na 230 V, poza kempingiem – na gazie.'],
                 ],
             ],
@@ -125,6 +126,7 @@ class HandbookChapterSeeder extends Seeder
                     'Stół i fotele kabiny zablokowane w pozycji do jazdy.',
                     'Stopień wejściowy schowany.',
                     'Kabel 230 V odłączony i schowany do luku.',
+                    'Gaz zakręcony, chyba że przy wydaniu ustaliliśmy inaczej.',
                 ],
             ],
             'awaria' => [
@@ -132,8 +134,7 @@ class HandbookChapterSeeder extends Seeder
                 'short_title' => 'Awaria lub wypadek',
                 'blocks' => [
                     [HandbookBlockType::EmergencyPhone, 'Telefon w razie awarii', 'Nie naprawiaj instalacji sam, zanim z nami porozmawiasz.'],
-                    [HandbookBlockType::Text, 'Kolizja / wypadek', 'Zabezpiecz miejsce, załóż kamizelki, ustaw trójkąt. Zawsze wezwij policję – notatka jest warunkiem likwidacji szkody z AC. Nie podpisuj oświadczeń o winie, zanim się z nami skontaktujesz.'],
-                    [HandbookBlockType::Text, 'Assistance', 'Polisa z numerem jest w schowku pasażera – pomoc drogowa, holowanie, auto zastępcze lub hotel na terenie Europy.'],
+                    [HandbookBlockType::Text, 'Kolizja / wypadek', 'Zabezpiecz miejsce, załóż kamizelki, ustaw trójkąt. Zawsze wezwij policję. Nie podpisuj oświadczeń o winie, zanim się z nami skontaktujesz.'],
                 ],
             ],
         ];

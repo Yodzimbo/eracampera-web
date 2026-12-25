@@ -52,7 +52,7 @@ it('s09-2, s09-3, s09-4: pokazuje wszystkie koszty i zasady z panelu w kolejnoś
         'Kaucja i opłaty',
         "Kaucja 5000\u{00A0}zł", 'Kaucja jest zwrotna. Wpłacasz ją najpóźniej w dniu odbioru, forma: przelew.',
         'Zwrot do 7 dni roboczych, gdy protokół jest bez uwag, albo do 14 dni roboczych, gdy trzeba coś rozliczyć.',
-        "Udział własny w szkodzie z AC: do 4000\u{00A0}zł.",
+        "Udział własny w szkodzie: do 4000\u{00A0}zł.",
         'Opłata serwisowa', "200\u{00A0}zł",
         'Kilometry i paliwo', 'Limit kilometrów: 300 km na dobę. Paliwo: odbierasz z pełnym bakiem',
         'Przykład: tydzień w kamperze', 'przykład, bez limitu km',
@@ -66,7 +66,7 @@ it('s09-2, s09-3, s09-4: pokazuje wszystkie koszty i zasady z panelu w kolejnoś
         'Opłaty dodatkowe', 'Spóźnienie', "150\u{00A0}zł za rozpoczętą godzinę", 'Palenie', "1500\u{00A0}zł",
         'Jasne zasady od początku', 'Wiesz, na jakich zasadach podróżujesz.',
         'minimalny wiek kierowcy', '25 lat', 'prawo jazdy kat. B', '3 lata', 'kaucja zwrotna', "5000\u{00A0}zł",
-        'w cenie wynajmu', 'OC + AC + assistance', 'wynajem kamperów', 'Cały rok', 'odbiór i zwrot', 'Kamieniec Wrocławski',
+        'w cenie wynajmu', 'Ubezpieczenie', 'wynajem kamperów', 'Cały rok', 'odbiór i zwrot', 'Kamieniec Wrocławski',
         'Zwierzęta', "Po pisemnej zgodzie, opłata 100\u{00A0}zł",
         'Poznajesz zasady, zanim podejmiesz decyzję.',
     ])->assertDontSeeText('Sezon średni – tydzień')->getContent();
@@ -79,7 +79,7 @@ it('s09-2, s09-3, s09-4: pokazuje wszystkie koszty i zasady z panelu w kolejnoś
 it('puste pola nie zostawiają śladu', function () {
     Season::factory()->create(['min_days' => 10]);
 
-    $response = $this->get('/cennik')->assertOk()->assertSeeText('Kilometry i paliwo')->assertSeeText('OC + AC + assistance');
+    $response = $this->get('/cennik')->assertOk()->assertSeeText('Kilometry i paliwo')->assertSeeText('Ubezpieczenie');
 
     foreach (['Terminy', 'wyceniamy indywidualnie', 'W cenie najmu', 'Dodatki', 'Kaucja i opłaty Kaucja', 'Opłata serwisowa', 'Limit kilometrów', 'Przykład', 'Zadatek i rezygnacja', 'Opłaty dodatkowe', 'wiek kierowcy', 'kaucja zwrotna', 'Zwierzęta'] as $text) {
         $response->assertDontSeeText($text);
@@ -105,7 +105,7 @@ it('zdania o kaucji, opłacie serwisowej i zadatku zależą od wypełnionych pó
 })->with([
     'kaucja bez formy i terminów' => [['deposit_grosze' => 100_00], 'Wpłacasz ją najpóźniej w dniu odbioru.'],
     'tylko zwrot z rozliczeniem' => [['deposit_grosze' => 100_00, 'deposit_settlement_days' => 1], 'Zwrot do 1 dnia roboczego, gdy trzeba coś rozliczyć.'],
-    'udział własny bez kaucji' => [['damage_excess_grosze' => 4000_00], "Udział własny w szkodzie z AC Do 4000\u{00A0}zł."],
+    'udział własny bez kaucji' => [['damage_excess_grosze' => 4000_00], "Udział własny w szkodzie Do 4000\u{00A0}zł."],
     'bez opłaty serwisowej' => [['service_fee_grosze' => 0], 'Nie doliczamy jej.'],
     'zadatek bez terminów' => [['advance_percent' => 30], 'Rezerwację potwierdza zadatek – 30% ceny najmu.'],
     'dopłata przy odbiorze' => [['advance_percent' => 30, 'advance_due_days' => 1, 'balance_due_days' => 0], 'w ciągu 1 dnia od potwierdzenia terminu. Pozostałe 70% płacisz najpóźniej w dniu odbioru.'],

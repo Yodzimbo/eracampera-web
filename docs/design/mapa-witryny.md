@@ -93,7 +93,7 @@ Wdrożone w #15. Puste pole znaczy „jeszcze nie ustalone”; opłata serwisowa
 |---|---|---|---|
 | Minimalny wiek kierowcy, minimalny staż prawa jazdy | liczba | 25 lat, 3 lata | S10, S13, FAQ, Jak to działa, O nas |
 | Kaucja: kwota, forma, zwrot bez uwag / z rozliczeniem (dni robocze) | liczba, tekst, 2× liczba | 5000 zł, `__KAUCJA_FORMA__`, 7 / 14 | S10, S13, Cennik, Jak to działa, FAQ, karta kampera |
-| Udział własny w szkodzie z AC | liczba | do 5000 zł | S13, Cennik, FAQ |
+| Udział własny w szkodzie | liczba | do 5000 zł | S13, Cennik, FAQ |
 | Zadatek: procent, termin wpłaty (dni) | liczba | 30%, 3 dni | Cennik, Jak to działa, potwierdzenie |
 | Termin dopłaty (dni przed odbiorem) | liczba | `__TERMIN_DOPLATY__` | Cennik, Jak to działa |
 | Opłata serwisowa | liczba lub „brak” | `__OPLATA_SERWISOWA__` | Cennik, przykład tygodnia, FAQ |

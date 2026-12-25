@@ -43,7 +43,7 @@ class RentalTermsForm
                         TextInput::make('deposit_method')->label('Forma wpłaty')->placeholder('przelew')->maxLength(255),
                         self::number('deposit_return_days', 1, 365)->label('Zwrot, gdy protokół jest bez uwag')->suffix('dni roboczych'),
                         self::number('deposit_settlement_days', 1, 365)->label('Zwrot, gdy trzeba coś rozliczyć')->suffix('dni roboczych'),
-                        MoneyInput::make('damage_excess_grosze')->label('Udział własny w szkodzie z AC, najwyżej'),
+                        MoneyInput::make('damage_excess_grosze')->label('Udział własny w szkodzie, najwyżej'),
                     ]),
                 Section::make('Płatności')
                     ->columns(2)
