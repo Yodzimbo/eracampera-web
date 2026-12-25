@@ -6,9 +6,8 @@ return [
     // 1 doba, 3 doby, 5 dób
     'days' => ':count doba|:count doby|:count dób',
     'calendar_days' => ':count dzień|:count dni|:count dni',
-    // Po „do” i „w ciągu”: do 1 dnia, do 7 dni roboczych
+    // Po „do” i „w ciągu”: do 1 dnia, do 7 dni
     'within_days' => ':count dnia|:count dni|:count dni',
-    'within_business_days' => ':count dnia roboczego|:count dni roboczych|:count dni roboczych',
     'years' => ':count rok|:count lata|:count lat',
     'models' => ':count model|:count modele|:count modeli',
     'vehicles' => ':count auto|:count auta|:count aut',

@@ -46,7 +46,7 @@ it('s00-6, s10-3: zmienne cennika mówią to samo co cennik', function () {
     Addon::factory()->create(['name' => 'Pościel']);
     RentalTerms::current()->update([
         'damage_excess_grosze' => 4500_00, 'service_fee_grosze' => 0, 'deposit_method' => 'przelew', 'mileage_limit' => '300 km na dobę', 'excluded_countries' => ['Ukraina', 'Rosja'],
-        'pet_policy' => PetPolicy::WithConsent, 'pet_fee_grosze' => 200_00, 'cancellation_tiers' => [['days_before' => 30, 'refund_percent' => 100], ['days_before' => 0, 'refund_percent' => 0]],
+        'pet_policy' => PetPolicy::WithConsent, 'pet_fee_grosze' => 200_00, 'cancellation_tiers' => [['days_before' => 30, 'retained_percent' => 0], ['days_before' => 0, 'retained_percent' => 100]],
         'extra_charges' => [['name' => 'Spóźnienie', 'amount_grosze' => 150_00, 'unit' => 'za godzinę'], ['name' => 'Spóźnienie', 'amount_grosze' => 1000_00, 'unit' => 'powyżej 5 godzin'], ['name' => 'Palenie', 'amount_grosze' => 1500_00, 'unit' => null]],
     ]);
 
@@ -61,8 +61,8 @@ it('s00-6, s10-3: zmienne cennika mówią to samo co cennik', function () {
         'forma_kaucji' => 'przelew',
         'limit_km' => '300 km na dobę',
         'kraje_wylaczone' => 'Ukraina, Rosja',
-        'zwierzeta' => 'po pisemnej zgodzie, opłata 200 zł',
-        'progi_rezygnacji' => '30 dni lub więcej przed wyjazdem – zwracamy całą wpłatę; 29 dni i mniej – zadatek przepada',
+        'zwierzeta' => 'po zgłoszeniu w zapytaniu, opłata 200 zł za cały najem',
+        'progi_rezygnacji' => '30 dni lub więcej przed wyjazdem – oddajemy wszystko; 29 dni lub mniej przed wyjazdem – nie oddajemy ceny najmu',
         'oplaty_dodatkowe' => 'spóźnienie – 150 zł za godzinę / 1000 zł powyżej 5 godzin, palenie – 1500 zł',
     ]);
 

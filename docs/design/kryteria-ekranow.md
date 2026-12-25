@@ -15,7 +15,7 @@ Cztery miejsca, w których zaakceptowane ekrany nie zgadzały się ze sobą albo
 | # | Co się nie zgadzało | Ustalenie |
 |---|---|---|
 | Q1 | Od kiedy liczą się 3 dni na zadatek: raz „od potwierdzenia”, raz „od rezerwacji”. | **Od potwierdzenia terminu, wszędzie** (D82). Cennik, FAQ i „Jak to działa” poprawione w prototypie. |
-| Q2 | Rezygnacja dokładnie 30 dni przed wyjazdem nie pasowała do żadnego progu w cenniku. | **„30 dni lub więcej” = zwrot całości** (D83). Cennik i FAQ poprawione; ostatecznie po prawniku. |
+| Q2 | Rezygnacja dokładnie 30 dni przed wyjazdem nie pasowała do żadnego progu w cenniku. | **„30 dni lub więcej” = zwrot całości** (D83). Od 2026-12-25 całość wraca od 31 dni, progi mówią, ile ceny najmu zatrzymujemy; ostatecznie po prawniku. |
 | Q3 | Jak wysłać do Vanyard wybrany model: Baron 573 to 2 auta, a zapytanie dotyczy modelu, nie konkretnego auta. | **Jako `class`** z kluczem `baron-573` albo `baron-65` (D84). Klasy trzeba dodać w mapowaniu floty w Vanyard. |
 | Q4 | Formularz ma ±1, ±3 i ±7 dni, a kontrakt przyjmuje tylko „termin elastyczny: tak/nie”. | **Wysyłamy `flexible: true`, a liczbę dni dopisujemy na końcu wiadomości** (D85), np. „Termin elastyczny: ±3 dni”. |
 
@@ -144,10 +144,10 @@ Kryteria s03-3 do s03-14 oraz s03-16 i s03-17 obowiązują tu tak samo (stany s0
 
 | ID | Kryterium | Stan | Źródło | Gdzie |
 |---|---|---|---|---|
-| s09-1 | Każdy sezon ma cenę brutto za dobę, terminy i minimalną liczbę dób. Ceny są takie same dla wszystkich kamperów. | s09.1 | K25, D14 | P |
-| s09-2 | Widać, co jest w cenie, kaucję ze sposobem zwrotu, opłaty dodatkowe oraz zadatek i rezygnację. Progi rezygnacji obejmują każdy dzień: 30 dni lub więcej, od 29 do 15, 14 i mniej. | s09.1 | K25, D83 | P |
+| s09-1 | Każdy sezon ma cenę brutto za dobę, terminy i minimalną liczbę dób. Okres z nazwą (majówka) może mieć własne minimum, a Wielkanoc strona liczy sama. Pod cenami stoi limit kilometrów. Ceny są takie same dla wszystkich kamperów. | s09.1 | K25, D14 | P |
+| s09-2 | Widać, co jest w cenie, kaucję ze sposobem zwrotu, opłaty dodatkowe oraz zadatek i rezygnację. Progi rezygnacji obejmują każdy dzień: 31 dni lub więcej, od 30 do 15, od 14 do 4, 3 i mniej. Opłaty dodatkowe są na końcu i mówią, co zrobić, żeby ich nie zapłacić. | s09.1 | K25, D83 | P |
 | s09-3 | Adresy `#dodatki`, `#przyklad` i `#warunki` otwierają właściwą sekcję pod nagłówkiem. | s09.2, s09.4 | L17; mapa-witryny § 3 | P |
-| s09-4 | Przykład tygodnia liczy się z cen w CMS i ma notkę „przykład, bez limitu km”. | s09.3 | L16 | S |
+| s09-4 | Przykład tygodnia liczy się z cen w CMS i ma notkę „Przykładowy koszt najmu na 7 dób.”. | s09.3 | L16 | S |
 | s09-5 | Linki do dokumentów w `#warunki` widać tylko przy zatwierdzonych dokumentach. | s09.4 | K20 | P |
 | s09-6 | Bez sieci odwiedzona strona otwiera się z pamięci. | s09.5 | brief § 7 | S |
 

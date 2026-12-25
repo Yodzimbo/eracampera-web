@@ -70,11 +70,11 @@ it('obsługa zmienia terminy sezonu w panelu i widzi je w cenniku', function () 
     $season = Season::query()->where('name', 'Sezon niski')->sole();
 
     $page = visit("/admin/seasons/{$season->id}/edit")
-        ->fill('input[id*=periods][id$=to]', '15.03')
+        ->fill('li:nth-child(2) input[id*=periods][id$=to]', '15.03')
         ->press('Zapisz')
         ->assertSee('Zapisano zmiany');
 
-    $page->navigate('/cennik')->assertSee('1 listopada – 15 marca');
+    $page->navigate('/cennik')->assertSee('7 stycznia – 15 marca');
     $page->navigate('/admin/seasons')->assertSee('Dni bez sezonu: 16–31 marca.');
 });
 
@@ -93,7 +93,7 @@ it('obsługa zmienia cenę w panelu i widzi ją w cenniku', function () {
         ->assertSee('Sezony i ceny')
         ->assertPathIs('/admin');
 
-    $page->navigate('/cennik')->assertSee("od 400\u{00A0}zł");
+    $page->navigate('/cennik')->assertSee("400\u{00A0}zł");
 
     // Wejście pod adres, a nie kliknięcie w listę: test czeka wtedy na pełne wczytanie formularza.
     $page->navigate("/admin/seasons/{$season->id}/edit")
@@ -101,5 +101,5 @@ it('obsługa zmienia cenę w panelu i widzi ją w cenniku', function () {
         ->press('Zapisz')
         ->assertSee('Zapisano zmiany');
 
-    $page->navigate('/cennik')->assertSee("od 425,50\u{00A0}zł");
+    $page->navigate('/cennik')->assertSee("425,50\u{00A0}zł");
 });

@@ -310,9 +310,11 @@ class InquiryForm extends Component
         // Daty są bez godzin, więc różnica to pełne doby (Carbon zwraca je jako float).
         $days = CarbonImmutable::parse($pickup)->diffInDays(CarbonImmutable::parse($return));
 
-        return $days >= $season->min_days ? null : __('inquiry.minimum_hint', [
+        $minimum = $season->minDaysOn(CarbonImmutable::parse($pickup));
+
+        return $days >= $minimum ? null : __('inquiry.minimum_hint', [
             'season' => $season->name,
-            'minimum' => trans_choice('units.days', $season->min_days),
+            'minimum' => trans_choice('units.days', $minimum),
             'days' => trans_choice('units.days', $days),
         ]);
     }

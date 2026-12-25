@@ -85,7 +85,7 @@ it('teksty początkowe nie mają nieznanych zmiennych ani kwot, procentów i ter
     }
 
     $html = (string) $this->get('/faq')->assertSeeText('Zabierz prawo jazdy i dwa dokumenty tożsamości ze zdjęciem.')->assertSeeText('która ma co najmniej 25 lat, a prawo jazdy kat. B co najmniej 3 lata.')
-        ->assertDontSeeText('Czy jest limit kilometrów?')->assertDontSeeText('Czy mogę zabrać psa lub kota?')->getContent();
+        ->assertSeeText('Limit kilometrów: 3000 km na tydzień.')->assertSeeText('Nasza zasada: po zgłoszeniu w zapytaniu')->getContent();
     expect((string) HTMLDocument::createFromString($html, LIBXML_NOERROR)->querySelector('main')?->textContent)->not->toContain('{');
 });
 

@@ -69,7 +69,7 @@ it('nie nadpisuje danych wpisanych w panelu', function () {
     expect(CompanySettings::current()->phone)->toBe('600 100 200')
         ->and(CompanySettings::current()->email)->toBeNull()
         ->and(Season::query()->firstWhere('name', 'Sezon niski')->dates())->toBe('grudzień–styczeń')
-        ->and(Season::query()->firstWhere('name', 'Sezon wysoki')->dates())->toBe('15 czerwca – 31 sierpnia, 1–3 maja')
+        ->and(Season::query()->firstWhere('name', 'Sezon wysoki')->dates())->toBe('15 czerwca – 31 sierpnia, majówka 29 kwietnia – 5 maja')
         ->and(RentalTerms::current()->min_driver_age)->toBe(21)
         ->and(RentalTerms::current()->deposit_grosze)->toBeNull()
         ->and(Camper::query()->where('slug', 'baron-65')->sole())

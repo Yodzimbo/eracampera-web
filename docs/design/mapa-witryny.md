@@ -17,7 +17,7 @@ Oznaczenia: **[PROPOZYCJA]** to wybór agenta, który zatwierdza właściciel; *
 | `/zapytanie/` [DECYZJA D13] | Formularz zapytania (`?kamper={slug}` ustawia kryterium) | treść `kontakt.md` § Formularz | Kampery, Ustawienia | wejście bez sieci → strona offline (L13); utrata sieci przy wysyłce → komunikat „Brak sieci. Zadzwoń” (D11) | tak |
 | `/zapytanie/wyslano/` [DECYZJA D13] | Potwierdzenie z „co dalej” | treść `jak-to-dziala.md` kroki 1–3 | Warunki, Ustawienia | nie | nie (`noindex`) |
 | `/jak-to-dziala/` | Jak to działa (7 kroków, co zabrać, wymagania) | treść `jak-to-dziala.md` | Strony, Warunki | z pamięci podręcznej | tak |
-| `/cennik/` (`#dodatki`) | Cennik: sezony, w cenie, dodatki, kaucja, przykład tygodnia, zadatek i rezygnacja, „Jasne zasady” `#warunki` (L17), opłaty | treść `cennik.md` | Sezony, Dodatki, Wyposażenie w cenie, Warunki | z pamięci podręcznej | tak |
+| `/cennik/` (`#dodatki`) | Cennik: sezony, w cenie, dodatki, kaucja, przykład tygodnia, „Jasne zasady” `#warunki` (L17), zadatek i rezygnacja, na końcu opłaty | treść `cennik.md` | Sezony, Dodatki, Wyposażenie w cenie, Warunki | z pamięci podręcznej | tak |
 | `/faq/` (`#rezerwacja`…`#zwrot`) | FAQ w 6 grupach | treść `faq.md` | FAQ | z pamięci podręcznej | tak |
 | `/o-nas/` | O nas | treść `o-nas.md` | Strony | z pamięci podręcznej | tak |
 | `/kontakt/` (`#dojazd`) | Kontakt, dojazd, dane firmy i przycisk do `/zapytanie/`, bez formularza [DECYZJA D13] | treść `kontakt.md` | Ustawienia | **zawsze** (telefon, adres, dojazd) | tak |
@@ -92,17 +92,17 @@ Wdrożone w #15. Puste pole znaczy „jeszcze nie ustalone”; opłata serwisowa
 | Pole | Typ | Wartość z treści | Używane w |
 |---|---|---|---|
 | Minimalny wiek kierowcy, minimalny staż prawa jazdy | liczba | 25 lat, 3 lata | S10, S13, FAQ, Jak to działa, O nas |
-| Kaucja: kwota, forma, zwrot bez uwag / z rozliczeniem (dni robocze) | liczba, tekst, 2× liczba | 5000 zł, `__KAUCJA_FORMA__`, 7 / 14 | S10, S13, Cennik, Jak to działa, FAQ, karta kampera |
+| Kaucja: kwota, forma, zwrot / zwrot z rozliczeniem (dni od oddania kampera) | liczba, tekst, 2× liczba | 5000 zł, przelew albo blokada na karcie, 7 / puste (jeden termin) | S10, S13, Cennik, Jak to działa, FAQ, karta kampera |
 | Udział własny w szkodzie | liczba | do 5000 zł | S13, Cennik, FAQ |
 | Zadatek: procent, termin wpłaty (dni) | liczba | 30%, 3 dni | Cennik, Jak to działa, potwierdzenie |
-| Termin dopłaty (dni przed odbiorem) | liczba | `__TERMIN_DOPLATY__` | Cennik, Jak to działa |
-| Opłata serwisowa | liczba lub „brak” | `__OPLATA_SERWISOWA__` | Cennik, przykład tygodnia, FAQ |
+| Termin dopłaty (dni przed odbiorem) | liczba | 20 dni | Cennik, Jak to działa |
+| Opłata serwisowa | liczba lub „brak” | 350 zł | Cennik, przykład tygodnia, FAQ |
 | Próg wyceny indywidualnej (najem dłuższy niż tyle dni) | liczba | `__PROG_RABATU__` | Cennik |
-| Limit kilometrów | tekst | `__LIMIT_KM__` | S13, Cennik, FAQ, karta |
-| Zwierzęta: zasada i cena (tylko przy zgodzie) | wybór + liczba | do decyzji właściciela | S13, FAQ |
-| Kraje wyłączone z wyjazdu | lista | UA, BY, RU, TR, MD | S13, FAQ |
-| Progi rezygnacji | lista (od dni, zwrot %), z progiem 0 dni | ostatecznie po prawniku | Cennik, FAQ |
-| Opłaty dodatkowe (spóźnienie, kaseta WC, woda szara, paliwo) | lista (nazwa, kwota, jednostka) | cennik opłat (poza repozytorium) | Cennik |
+| Limit kilometrów | tekst | 3000 km na tydzień, potem 2 zł za km | S13, Cennik, FAQ, karta |
+| Zwierzęta: zasada i cena (tylko przy zgodzie) | wybór + liczba | po zgłoszeniu, 300 zł za cały najem | S13, FAQ |
+| Kraje wyłączone z wyjazdu | lista | RU, BY, UA, MD, XK, kraje poza Europą | S13, FAQ |
+| Progi rezygnacji | lista (od dni, ile % ceny najmu zatrzymujemy), z progiem 0 dni | 31 → 0, 15 → 30, 4 → 50, 0 → 100; ostatecznie po prawniku | Cennik, FAQ |
+| Opłaty dodatkowe (spóźnienie, kaseta WC, woda szara, paliwo) | lista (nazwa, kwota, jednostka, co robi klient, żeby nie płacić) | cennik opłat (poza repozytorium) | Cennik |
 
 **[PROPOZYCJA]** Teksty w CMS-ie (FAQ, sekcje stron) wstawiają te wartości zmiennymi, np. `{kaucja}` albo `{wiek_kierowcy}`, zamiast wpisywać liczby. Mechanizm ustalimy w fazie 05.
 

@@ -185,7 +185,7 @@ Pliki w `resources/views/components/`. Komponenty z klasą w `app/View/Component
 - **Kiedy nie używać:** w środku strony albo poza końcem `<main>` (zasłoni treść). Na karcie kampera: tam jest link „Zobacz porównanie (2)” w treści (s02-5). Paska z przyciskiem przyklejonego do dołu telefonu nie robimy do innych celów (kryteria § 6, L22).
 
 #### `<x-season-prices>`
-- **Do czego:** ceny sezonów w `text-h2` (waga 300) z miesiącami i minimalną liczbą dób (D45, s09-1).
+- **Do czego:** ceny sezonów w `text-h2` (waga 300) z terminami i najkrótszym najmem, jeden sezon w wierszu (D45, s09-1).
 - **Propsy:** `seasons` (kolekcja `Season`).
 - **Użycie:** `pages/home`, `pages/pricing`.
 - **Kiedy nie używać:** do opłat dodatkowych i kaucji: użyj `<x-amounts>`. W formularzu na karcie ceny sezonów z oznaczeniem „Twój termin” rysuje widok karty, nie ten komponent. Ceny bez kontekstu (bez terminów) nie pokazujemy (§ 6, D45).
@@ -195,6 +195,12 @@ Pliki w `resources/views/components/`. Komponenty z klasą w `app/View/Component
 - **Propsy:** `grosze` (int).
 - **Użycie:** `<x-season-prices>`, `<x-camper-card>`, `pages/camper`, `pages/camper-comparison`; w PHP `Price::format()`.
 - **Kiedy nie używać:** nie ma wyjątku po stronie kwot. Nie używaj `number_format` ani ręcznego „zł” w widoku.
+
+#### `<x-schedule>`
+- **Do czego:** terminy i to, co się wtedy dzieje: „kiedy” z lewej, pogrubiony skutek i krótki opis z prawej, na telefonie pod spodem.
+- **Propsy:** `rows` (lista `when`, `what`, `note`; pusty `note` się nie pokazuje).
+- **Użycie:** `pages/pricing` (płatności i rezygnacja).
+- **Kiedy nie używać:** do kwot z opisem: użyj `<x-amounts>`.
 
 ### Formularz i komunikaty
 

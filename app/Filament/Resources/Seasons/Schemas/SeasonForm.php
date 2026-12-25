@@ -11,6 +11,7 @@ use App\Rules\SeparatePeriods;
 use Closure;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Schema;
 
 class SeasonForm
@@ -51,7 +52,13 @@ class SeasonForm
                     ->schema([
                         self::day('from')->label('Od')->placeholder('1.11'),
                         self::day('to')->label('Do')->placeholder('31.03'),
+                        TextInput::make('name')->label('Nazwa okresu')->placeholder('majówka')->helperText('Tylko gdy okres ma własną nazwę.')->maxLength(60)->requiredWith('min_days'),
+                        TextInput::make('min_days')->label('Własne minimum')->helperText('Tylko gdy jest inne niż w całym sezonie.')->suffix('dób')->integer()->minValue(1)->maxValue(60),
                     ]),
+                Toggle::make('includes_easter')
+                    ->label('Wielkanoc należy do tego sezonu')
+                    ->helperText('Od Wielkiego Piątku do Poniedziałku Wielkanocnego. Datę strona liczy sama. Zaznacz tylko w jednym sezonie.')
+                    ->columnSpanFull(),
             ]);
     }
 
