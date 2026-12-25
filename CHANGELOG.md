@@ -1,3 +1,59 @@
+# 0.1.2 (2026-12-25)
+
+## Najważniejsze
+Teksty na stronie nie obiecują już jazdy z otwartym gazem ani zakresu polisy, których nikt nie potwierdził: Księga Pokładowa każe zakręcić gaz przed jazdą i mówi, co robić, gdy go czuć. Do tego poprawka bezpieczeństwa w zależnościach i drobne poprawki formularza zapytania. Migracja zmienia teksty w bazie i nie da się jej cofnąć (`UPGRADE_NOTES.md`).
+
+## 🔒 Bezpieczeństwo
+- 🔒 Poprawka luki SQL injection w `eloquent-power-joins` (4.3.6 → 4.4.1). (#153) *(@Yodzimbo)*
+- 🔒 HSTS bez `includeSubDomains`, bo poddomeny na hostingu mogą nie mieć HTTPS, i poprawki po audycie tygodnia. (#136) *(@Yodzimbo)*
+- 🔒 Audyt zależności w nocnych testach (fixes #92). (#154) *(@Yodzimbo)*
+
+## 🐛 Poprawki
+- 🐛 Teksty o gazie w czasie jazdy i o ubezpieczeniu zgodne z ustaleniami, także w bazie. (#157) *(@dulembaagata-cyber)*
+- 🐛 Przycisk formularza od razu w swoim kolorze, bez przejścia z szarego przy wczytaniu (fixes #110). (#150) *(@Yodzimbo)*
+- 🐛 Zdanie o mailu po wysłaniu zapytania nie obiecuje już, że mail na pewno dojdzie (fixes #101). (#140) *(@Yodzimbo)*
+- 🐛 Rozmiar CSS niezależny od skompilowanych widoków i progi rozmiaru zasobów w CI (fixes #99). (#145) *(@Yodzimbo)*
+- 🐛 Start środowiska QA bez mylących komunikatów o błędzie połączenia (fixes #71). (#152) *(@Yodzimbo)*
+
+## 🛠️ Usprawnienia
+- 🛠️ Wspólna polityka stałych list w panelu zamiast trzech kopii zakazu usuwania (fixes #135). (#151) *(@Yodzimbo)*
+- 🛠️ Usunięty nieużywany stan fabryki `unverified`. (#134) *(@Yodzimbo)*
+
+## 🧪 Testy
+- 🧪 Bramka mutacyjna obejmuje formularz zapytania; żądanie bez adresu IP dostaje 503 (fixes #98). (#146) *(@Yodzimbo)*
+- 🧪 Bramka mutacyjna obejmuje reguły pól formularza zapytania (fixes #148). (#149) *(@Yodzimbo)*
+- 🧪 Scenariusz QA dla testu „dwa szybkie kliknięcia” w formularzu zapytania (fixes #141). (#143) *(@Yodzimbo)*
+- 🧪 Scenariusze QA dla zmienionych testów przeglądarki (fixes #142). (#144) *(@Yodzimbo)*
+
+## 📝 Specyfikacje i dokumentacja
+- 📝 Krótki README ze zrzutami, szczegóły w `docs/uruchomienie.md`. (#119) *(@Yodzimbo)*
+- 📝 Audyt wiedzy w repozytorium. (#124) *(@Yodzimbo)*
+- 📝 Status specyfikacji to katalog. (#125) *(@Yodzimbo)*
+- 📝 Specyfikacja zdania o mailu po wysłaniu zapytania (#101). (#126) *(@Yodzimbo)*
+- 📝 Odświeżony blok Laravel Boost w `AGENTS.md`. (#129) *(@Yodzimbo)*
+- 📝 Poprawki nieaktualnej dokumentacji po audycie tygodnia. (#133) *(@Yodzimbo)*
+- 📝 Wnioski z `.ai/lessons.md` podzielone na tematy (fixes #132). (#137) *(@Yodzimbo)*
+- 📝 Zakres bramki mutacyjnej w `AGENTS.md` i `ci.yml`. (#147) *(@Yodzimbo)*
+- 📝 Zasady pracy współpracownika z prawem zapisu. (#156) *(@Yodzimbo)*
+
+## 🚀 CI/CD i infrastruktura
+- 🚀 Skrypt wdrożenia wersji z taga i opis procesu. (#118) *(@Yodzimbo)*
+- 🚀 Dependabot co tydzień dla Composera, npm i akcji. (#120) *(@Yodzimbo)*
+- 🚀 Workflow `weekly-maintenance` i `jscpd`. (#127) *(@Yodzimbo)*
+- 🚀 Akcje i skrypty CI w `CODEOWNERS` i zasadzie 8. (#128) *(@Yodzimbo)*
+- 🚀 Workflow agentów w `CODEOWNERS` i zasadzie 8. (#131) *(@Yodzimbo)*
+- 🚀 Cotygodniowy timer systemd dla przeglądu utrzymaniowego. (#138) *(@Yodzimbo)*
+
+## 📦 Zależności
+- 📦 `shivammathur/setup-php` w nowszej wersji. (#121) *(@dependabot)*
+- 📦 Drobne aktualizacje Composera, 3 pakiety. (#123) *(@dependabot)*
+- 📦 Aktualizacja zależności Composera i npm w granicach wersji (fixes #79). (#155) *(@Yodzimbo)*
+
+## 👥 Autorzy
+
+- @Yodzimbo
+- @dulembaagata-cyber
+
 # 0.1.1 (2026-12-22)
 
 ## Najważniejsze
