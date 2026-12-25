@@ -15,7 +15,7 @@ Cztery miejsca, w których zaakceptowane ekrany nie zgadzały się ze sobą albo
 | # | Co się nie zgadzało | Ustalenie |
 |---|---|---|
 | Q1 | Od kiedy liczą się 3 dni na zadatek: raz „od potwierdzenia”, raz „od rezerwacji”. | **Od potwierdzenia terminu, wszędzie** (D82). Cennik, FAQ i „Jak to działa” poprawione w prototypie. |
-| Q2 | Rezygnacja dokładnie 30 dni przed wyjazdem nie pasowała do żadnego progu w cenniku. | **„30 dni lub więcej” = zwrot całości** (D83). Cennik i FAQ poprawione; ostatecznie po prawniku. |
+| Q2 | Rezygnacja dokładnie 30 dni przed wyjazdem nie pasowała do żadnego progu w cenniku. | **„30 dni lub więcej” = zwrot całości** (D83). Od 2026-12-25 całość wraca od 31 dni, progi mówią, ile ceny najmu zatrzymujemy; ostatecznie po prawniku. |
 | Q3 | Jak wysłać do Vanyard wybrany model: Baron 573 to 2 auta, a zapytanie dotyczy modelu, nie konkretnego auta. | **Jako `class`** z kluczem `baron-573` albo `baron-65` (D84). Klasy trzeba dodać w mapowaniu floty w Vanyard. |
 | Q4 | Formularz ma ±1, ±3 i ±7 dni, a kontrakt przyjmuje tylko „termin elastyczny: tak/nie”. | **Wysyłamy `flexible: true`, a liczbę dni dopisujemy na końcu wiadomości** (D85), np. „Termin elastyczny: ±3 dni”. |
 
@@ -25,7 +25,7 @@ Cztery miejsca, w których zaakceptowane ekrany nie zgadzały się ze sobą albo
 |---|---|---|---|
 | s00-1 | Przy 320, 360, 390 i 1440 px żaden ekran nie przewija się w bok i nie ucina treści. | zasady-strony § 11; D75 | P |
 | s00-2 | W treści są 3 rozmiary pisma, a odstęp między sekcjami to 72 px na komputerze i 48 px na telefonie. | D32, D33 | P |
-| s00-3 | Rdzawy pełny przycisk występuje tylko przy wysłaniu zapytania lub przejściu do niego. Przycisk do `/zapytanie/` nazywa się „Sprawdź wolny termin”, na karcie kampera „Zapytaj o ten kamper”, przy wysyłce „Wyślij zapytanie”; wyjątkiem jest „Sprawdź termin” na kaflu kampera. | K29, D35, L19 | P |
+| s00-3 | Rdzawy pełny przycisk występuje tylko przy wysłaniu zapytania lub przejściu do niego. Przycisk do `/zapytanie/` nazywa się „Sprawdź wolny termin”, na karcie kampera „Zapytaj o ten kamper”, przy wysyłce „Wyślij zapytanie”, w ramce na stronie głównej „Dalej” i „Wyślij”; wyjątkiem jest „Sprawdź termin” na kaflu kampera. | K29, D35, L19 | P |
 | s00-4 | Obie drogi do wysłanego zapytania (przez kartę kampera i przez szybki formularz) da się przejść samą klawiaturą; fokus jest zawsze widoczny (kontrast co najmniej 3:1). | K03, L01; audyt | P |
 | s00-5 | Błąd, ostrzeżenie i sukces mają ikonę i tekst, nie sam kolor. Tekst ma kontrast co najmniej 4,5:1. | D69, D73 | P |
 | s00-6 | Cena, kaucja, zadatek, wiek kierowcy i czas odpowiedzi mają po jednym polu w CMS. Zmiana pola zmienia wartość na wszystkich stronach. | brief § 3 cel 2 i 4; mapa-witryny § 4 | S |
@@ -39,15 +39,17 @@ Cztery miejsca, w których zaakceptowane ekrany nie zgadzały się ze sobą albo
 | ID | Kryterium | Stan | Źródło | Gdzie |
 |---|---|---|---|---|
 | s01-1 | Kolejność: zdjęcie z tytułem, wstęp z kartą zapytania, kampery, cennik, cztery kroki, pierwszy raz kamperem, finał z kartą zapytania, Instagram (gdy jest, s01-9), stopka. | s01.1 | K18, D27–D29 | P |
-| s01-2 | Karta zapytania ma odbiór, zwrot i osoby oraz zdanie „To zapytanie, a nie rezerwacja. Nic nie płacisz.” Obie karty (pod wstępem i w finale) obiecują odpowiedź w ciągu 24 godzin. | s01.1 | K12, L03 | P |
+| s01-2 | Karta zapytania ma odbiór, zwrot, termin elastyczny i osoby. Obie karty (pod wstępem i w finale) obiecują odpowiedź w ciągu 24 godzin. | s01.1 | K12, L03 | P |
 | s01-3 | Odbiór w przeszłości i zwrot nie później niż odbiór dają błąd pod polem od razu po wyborze daty. Puste daty dają błąd dopiero po kliknięciu przycisku. | s01.2 | L12, D81 | P |
-| s01-4 | Poprawne dane otwierają `/zapytanie/` z tymi samymi datami i liczbą osób. Nic nie jest jeszcze wysyłane. | s01.3 | K12 | P |
+| s01-4 | Po „Dalej” poprawne daty odsłaniają w tej samej ramce imię, telefon, e-mail i zgodę. Nic nie jest jeszcze wysyłane. Bez skryptu i przy awarii daty przechodzą na `/zapytanie/`. | s01.3 | K12 | P |
 | s01-5 | Na telefonie kampery przewijają się w bok, z licznikiem „1 z 2” i strzałkami; na komputerze stoją obok siebie. Zdjęcie, nazwa i „Zobacz kampera” otwierają kartę. | s01.4 | K17, D48, D49 | P |
 | s01-6 | Menu na telefonie otwiera się z każdego miejsca strony głównej. | s01.5 | K19 | P |
 | s01-7 | Bez sieci odwiedzona wcześniej strona główna otwiera się z pamięci, nieodwiedzona pokazuje stronę offline. | s01.6 | brief § 7 | S |
 | s01-8 | Sekcji opinii nie ma, dopóki w CMS nie ma co najmniej 2 prawdziwych opinii. | s01.1 | K26 | S |
 | s01-9 | Sekcji Instagram nie ma, dopóki w panelu nie ma adresu profilu (dane firmy) i tytułu sekcji (strona główna). Wtedy jest ostatnia przed stopką, po zakończeniu. | s01.1 | brief § 5, właściciel 2026-12-19 | S |
 | s01-10 | Sekcja Instagram ma tytuł, opcjonalny tekst i link „@nazwa na Instagramie” (albo „Instagram”, gdy nazwy nie da się odczytać z adresu); bez zdjęć i skryptów z Instagrama. | s01.1 | właściciel 2026-12-19 | S |
+| s01-11 | „Wyślij” zapisuje zapytanie prosto z ramki, z tymi samymi regułami, limitem i potwierdzeniem co pełny formularz. | s01.3 | właścicielka 2026-12-25 | P |
+| s01-12 | Gdy sesja wygasła, wpisane dane przejmuje `/zapytanie/`; przy błędzie serwera i braku sieci zostają w ramce z telefonem. | s01.3 | właścicielka 2026-12-25 | P |
 
 ### s02 Karta kampera Elnagh Baron 573
 
@@ -93,9 +95,9 @@ Kryteria s03-3 do s03-14 oraz s03-16 i s03-17 obowiązują tu tak samo (stany s0
 | ID | Kryterium | Stan | Źródło | Gdzie |
 |---|---|---|---|---|
 | s04-1 | Pierwsze pole to „Kamper”: Bez znaczenia, Elnagh Baron 573, Elnagh Baron 65. Wejście z nagłówka ustawia „Bez znaczenia”. Pól z cechami auta nie ma. | s04.1 | L06, D71 | P |
-| s04-2 | Po wejściu z szybkiego formularza daty i osoby są wpisane, a kursor stoi na pierwszym pustym polu. Samo wejście nie pokazuje błędu. | s04.2 | K12, D81 | P |
+| s04-2 | Po wejściu z szybkiego formularza daty, elastyczność terminu i osoby są wpisane, a kursor stoi na pierwszym pustym polu. Samo wejście nie pokazuje błędu. | s04.2 | K12, D81 | P |
 | s04-3 | `?kamper=baron-573` ustawia Baron 573, a nieznany kamper w adresie ustawia „Bez znaczenia” bez komunikatu o błędzie. | s04.3, s04.5 | K09, L06 | P |
-| s04-4 | Wejście z „Pomóżcie mi wybrać” pokazuje w polu wiadomości podpowiedź, o czym napisać. | s04.4 | K04 | P |
+| s04-4 | Wejście z `?pomoc=1` (dawny link „Pomóżcie mi wybrać”) pokazuje w polu wiadomości podpowiedź, o czym napisać. | s04.4 | K04 | P |
 | s04-5 | Walidacja, podpowiedzi i wynik wysyłki działają jak w karcie kampera. | s04.6–s04.15 | L12, D81 | P |
 | s04-6 | „Co będzie dalej” (3 kroki) stoi na komputerze obok formularza, na telefonie pod nim. | s04.1 | D78 | P |
 | s04-7 | Wejście bez sieci pokazuje stronę offline. | s04.16 | L13 | S |
@@ -123,6 +125,7 @@ Kryteria s03-3 do s03-14 oraz s03-16 i s03-17 obowiązują tu tak samo (stany s0
 | s06-4 | Jeden zaznaczony kamper pokazuje pasek „Zaznacz jeszcze jeden kamper.”, dwa pokazują „Porównaj (2)”. Pasek nie zasłania treści na końcu strony. | s06.6, s06.7 | D79 | P |
 | s06-5 | Rzuty na liście powiększają się tak samo jak na karcie (s02-4). | s06.5 | D77 | P |
 | s06-6 | Bez sieci odwiedzona lista otwiera się z pamięci, nieodwiedzona pokazuje stronę offline. | s06.4 | brief § 7 | S |
+| s06-7 | „Nie wiesz, który wybrać?” prowadzi do porównania wszystkich modeli. Przy jednym modelu tej części nie ma. | s06.1 | właścicielka 2026-12-25 | P |
 
 ### s07 Karta kampera Elnagh Baron 65
 
@@ -136,7 +139,7 @@ Kryteria s03-3 do s03-14 oraz s03-16 i s03-17 obowiązują tu tak samo (stany s0
 
 | ID | Kryterium | Stan | Źródło | Gdzie |
 |---|---|---|---|---|
-| s08-1 | Jest 7 kroków od zapytania do zwrotu kaucji, listy „W kamperze już jest” i „Spakuj ze sobą”, wymagania i „Sprawdź wolny termin” → `/zapytanie/`. | s08.1 | K05, D74 | P |
+| s08-1 | Są te same 4 kroki co na stronie głównej, opisane dokładniej, część „Po powrocie” (zwrot kampera i kaucji, bez numerów), listy „W kamperze już jest” i „Spakuj ze sobą”, wymagania i „Sprawdź wolny termin” → `/zapytanie/`. | s08.1 | K05, D74 | P |
 | s08-2 | Lista dokumentów na odbiór jest taka sama tutaj, w FAQ i w regulaminie. Dziś się różni: tu „dwa dokumenty tożsamości”, w projekcie regulaminu jeden. | s08.1 | nowe, z porównania ekranów | S |
 | s08-3 | Bez sieci odwiedzona strona otwiera się z pamięci. | s08.2 | brief § 7 | S |
 
@@ -144,10 +147,10 @@ Kryteria s03-3 do s03-14 oraz s03-16 i s03-17 obowiązują tu tak samo (stany s0
 
 | ID | Kryterium | Stan | Źródło | Gdzie |
 |---|---|---|---|---|
-| s09-1 | Każdy sezon ma cenę brutto za dobę, terminy i minimalną liczbę dób. Ceny są takie same dla wszystkich kamperów. | s09.1 | K25, D14 | P |
-| s09-2 | Widać, co jest w cenie, kaucję ze sposobem zwrotu, opłaty dodatkowe oraz zadatek i rezygnację. Progi rezygnacji obejmują każdy dzień: 30 dni lub więcej, od 29 do 15, 14 i mniej. | s09.1 | K25, D83 | P |
+| s09-1 | Każdy sezon ma cenę brutto za dobę, terminy i minimalną liczbę dób. Okres z nazwą (majówka) może mieć własne minimum, a Wielkanoc strona liczy sama. Pod cenami stoi limit kilometrów. Ceny są takie same dla wszystkich kamperów. | s09.1 | K25, D14 | P |
+| s09-2 | Widać, co jest w cenie, kaucję ze sposobem zwrotu, opłaty dodatkowe oraz zadatek i rezygnację. Progi rezygnacji obejmują każdy dzień: 31 dni lub więcej, od 30 do 15, od 14 do 4, 3 i mniej. Opłaty dodatkowe są na końcu i mówią, co zrobić, żeby ich nie zapłacić. | s09.1 | K25, D83 | P |
 | s09-3 | Adresy `#dodatki`, `#przyklad` i `#warunki` otwierają właściwą sekcję pod nagłówkiem. | s09.2, s09.4 | L17; mapa-witryny § 3 | P |
-| s09-4 | Przykład tygodnia liczy się z cen w CMS i ma notkę „przykład, bez limitu km”. | s09.3 | L16 | S |
+| s09-4 | Przykład tygodnia liczy się z cen w CMS i ma notkę „Przykładowy koszt najmu na 7 dób.”. | s09.3 | L16 | S |
 | s09-5 | Linki do dokumentów w `#warunki` widać tylko przy zatwierdzonych dokumentach. | s09.4 | K20 | P |
 | s09-6 | Bez sieci odwiedzona strona otwiera się z pamięci. | s09.5 | brief § 7 | S |
 

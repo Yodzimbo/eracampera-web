@@ -79,21 +79,23 @@ it('teksty początkowe nie mają nieznanych zmiennych ani kwot, procentów i ter
     $this->seed(DatabaseSeeder::class);
     $variables = ContentVariables::current();
 
-    expect(FaqItem::query()->count())->toBe(31)->and(FaqItem::query()->distinct()->pluck('group'))->toHaveCount(6);
+    expect(FaqItem::query()->count())->toBe(38)->and(FaqItem::query()->distinct()->pluck('group'))->toHaveCount(6);
     foreach (FaqItem::all() as $item) {
-        expect($variables->unknown($item->answer))->toBe([])->and($item->answer)->not->toMatch('/\d+\s*(zł|%|dni|lat)/u');
+        // Opłata za obsługę mandatu nie ma pola w panelu.
+        $answer = str_replace('doliczamy 100 zł', '', $item->answer);
+        expect($variables->unknown($answer))->toBe([])->and($answer)->not->toMatch('/\d+\s*(zł|%|dni|lat)/u');
     }
 
     $html = (string) $this->get('/faq')->assertSeeText('Zabierz prawo jazdy i dwa dokumenty tożsamości ze zdjęciem.')->assertSeeText('która ma co najmniej 25 lat, a prawo jazdy kat. B co najmniej 3 lata.')
-        ->assertDontSeeText('Czy jest limit kilometrów?')->assertDontSeeText('Czy mogę zabrać psa lub kota?')->getContent();
+        ->assertSeeText('W cenie: 3000 km na tydzień.')->assertSeeText('Nasza zasada: po zgłoszeniu w zapytaniu')->getContent();
     expect((string) HTMLDocument::createFromString($html, LIBXML_NOERROR)->querySelector('main')?->textContent)->not->toContain('{');
 });
 
 it('teksty początkowe mają sens także bez wartości w panelu', function () {
     $this->seed(FaqItemSeeder::class);
 
-    $html = (string) $this->get('/faq')->assertOk()->assertSeeText('Napisz albo zadzwoń. Zmianę terminu ustalamy')->assertDontSeeText('Opłaty za złamanie umowy')
-        ->assertDontSeeText('Twój samochód na czas najmu')->assertDontSeeText('Płatne są tylko')->getContent();
+    $html = (string) $this->get('/faq')->assertOk()->assertSeeText('Nie. Zapytanie nic nie kosztuje')->assertDontSeeText('Za palenie płacisz')
+        ->assertDontSeeText('Twój samochód na czas najmu')->assertDontSeeText('Spóźniony zwrot kosztuje')->getContent();
 
     expect(linksIn($html, '#w-trasie'))->toContain(['Zobacz kontakt', route('contact')]);
 });
@@ -113,4 +115,10 @@ it('migrację pytań da się cofnąć i uruchomić ponownie', function () {
 
     $migration->up();
     expect(Schema::hasTable('faq_items'))->toBeTrue();
+});
+
+it('mówi, kiedy termin jest zablokowany', function () {
+    $this->seed(DatabaseSeeder::class);
+
+    $this->get('/faq')->assertSeeTextInOrder(['Czy zapytanie blokuje termin?', 'Nie. Zapytanie nic nie kosztuje', 'masz 48 godzin na decyzję', 'na czas wpłaty zadatku: 3 dni.', 'mniej niż 20 dni, masz 24 godziny na decyzję']);
 });

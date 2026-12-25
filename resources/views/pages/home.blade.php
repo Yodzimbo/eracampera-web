@@ -35,12 +35,9 @@
                     <h2 class="text-body font-semibold leading-snug">{{ __('home.inquiry.title') }}</h2>
                     <x-optional-text :text="$variables->text($page->text('inquiry_text'))" class="mt-1" />
                     <div class="mt-5"><livewire:quick-inquiry place="wstep" row /></div>
-                    <div class="mt-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
-                        <p class="text-small text-ink-muted">{{ __('home.inquiry.not_booking') }} {{ $responseTime ? __('home.inquiry.response', ['time' => $responseTime]) : '' }}</p>
-                        @if ($campers->isNotEmpty())
-                            <a href="#kampery" class="tlink text-small">{{ __('home.inquiry.campers') }}</a>
-                        @endif
-                    </div>
+                    @if ($campers->isNotEmpty())
+                        <p class="mt-3 lg:text-right"><a href="#kampery" class="tlink text-small">{{ __('home.inquiry.campers') }}</a></p>
+                    @endif
                 </div>
             </div>
         </section>
@@ -119,7 +116,6 @@
                     <h3 class="text-body font-semibold leading-snug">{{ __('home.inquiry.title') }}</h3>
                     <x-optional-text :text="$variables->text($page->text('final_text'))" class="mt-1" />
                     <div class="mt-5"><livewire:quick-inquiry place="final" /></div>
-                    <p class="mt-3 text-small text-ink-muted">{{ __('home.inquiry.not_booking') }}</p>
                 </div>
             </div>
         </section>

@@ -23,7 +23,7 @@ it('mapa witryny ma strony dla klientów, opublikowane kampery i tylko zatwierdz
     $urls = array_map(fn (SimpleXMLElement $url): string => (string) $url->loc, iterator_to_array(simplexml_load_string($xml)->url, preserve_keys: false));
 
     expect($urls)->toBe([
-        route('home'), route('campers.index'), route('pricing'), route('how-it-works'), route('faq'),
+        route('home'), route('campers.index'), route('pricing'), route('how-it-works'), route('rental-rules'), route('faq'),
         route('handbook.index'), route('about'), route('contact'), route('inquiries.create'),
         route('campers.show', 'baron-65'), route('campers.show', 'baron-573'),
         route('legal.rental-terms'), route('legal.privacy-policy'),

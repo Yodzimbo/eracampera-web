@@ -69,6 +69,18 @@ class InquiryFields extends Form
         return [0, 1, 3, 7];
     }
 
+    /** @return array<int, string> liczba dni => opis na liście, np. „±3 dni” */
+    public static function flexibleDaysOptions(): array
+    {
+        $options = [];
+
+        foreach (self::flexibleDays() as $days) {
+            $options[$days] = $days === 0 ? __('inquiry.not_flexible') : '±'.trans_choice('units.calendar_days', $days);
+        }
+
+        return $options;
+    }
+
     /** Termin liczymy w czasie polskim, także gdy serwer ma już inny dzień. */
     public static function today(): string
     {
@@ -76,15 +88,15 @@ class InquiryFields extends Form
     }
 
     /**
-     * Reguły dat. Użyje ich też szybki formularz na stronie głównej (#11).
+     * Reguły dat, wspólne dla formularza i dat z adresu.
      *
      * @return array<string, list<string>>
      */
     public static function dateRules(string $pickupDate): array
     {
         return [
-            'pickup_date' => ['bail', 'required', 'date_format:Y-m-d', 'after_or_equal:'.self::today()],
-            'return_date' => ['bail', 'required', 'date_format:Y-m-d', ...($pickupDate === '' ? [] : ['after:pickup_date'])],
+            'pickup_date' => ['required', 'date_format:Y-m-d', 'after_or_equal:'.self::today()],
+            'return_date' => ['required', 'date_format:Y-m-d', ...($pickupDate === '' ? [] : ['after:pickup_date'])],
         ];
     }
 

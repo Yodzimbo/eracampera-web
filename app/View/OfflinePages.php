@@ -15,7 +15,7 @@ class OfflinePages
 
     /** Działają, jeśli klient już na nich był. Karty kamperów dochodzą osobno. */
     private const array VISITED = [
-        'home', 'campers.index', 'pricing', 'how-it-works', 'faq', 'about',
+        'home', 'campers.index', 'pricing', 'how-it-works', 'rental-rules', 'faq', 'about',
         'legal.rental-terms', 'legal.site-terms', 'legal.privacy-policy', 'legal.cookie-policy',
     ];
 

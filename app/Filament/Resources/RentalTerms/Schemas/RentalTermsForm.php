@@ -41,8 +41,8 @@ class RentalTermsForm
                     ->components([
                         MoneyInput::make('deposit_grosze')->label('Kaucja'),
                         TextInput::make('deposit_method')->label('Forma wpłaty')->placeholder('przelew')->maxLength(255),
-                        self::number('deposit_return_days', 1, 365)->label('Zwrot, gdy protokół jest bez uwag')->suffix('dni roboczych'),
-                        self::number('deposit_settlement_days', 1, 365)->label('Zwrot, gdy trzeba coś rozliczyć')->suffix('dni roboczych'),
+                        self::number('deposit_return_days', 1, 365)->label('Zwrot, gdy protokół jest bez uwag')->suffix('dni'),
+                        self::number('deposit_settlement_days', 1, 365)->label('Zwrot, gdy trzeba coś rozliczyć')->suffix('dni'),
                         MoneyInput::make('damage_excess_grosze')->label('Udział własny w szkodzie, najwyżej'),
                     ]),
                 Section::make('Płatności')
@@ -61,10 +61,10 @@ class RentalTermsForm
                 Section::make('Zasady w trasie')
                     ->columns(2)
                     ->components([
-                        TextInput::make('mileage_limit')->label('Limit kilometrów')->columnSpanFull()->maxLength(255),
+                        TextInput::make('mileage_limit')->label('Limit kilometrów')->placeholder('3000 km na tydzień. Każdy dodatkowy kilometr: 2 zł')->helperText('Bez kropki na końcu. Stoi pod cenami i w FAQ.')->columnSpanFull()->maxLength(255),
                         Select::make('pet_policy')->label('Zwierzęta')->options(PetPolicy::class)->placeholder('Jeszcze nie ustalone')->live(),
                         MoneyInput::make('pet_fee_grosze')
-                            ->label('Opłata za zwierzę')
+                            ->label('Opłata za zwierzęta')->helperText('Za cały najem.')
                             ->visible(fn (Get $get): bool => $get('pet_policy') === PetPolicy::WithConsent),
                         TagsInput::make('excluded_countries')
                             ->label('Kraje, do których nie wolno wyjechać')
@@ -76,23 +76,23 @@ class RentalTermsForm
                     ->components([
                         Repeater::make('cancellation_tiers')
                             ->label('Progi')
-                            ->helperText('Ile zadatku wraca, gdy klient zrezygnuje co najmniej tyle dni przed odbiorem.')
+                            ->helperText('Ile ceny najmu zatrzymujemy, gdy klient zrezygnuje co najmniej tyle dni przed odbiorem.')
                             ->addActionLabel('Dodaj próg')
                             ->rule(fn (): Closure => function (string $attribute, array $value, Closure $fail): void {
                                 if ($value !== [] && ! in_array('0', array_map(strval(...), array_column($value, 'days_before')), true)) {
                                     $fail('Dodaj próg „0 dni”, żeby progi obejmowały każdy dzień do odbioru.');
                                 }
 
-                                $refunds = collect($value)->sortByDesc(fn (array $tier): int => (int) $tier['days_before'])->map(fn (array $tier): int => (int) $tier['refund_percent']);
-                                if ($refunds->values()->all() !== $refunds->sortDesc()->values()->all()) {
-                                    $fail('Im bliżej odbioru, tym zwrot może być tylko mniejszy albo taki sam.');
+                                $retained = collect($value)->sortByDesc(fn (array $tier): int => (int) $tier['days_before'])->map(fn (array $tier): int => (int) $tier['retained_percent']);
+                                if ($retained->values()->all() !== $retained->sort()->values()->all()) {
+                                    $fail('Im bliżej odbioru, tym zatrzymana kwota może być tylko większa albo taka sama.');
                                 }
                             })
                             ->defaultItems(0)
                             ->columns(2)
                             ->schema([
                                 self::number('days_before', 0, 365)->label('Dni przed odbiorem, co najmniej')->required()->distinct(),
-                                self::number('refund_percent', 0, 100)->label('Zwrot zadatku')->suffix('%')->required(),
+                                self::number('retained_percent', 0, 100)->label('Zatrzymujemy')->suffix('% ceny najmu')->required(),
                             ]),
                     ]),
                 Section::make('Opłaty dodatkowe')
@@ -102,11 +102,12 @@ class RentalTermsForm
                             ->helperText('Naliczane po zwrocie, np. za spóźnienie albo nieopróżnioną kasetę WC.')
                             ->addActionLabel('Dodaj opłatę')
                             ->defaultItems(0)
-                            ->columns(3)
+                            ->columns(2)
                             ->schema([
                                 TextInput::make('name')->label('Za co')->required()->maxLength(120),
                                 MoneyInput::make('amount_grosze')->label('Kwota')->required(),
                                 TextInput::make('unit')->label('Jednostka')->placeholder('za godzinę')->maxLength(60),
+                                TextInput::make('action')->label('Co robi klient, żeby nie płacić')->placeholder('Oddajesz kampera o umówionej godzinie')->maxLength(120),
                             ]),
                     ]),
             ]);

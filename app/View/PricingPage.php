@@ -10,6 +10,7 @@ use App\Models\RentalTerms;
 use App\Models\Season;
 use App\View\Components\Price;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 
 /**
  * Teksty cennika złożone z sezonów, dodatków i warunków najmu. Puste pole nie zostawia po sobie zdania ani etykiety.
@@ -17,6 +18,8 @@ use Illuminate\Support\Collection;
 readonly class PricingPage
 {
     private const int EXAMPLE_DAYS = 7;
+
+    private const int EXAMPLE_CANCELLATION_DAYS = 10;
 
     /**
      * @param  Collection<int, Season>  $seasons
@@ -67,13 +70,10 @@ readonly class PricingPage
         if ($this->terms->service_fee_grosze !== null) {
             $costs[(string) __('pricing.service_fee.title')] = $this->terms->service_fee_grosze === 0
                 ? (string) __('pricing.service_fee.none')
-                : Price::format($this->terms->service_fee_grosze);
+                : (string) __('pricing.service_fee.text', ['amount' => Price::format($this->terms->service_fee_grosze)]);
         }
 
-        $costs[(string) __('pricing.distance.title')] = $this->sentences([
-            $this->terms->mileage_limit === null ? null : __('pricing.distance.limit', ['limit' => $this->terms->mileage_limit]),
-            __('pricing.distance.fuel'),
-        ]);
+        $costs[(string) __('pricing.fuel.title')] = (string) __('pricing.fuel.text');
 
         return $costs;
     }
@@ -105,69 +105,114 @@ readonly class PricingPage
         return $examples;
     }
 
-    public function advance(): ?string
+    /** @return list<array{when: string, what: string, note: string}> wpłaty po kolei */
+    public function payments(): array
     {
         $percent = $this->terms->advance_percent;
         $due = $this->terms->advance_due_days;
         $balanceDue = $this->terms->balance_due_days;
 
         if ($percent === null) {
-            return null;
+            return [];
         }
 
-        $balance = ['percent' => 100 - $percent];
+        $payments = [[
+            'when' => $due === null ? (string) __('pricing.payments.advance_when') : (string) __('pricing.payments.advance_due', ['days' => trans_choice('units.within_days', $due)]),
+            'what' => (string) __('pricing.payments.percent', ['percent' => $percent]),
+            'note' => (string) __('pricing.payments.advance'),
+        ]];
 
-        return $this->sentences([
-            $due === null
-                ? __('pricing.advance.text', ['percent' => $percent])
-                : __('pricing.advance.text_with_due', ['percent' => $percent, 'days' => trans_choice('units.within_days', $due)]),
-            match (true) {
-                $percent === 100, $balanceDue === null => null,
-                $balanceDue === 0 => __('pricing.advance.balance_at_pickup', $balance),
-                default => __('pricing.advance.balance', [...$balance, 'days' => trans_choice('units.calendar_days', $balanceDue)]),
-            },
-        ]);
+        if ($percent < 100 && $balanceDue !== null) {
+            $payments[] = [
+                'when' => $balanceDue === 0
+                    ? (string) __('pricing.payments.balance_at_pickup')
+                    : (string) __('pricing.payments.balance_due', ['days' => trans_choice('units.calendar_days', $balanceDue)]),
+                'what' => (string) __('pricing.payments.percent', ['percent' => 100 - $percent]),
+                'note' => $this->terms->service_fee_grosze
+                    ? (string) __('pricing.payments.balance_with_fee', ['amount' => Price::format($this->terms->service_fee_grosze)])
+                    : (string) __('pricing.payments.balance'),
+            ];
+        }
+
+        return $payments;
     }
 
-    public function cancellation(): ?string
+    /** Rezerwacja po terminie dopłaty: całość od razu. */
+    public function latePayment(): ?string
     {
-        $tiers = $this->cancellationTiers();
+        $days = $this->terms->balance_due_days;
 
-        return $tiers === null ? null : __('pricing.cancellation.text', ['tiers' => $tiers]);
+        return $days && $this->payments() !== [] ? __('pricing.payments.late', ['days' => trans_choice('units.calendar_days', $days)]) : null;
     }
 
-    /** Progi od najdłuższego. Każdy sięga do dnia przed poprzednim, więc razem obejmują każdy dzień (D83). */
-    public function cancellationTiers(): ?string
+    /**
+     * Progi od najdłuższego. Każdy sięga do dnia przed poprzednim, więc razem obejmują każdy dzień (D83).
+     *
+     * @return list<array{when: string, what: string, note: string}>
+     */
+    public function cancellation(): array
     {
-        $tiers = [];
+        $rows = [];
         $latest = null;
 
         foreach (collect($this->terms->cancellation_tiers)->sortByDesc('days_before') as $tier) {
-            $tiers[] = __('pricing.cancellation.tier', [
+            $rows[] = [
                 'when' => $this->cancellationPeriod($tier['days_before'], $latest),
-                'refund' => match ($tier['refund_percent']) {
-                    100 => __('pricing.cancellation.refund_all'),
-                    50 => __('pricing.cancellation.refund_half'),
-                    0 => __('pricing.cancellation.refund_none'),
-                    default => __('pricing.cancellation.refund_part', ['percent' => $tier['refund_percent']]),
-                },
-            ]);
+                'what' => $this->retained($tier['retained_percent']),
+                'note' => $this->isAdvance($tier['retained_percent']) ? (string) __('pricing.cancellation.advance_note', ['percent' => $tier['retained_percent']]) : '',
+            ];
             $latest = $tier['days_before'] - 1;
         }
 
-        return implode('; ', $tiers) ?: null;
+        return $rows;
+    }
+
+    /** Te same progi w jednym zdaniu, do FAQ. */
+    public function cancellationTiers(): ?string
+    {
+        return implode('; ', array_map(
+            fn (array $row): string => __('pricing.cancellation.tier', ['when' => $row['when'], 'what' => Str::lcfirst($row['what'])]),
+            $this->cancellation(),
+        )) ?: null;
+    }
+
+    public function cancellationRefund(): string
+    {
+        return __($this->terms->service_fee_grosze ? 'pricing.cancellation.rest_with_fee' : 'pricing.cancellation.rest');
+    }
+
+    /** Rezygnacja na przykładzie najtańszego tygodnia. Null, gdy tego dnia oddajemy wszystko albo nic. */
+    public function cancellationExample(): ?string
+    {
+        $season = $this->seasons->where('min_days', '<=', self::EXAMPLE_DAYS)->sortBy('price_per_day_grosze')->first();
+        $tier = collect($this->terms->cancellation_tiers)->sortByDesc('days_before')->firstWhere('days_before', '<=', self::EXAMPLE_CANCELLATION_DAYS);
+        $percent = $tier['retained_percent'] ?? 0;
+
+        if ($season === null || $percent === 0 || $percent === 100) {
+            return null;
+        }
+
+        $rent = self::EXAMPLE_DAYS * $season->price_per_day_grosze;
+        $retained = (int) round($rent * $percent / 100);
+
+        return __($this->terms->service_fee_grosze ? 'pricing.cancellation.example_with_fee' : 'pricing.cancellation.example', [
+            'price' => Price::format($rent),
+            'days' => trans_choice('units.calendar_days', self::EXAMPLE_CANCELLATION_DAYS),
+            'retained' => Price::format($retained),
+            'refund' => Price::format($rent - $retained),
+        ]);
     }
 
     /** @return array<string, list<string>> za co => kwoty z jednostką; jedna nazwa może mieć kilka stawek */
     public function extraCharges(): array
     {
-        $charges = [];
+        return $this->chargesBy(fn (array $charge): string => $charge['name']);
+    }
 
-        foreach ($this->terms->extra_charges as $charge) {
-            $charges[$charge['name']][] = $this->priceWithUnit($charge['amount_grosze'], $charge['unit']);
-        }
-
-        return $charges;
+    /** @return array<string, list<string>> co robi klient (bez rady: za co płaci) => kwoty, gdy się nie uda */
+    public function returnRules(): array
+    {
+        return $this->chargesBy(fn (array $charge): string => ($charge['action'] ?? null) ?: $charge['name']);
     }
 
     /** @return array<string, string> opis => wartość */
@@ -199,7 +244,7 @@ readonly class PricingPage
     {
         $method = $this->terms->deposit_method;
         $returnTerms = array_filter([
-            $this->returnTerm('return_clean', $this->terms->deposit_return_days),
+            $this->returnTerm($this->terms->deposit_settlement_days === null ? 'return_any' : 'return_clean', $this->terms->deposit_return_days),
             $this->returnTerm('return_settlement', $this->terms->deposit_settlement_days),
         ]);
 
@@ -214,7 +259,7 @@ readonly class PricingPage
 
     private function returnTerm(string $key, ?int $days): ?string
     {
-        return $days === null ? null : __("pricing.deposit.{$key}", ['days' => trans_choice('units.within_business_days', $days)]);
+        return $days === null ? null : __("pricing.deposit.{$key}", ['days' => trans_choice('units.within_days', $days)]);
     }
 
     /** @return array<string, list<string>> działanie => kwoty */
@@ -244,6 +289,37 @@ readonly class PricingPage
             $days === $latest => __('pricing.cancellation.exactly', ['days' => trans_choice('units.calendar_days', $days)]),
             default => __('pricing.cancellation.between', ['from' => $latest, 'to' => $days]),
         };
+    }
+
+    private function isAdvance(int $percent): bool
+    {
+        return $percent > 0 && $percent < 100 && $percent === $this->terms->advance_percent;
+    }
+
+    private function retained(int $percent): string
+    {
+        return match (true) {
+            $percent === 0 => __('pricing.cancellation.refund_all'),
+            $percent === 100 => __('pricing.cancellation.refund_none'),
+            $this->isAdvance($percent) => __('pricing.cancellation.retain_advance'),
+            $percent === 50 => __('pricing.cancellation.retain_half'),
+            default => __('pricing.cancellation.retain_part', ['percent' => $percent]),
+        };
+    }
+
+    /**
+     * @param  callable(array{name: string, amount_grosze: int, unit: ?string, action?: ?string}): string  $label
+     * @return array<string, list<string>>
+     */
+    private function chargesBy(callable $label): array
+    {
+        $charges = [];
+
+        foreach ($this->terms->extra_charges as $charge) {
+            $charges[$label($charge)][] = $this->priceWithUnit($charge['amount_grosze'], $charge['unit']);
+        }
+
+        return $charges;
     }
 
     private function years(?int $years): ?string

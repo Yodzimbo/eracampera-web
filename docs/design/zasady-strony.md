@@ -94,10 +94,10 @@ Zebrane z przeglądu strony głównej i karty kampera z właścicielami, 13.12.2
 
 ## 7. Zapytanie (formularz)
 
-- **Karta „Zapytaj o termin i cenę”:** pod wstępem (na pełną szerokość) i w finale. Pola: odbiór, zwrot, osoby, przycisk „Sprawdź wolny termin”.
+- **Ramka „Sprawdź wolny termin”:** pod wstępem (na pełną szerokość) i w finale. Krok 1: odbiór, zwrot, termin elastyczny, osoby, „Dalej”. Krok 2 w tej samej ramce: imię, telefon albo e-mail, zgoda, „Wyślij” (właścicielka 2026-12-25).
 - **Ta sama skala co reszta:** tytuł karty i opis w `text-body` (tytuł pogrubiony), etykiety i notka w `text-small`.
 - **Błędy w trakcie wypełniania (D81):** pole sprawdzamy po wyjściu z niego (datę od razu po wyborze), nie w trakcie pisania; błąd pod polem znika, gdy wartość jest poprawna. Przy wysłaniu sprawdzamy wszystko i pokazujemy podsumowanie z linkami do pól. Telefon: 9 cyfr albo numer zagraniczny z kierunkowym. Te same reguły sprawdza serwer.
-- **Uczciwie i bez lęku:** „To zapytanie, a nie rezerwacja. Nic nie płacisz.” oraz czas odpowiedzi.
+- **Uczciwie i bez lęku:** czas odpowiedzi w ramce i w pełnym formularzu, a w pełnym także „To zapytanie, a nie rezerwacja.”
 
 ## 8. Stopka
 

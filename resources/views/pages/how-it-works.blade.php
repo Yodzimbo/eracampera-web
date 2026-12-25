@@ -1,6 +1,7 @@
 {{-- Jak to działa (s08). Kroki, w których brakuje wszystkich wartości z panelu, się nie pokazują. --}}
 @php
     $steps = $variables->boxes($page->items('steps'));
+    $after = $variables->boxes($page->items('after'));
     $packing = collect($page->items('packing'))->map($variables->text(...))->filter->isNotEmpty();
     $requirements = array_filter([
         'driver_age' => $terms->min_driver_age ? __('pages.how_it_works.driver_age_text', ['years' => trans_choice('units.years', $terms->min_driver_age)]) : null,
@@ -17,6 +18,16 @@
         @if ($steps)
             <x-page-section id="kroki-h2" :title="__('pages.how_it_works.steps')">
                 <x-steps :steps="$steps" class="mt-(--space-content)" />
+            </x-page-section>
+        @endif
+
+        @if ($after)
+            <x-page-section id="po-powrocie-h2" :title="__('pages.how_it_works.after')">
+                <dl class="mt-6 grid gap-x-10 gap-y-6 lg:grid-cols-2">
+                    @foreach ($after as ['title' => $title, 'text' => $text])
+                        <x-info-box :title="$title"><dd class="mt-1 text-ink-muted">{{ $text }}</dd></x-info-box>
+                    @endforeach
+                </dl>
             </x-page-section>
         @endif
 

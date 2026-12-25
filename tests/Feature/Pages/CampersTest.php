@@ -65,7 +65,16 @@ it('s06-2: przy jednym modelu typu link ma jego nazwę i prowadzi na kartę', fu
         ->toContain(['Elnagh Baron 573', url('/kampery/baron-573')])
         ->toContain(['Zobacz kampera', url('/kampery/baron-573')])
         ->toContain(['Sprawdź termin', url('/zapytanie?kamper=baron-573')])
-        ->toContain(['Pomóżcie mi wybrać', url('/zapytanie?pomoc=1')]);
+        ->not->toContain(['Porównaj kampery', url('/kampery/porownaj?modele=baron-573')]);
+});
+
+it('s06-7: „Nie wiesz, który wybrać?” prowadzi do porównania wszystkich modeli', function () {
+    publishedCamper(['slug' => 'baron-573', 'position' => 1]);
+    publishedCamper(['slug' => 'baron-65', 'position' => 2]);
+
+    $html = (string) $this->get('/kampery')->assertSeeTextInOrder(['Nie wiesz, który wybrać?', 'Zobacz kampery obok siebie.'])->getContent();
+
+    expect(linksIn($html, '#tresc'))->toContain(['Porównaj kampery', url('/kampery/porownaj?modele=baron-573,baron-65')]);
 });
 
 it('s06-2: przy kilku modelach typu link prowadzi do ich kafli', function () {

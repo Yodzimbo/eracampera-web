@@ -17,8 +17,8 @@ use Illuminate\Support\Carbon;
  * @property ?int $min_license_years
  * @property ?int $deposit_grosze
  * @property ?string $deposit_method
- * @property ?int $deposit_return_days dni robocze, gdy protokół jest bez uwag
- * @property ?int $deposit_settlement_days dni robocze, gdy trzeba coś rozliczyć
+ * @property ?int $deposit_return_days dni od zwrotu kampera, gdy protokół jest bez uwag
+ * @property ?int $deposit_settlement_days dni od zwrotu kampera, gdy trzeba coś rozliczyć
  * @property ?int $damage_excess_grosze
  * @property ?int $advance_percent
  * @property ?int $advance_due_days
@@ -30,8 +30,8 @@ use Illuminate\Support\Carbon;
  * @property ?int $pet_fee_grosze
  * @property list<string> $pickup_documents co kierowca zabiera na odbiór; jedno źródło dla strony, FAQ i regulaminu
  * @property list<string> $excluded_countries
- * @property list<array{days_before: int, refund_percent: int}> $cancellation_tiers
- * @property list<array{name: string, amount_grosze: int, unit: ?string}> $extra_charges
+ * @property list<array{days_before: int, retained_percent: int}> $cancellation_tiers ile procent ceny najmu zatrzymujemy
+ * @property list<array{name: string, amount_grosze: int, unit: ?string, action?: ?string}> $extra_charges `action` to rada, jak nie zapłacić
  * @property ?Carbon $updated_at pusta, dopóki nikt nie zapisał rekordu
  */
 #[Fillable([
@@ -49,11 +49,11 @@ class RentalTerms extends Model
     }
 
     /**
-     * Do ilu dni przed wyjazdem rezygnacja nic nie kosztuje. Null, gdy żaden próg nie zwraca całości.
+     * Do ilu dni przed wyjazdem rezygnacja nic nie kosztuje. Null, gdy każdy próg coś zatrzymuje.
      */
     public function freeCancellationDays(): ?int
     {
-        return collect($this->cancellation_tiers)->where('refund_percent', 100)->min('days_before');
+        return collect($this->cancellation_tiers)->where('retained_percent', 0)->min('days_before');
     }
 
     /**

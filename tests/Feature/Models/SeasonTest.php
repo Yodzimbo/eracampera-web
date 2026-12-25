@@ -20,6 +20,29 @@ it('s03-2: dla dnia odbioru wskazuje sezon, a dla dnia bez sezonu nic', function
     ['2027-04-01', null],
 ]);
 
+it('Wielkanoc należy do sezonu, który ją obejmuje, także w terminach innego sezonu', function (string $date, string $name) {
+    Season::factory()->create(['name' => 'Sezon niski', 'periods' => [['from' => '11-01', 'to' => '03-31']]]);
+    Season::factory()->create(['name' => 'Sezon wysoki', 'periods' => [['from' => '04-01', 'to' => '10-31']]]);
+    Season::factory()->create(['name' => 'Sezon średni', 'includes_easter' => true]);
+
+    expect(Season::forDate(CarbonImmutable::parse($date))?->name)->toBe($name);
+})->with([
+    'czwartek 2027' => ['2027-03-25', 'Sezon niski'],
+    'Wielki Piątek 2027' => ['2027-03-26', 'Sezon średni'],
+    'poniedziałek 2027' => ['2027-03-29', 'Sezon średni'],
+    'wtorek 2027' => ['2027-03-30', 'Sezon niski'],
+    'niedziela 2026' => ['2026-04-05', 'Sezon średni'],
+    'niedziela 2028' => ['2028-04-16', 'Sezon średni'],
+    'niedziela 2038, najpóźniejsza' => ['2038-04-25', 'Sezon średni'],
+    'niedziela 2049' => ['2049-04-18', 'Sezon średni'],
+]);
+
+it('bez sezonu z Wielkanocą święta liczą się według terminów', function () {
+    Season::factory()->create(['name' => 'Sezon niski', 'periods' => [['from' => '11-01', 'to' => '03-31']]]);
+
+    expect(Season::forDate(CarbonImmutable::parse('2027-03-28'))?->name)->toBe('Sezon niski');
+});
+
 it('nowy sezon trafia na koniec listy', function () {
     Season::factory()->create(['name' => 'Pierwszy', 'position' => 3]);
     Season::factory()->create(['name' => 'Drugi']);

@@ -34,6 +34,7 @@ readonly class ContentVariables
         $campers = Camper::query()->published()->pluck('units_count');
 
         return new self([
+            'email' => $company->email,
             'czas_odpowiedzi' => $company->response_time,
             'telefon_awaryjny' => $company->emergency_phone,
             'godziny_wydania' => $company->pickup_hours,
@@ -42,14 +43,17 @@ readonly class ContentVariables
             'staz_prawa_jazdy' => self::count('units.years', $terms->min_license_years),
             'dokumenty' => Arr::join($terms->pickup_documents, ', ', ' i ') ?: null,
             'kaucja' => $terms->deposit_grosze ? Price::format($terms->deposit_grosze) : null,
-            'zwrot_kaucji' => self::count('units.within_business_days', $terms->deposit_return_days),
-            'rozliczenie_kaucji' => self::count('units.within_business_days', $terms->deposit_settlement_days),
+            'zwrot_kaucji' => self::count('units.within_days', $terms->deposit_return_days),
+            'rozliczenie_kaucji' => self::count('units.within_days', $terms->deposit_settlement_days),
             'zadatek' => $advance === null ? null : "{$advance}%",
             'termin_zadatku' => self::count('units.within_days', $terms->advance_due_days),
             'doplata' => $advance === null || $advance === 100 ? null : (100 - $advance).'%',
             'termin_doplaty' => self::count('units.calendar_days', $terms->balance_due_days),
             'forma_kaucji' => $terms->deposit_method,
             'progi_rezygnacji' => $pricing->cancellationTiers(),
+            'zwrot_po_rezygnacji' => $pricing->cancellationRefund(),
+            'zmiana_terminu' => (string) __('pricing.cancellation.change'),
+            'nasza_rezygnacja' => (string) __('pricing.cancellation.by_us'),
             'udzial_wlasny' => $terms->damage_excess_grosze ? Price::format($terms->damage_excess_grosze) : null,
             'oplata_serwisowa' => match ($terms->service_fee_grosze) {
                 null => null,
@@ -57,11 +61,13 @@ readonly class ContentVariables
                 default => Price::format($terms->service_fee_grosze),
             },
             'oplaty_dodatkowe' => self::pairs(Arr::map($pricing->extraCharges(), fn (array $amounts, string $name): array => [$name, implode(' / ', $amounts)])),
+            // Jedna opłata po nazwie z panelu, np. „{opłata: Spóźnienie}”.
+            ...Arr::mapWithKeys($pricing->extraCharges(), fn (array $amounts, string $name): array => ["opłata: {$name}" => implode(' / ', $amounts)]),
             'limit_km' => $terms->mileage_limit,
             'zwierzeta' => $pricing->pets() === null ? null : Str::lcfirst($pricing->pets()),
             'kraje_wylaczone' => implode(', ', $terms->excluded_countries) ?: null,
             'ceny_sezonow' => self::pairs($pricing->seasons->map(fn (Season $season): array => [$season->name, Price::format($season->price_per_day_grosze)])),
-            'minimalny_najem' => self::pairs($pricing->seasons->map(fn (Season $season): array => [$season->name, trans_choice('units.days', $season->min_days)])),
+            'minimalny_najem' => self::pairs($pricing->seasons->map(fn (Season $season): array => [$season->name, $season->minimum()])),
             'ceny_dodatkow' => self::pairs($pricing->addons->whereNotNull('price_grosze')->map(fn (Addon $addon): array => [$addon->name, $pricing->addonPrice($addon)])),
             'adres_odbioru' => $company->pickup_address,
             'parking' => $company->customer_parking,
@@ -94,16 +100,24 @@ readonly class ContentVariables
     }
 
     /**
-     * Kroki albo zasady z panelu. Pozycja, w której nie zostało żadne zdanie, znika.
+     * Kroki albo zasady z panelu. Pozycja, w której nie zostało żadne zdanie, znika, a pozycja bez opisu pokazuje sam tytuł.
      *
-     * @param  list<array{title: string, text: string}>  $boxes
+     * @param  list<array{title: string, text: ?string}>  $boxes
      * @return list<array{title: string, text: HtmlString}>
      */
     public function boxes(array $boxes): array
     {
-        $filled = array_map(fn (array $box): array => ['title' => $box['title'], 'text' => $this->text($box['text'])], $boxes);
+        $filled = [];
 
-        return array_values(array_filter($filled, fn (array $box): bool => $box['text']->isNotEmpty()));
+        foreach ($boxes as ['title' => $title, 'text' => $text]) {
+            $sentences = $this->text($text);
+
+            if (blank($text) || $sentences->isNotEmpty()) {
+                $filled[] = ['title' => $title, 'text' => $sentences];
+            }
+        }
+
+        return $filled;
     }
 
     /**

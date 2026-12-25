@@ -202,6 +202,15 @@ it('s03-10: krótszy termin niż minimum sezonu tylko podpowiada', function () {
         ->call('submit')->assertHasNoErrors();
 });
 
+it('s03-10: w majówkę podpowiada własne minimum okresu', function () {
+    $year = now()->addYear()->year;
+    Season::factory()->create(['name' => 'Sezon wysoki', 'min_days' => 7, 'periods' => [['from' => '06-15', 'to' => '08-31'], ['from' => '04-29', 'to' => '05-05', 'name' => 'majówka', 'min_days' => 4]]]);
+
+    filledForm(['pickup_date' => "{$year}-04-30", 'return_date' => "{$year}-05-03"])
+        ->assertSee('minimalny najem to 4 doby, a Twój termin ma 3 doby.')
+        ->set('fields.return_date', "{$year}-05-04")->assertDontSee('minimalny najem');
+});
+
 // Scenariusz: .ai/qa/zapytanie/zapytanie-001-termin-na-dwa-sezony.md
 it('s03-2, s03-10: termin od sezonu średniego do wysokiego bierze oznaczenie i minimum z sezonu odbioru', function () {
     $year = now()->addYear()->year;
@@ -244,10 +253,10 @@ it('s04-2, s04-3, s04-4: wypełnia pola z adresu, a nieznane wartości pomija be
     }
 })->with([
     'nic' => [[], [], false],
-    'szybki formularz' => [['od' => '2027-07-10', 'do' => '2027-07-17', 'osoby' => '4'], ['pickup_date' => '2027-07-10', 'return_date' => '2027-07-17', 'people' => '4'], true],
+    'szybki formularz' => [['od' => '2027-07-10', 'do' => '2027-07-17', 'elastycznie' => '3', 'osoby' => '4'], ['flexible_days' => '3', 'pickup_date' => '2027-07-10', 'return_date' => '2027-07-17', 'people' => '4'], true],
     'sam kamper' => [['kamper' => 'baron-573'], ['camper' => 'baron-573'], false],
-    'śmieci' => [['kamper' => 'baron-999', 'od' => 'jutro', 'do' => '2027-02-30', 'osoby' => '99'], [], false],
-    'listy zamiast tekstu' => [['kamper' => ['a'], 'od' => ['b'], 'osoby' => ['1']], [], false],
+    'śmieci' => [['kamper' => 'baron-999', 'od' => 'jutro', 'do' => '2027-02-30', 'elastycznie' => '2', 'osoby' => '99'], [], false],
+    'listy zamiast tekstu' => [['kamper' => ['a'], 'od' => ['b'], 'elastycznie' => ['3'], 'osoby' => ['1']], [], false],
 ]);
 
 it('s04-2: daty z adresu, które nie przechodzą reguł formularza, pomija bez błędu, a kursor nie przeskakuje dat (#83)', function (array $query, string $pickup, string $return, bool $startsAtName) {

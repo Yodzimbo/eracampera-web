@@ -37,6 +37,7 @@ class Navigation
         ],
         'before_trip' => [
             'how_it_works' => 'how-it-works',
+            'rental_rules' => 'rental-rules',
             'faq' => 'faq',
             'handbook' => 'handbook.index',
             'about' => 'about',

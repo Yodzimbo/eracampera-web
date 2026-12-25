@@ -15,7 +15,7 @@ enum PetPolicy: string implements HasLabel
     {
         return match ($this) {
             self::NotAllowed => 'Nie przyjmujemy',
-            self::WithConsent => 'Po pisemnej zgodzie',
+            self::WithConsent => 'Po zgłoszeniu w zapytaniu',
         };
     }
 }

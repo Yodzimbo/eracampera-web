@@ -64,6 +64,16 @@ describe('obsługa', function () {
         expect(Season::query()->sole()->periods)->toEqual([['from' => '04-01', 'to' => '06-14']]);
     });
 
+    it('zapisuje okres z nazwą i własnym minimum oraz Wielkanoc', function () {
+        livewire(CreateSeason::class)
+            ->fillForm(['name' => 'Sezon wysoki', 'periods' => [['from' => '29.04', 'to' => '5.05', 'name' => 'majówka', 'min_days' => 4]], 'includes_easter' => true, 'price_per_day_grosze' => '695', 'min_days' => 7])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        expect(Season::query()->sole())->includes_easter->toBeTrue()
+            ->periods->toEqual([['from' => '04-29', 'to' => '05-05', 'name' => 'majówka', 'min_days' => 4]]);
+    });
+
     it('zapis bez zmian nie rusza ceny ani terminów', function () {
         $season = Season::factory()->create(['price_per_day_grosze' => 695_00, 'periods' => [['from' => '11-01', 'to' => '03-31']]]);
 
@@ -103,6 +113,7 @@ describe('obsługa', function () {
         'cena zero' => [['price_per_day_grosze' => '0'], 'price_per_day_grosze', 'co najmniej 1'],
         'ułamek grosza' => [['price_per_day_grosze' => '1.999'], 'price_per_day_grosze', 'miejsc po przecinku'],
         'minimum zero' => [['min_days' => 0], 'min_days', 'co najmniej 1'],
+        'własne minimum bez nazwy' => [['periods' => [['from' => '1.05', 'to' => '3.05', 'min_days' => 4]]], 'periods.0.name', 'Uzupełnij pole'],
         'brak terminów' => [['periods' => []], 'periods', 'Uzupełnij pole'],
         'dzień, którego nie ma' => [['periods' => [['from' => '31.04', 'to' => '1.05']]], 'periods.0.from', 'Wpisz dzień i miesiąc'],
         'termin słowem' => [['periods' => [['from' => '1.05', 'to' => 'czerwiec']]], 'periods.0.to', 'Wpisz dzień i miesiąc'],

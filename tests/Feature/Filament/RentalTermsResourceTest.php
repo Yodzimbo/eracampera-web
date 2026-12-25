@@ -53,8 +53,8 @@ describe('obsługa', function () {
                 'damage_excess_grosze' => '4999.99', 'advance_percent' => 30, 'advance_due_days' => 3, 'balance_due_days' => 14,
                 'service_fee_grosze' => '0', 'custom_quote_after_days' => 21, 'mileage_limit' => 'bez limitu',
                 'excluded_countries' => ['Ukraina', 'Białoruś'],
-                'cancellation_tiers' => [['days_before' => 30, 'refund_percent' => 100], ['days_before' => 0, 'refund_percent' => 0]],
-                'extra_charges' => [['name' => 'Spóźnienie', 'amount_grosze' => '150.50', 'unit' => 'za godzinę']],
+                'cancellation_tiers' => [['days_before' => 30, 'retained_percent' => 0], ['days_before' => 0, 'retained_percent' => 100]],
+                'extra_charges' => [['name' => 'Spóźnienie', 'amount_grosze' => '150.50', 'unit' => 'za godzinę', 'action' => 'Oddajesz kampera na czas']],
             ])
             ->call('save')
             ->assertHasNoFormErrors();
@@ -69,14 +69,14 @@ describe('obsługa', function () {
             ->and($terms->custom_quote_after_days)->toBe(21)
             ->and($terms->pet_policy)->toBeNull()
             ->and($terms->excluded_countries)->toBe(['Ukraina', 'Białoruś'])
-            ->and($terms->cancellation_tiers)->toEqual([['days_before' => 30, 'refund_percent' => 100], ['days_before' => 0, 'refund_percent' => 0]])
-            ->and($terms->extra_charges)->toEqual([['name' => 'Spóźnienie', 'amount_grosze' => 150_50, 'unit' => 'za godzinę']]);
+            ->and($terms->cancellation_tiers)->toEqual([['days_before' => 30, 'retained_percent' => 0], ['days_before' => 0, 'retained_percent' => 100]])
+            ->and($terms->extra_charges)->toEqual([['name' => 'Spóźnienie', 'amount_grosze' => 150_50, 'unit' => 'za godzinę', 'action' => 'Oddajesz kampera na czas']]);
     });
 
     it('zapis bez zmian nie rusza danych', function () {
         RentalTerms::current()->update([
             'deposit_grosze' => 5000_00, 'pet_policy' => PetPolicy::WithConsent, 'pet_fee_grosze' => 100_00,
-            'extra_charges' => [['name' => 'Spóźnienie', 'amount_grosze' => 150_00, 'unit' => null]],
+            'extra_charges' => [['name' => 'Spóźnienie', 'amount_grosze' => 150_00, 'unit' => null, 'action' => null]],
         ]);
         $before = RentalTerms::current()->attributesToArray();
 
@@ -119,15 +119,15 @@ describe('obsługa', function () {
         'kwota z dodatkowymi zerami' => [['deposit_grosze' => '50000000'], 'deposit_grosze', 'nie może być większe niż 100000'],
         'opłata bez kwoty' => [['extra_charges' => [['name' => 'Spóźnienie', 'amount_grosze' => null, 'unit' => null]]], 'extra_charges.0.amount_grosze', 'Uzupełnij pole'],
         'powtórzony próg' => [
-            ['cancellation_tiers' => [['days_before' => 30, 'refund_percent' => 100], ['days_before' => 30, 'refund_percent' => 50]]],
+            ['cancellation_tiers' => [['days_before' => 30, 'retained_percent' => 0], ['days_before' => 30, 'retained_percent' => 50]]],
             'cancellation_tiers.1.days_before', 'się powtarza',
         ],
-        'zwrot rosnący przy późniejszej rezygnacji' => [
-            ['cancellation_tiers' => [['days_before' => 30, 'refund_percent' => 0], ['days_before' => 0, 'refund_percent' => 100]]],
+        'mniejsza strata przy późniejszej rezygnacji' => [
+            ['cancellation_tiers' => [['days_before' => 30, 'retained_percent' => 100], ['days_before' => 0, 'retained_percent' => 0]]],
             'cancellation_tiers', 'Im bliżej odbioru',
         ],
         'progi, które nie obejmują ostatnich dni' => [
-            ['cancellation_tiers' => [['days_before' => 30, 'refund_percent' => 100]]],
+            ['cancellation_tiers' => [['days_before' => 30, 'retained_percent' => 0]]],
             'cancellation_tiers', 'Dodaj próg „0 dni”',
         ],
     ]);

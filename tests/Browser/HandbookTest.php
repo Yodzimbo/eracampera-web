@@ -34,9 +34,9 @@ it('s13-1, s00-4: spis działa z klawiatury, a fokus jest widoczny', function ()
 
     $page = visit('/ksiega-pokladowa')->resize(390, 844);
     $page->keys('a[href="#toaleta"]', 'Tab');
-    expect($page->script('document.activeElement.getAttribute("href")'))->toBe('#truma')
+    expect($page->script('document.activeElement.getAttribute("href")'))->toBe('#markiza')
         ->and($page->script('getComputedStyle(document.activeElement).outlineStyle'))->toBe('solid');
 
-    $page->keys('a[href="#truma"]', 'Enter')->assertFragmentIs('truma');
-    expect($page->script('document.querySelector("#rozdzial-truma-h2").getBoundingClientRect().top'))->toBeLessThan(844);
+    $page->keys('a[href="#markiza"]', 'Enter')->assertFragmentIs('markiza');
+    expect($page->script('document.querySelector("#rozdzial-markiza-h2").getBoundingClientRect().top'))->toBeLessThan(844);
 });

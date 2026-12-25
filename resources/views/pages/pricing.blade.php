@@ -1,7 +1,9 @@
 {{-- Cennik i warunki (s09). --}}
 @php
     $examples = $page->examples();
-    $extraCharges = $page->extraCharges();
+    $payments = $page->payments();
+    $cancellation = $page->cancellation();
+    $returnRules = $page->returnRules();
 @endphp
 <x-layout :title="__('pricing.title')" :description="__('pricing.description')">
     {{-- Długi adres wklejony w panelu łamie się, zamiast rozpychać stronę (s00-1). --}}
@@ -13,6 +15,9 @@
                 <p class="mt-(--space-content)">{{ __('pricing.empty') }}</p>
             @else
                 <x-season-prices :seasons="$page->seasons" class="mt-(--space-content)" />
+                @if ($page->terms->mileage_limit)
+                    <p class="mt-6"><strong class="font-semibold">{{ __('pricing.mileage') }}</strong> {{ $page->terms->mileage_limit }}.</p>
+                @endif
                 <p class="mt-6">{{ __('pricing.same_price') }} {{ $page->customQuote() }}</p>
             @endif
         </section>
@@ -68,22 +73,6 @@
             </x-page-section>
         @endif
 
-        @if ($page->advance() || $page->cancellation())
-            <x-page-section id="zadatek-h2" :title="__('pricing.titles.payment')">
-                @foreach (array_filter([$page->advance(), $page->cancellation()]) as $text)
-                    <p class="mt-4">{{ $text }}</p>
-                @endforeach
-            </x-page-section>
-        @endif
-
-        @if ($extraCharges)
-            <x-page-section id="oplaty-dodatkowe-h2" :title="__('pricing.titles.extra_charges')">
-                <p class="mt-4">{{ __('pricing.extra_charges.intro') }}</p>
-                <x-amounts :rows="$extraCharges" class="mt-6" />
-                <p class="mt-3 text-small text-ink-muted">{{ __('pricing.extra_charges.full_list') }}</p>
-            </x-page-section>
-        @endif
-
         <x-page-section id="warunki-h2" anchor="warunki" :kicker="__('pricing.rules.kicker')" :title="__('pricing.titles.rules')">
             <p class="mt-4 text-ink-muted">{{ $documents ? __('pricing.rules.intro_with_documents') : __('pricing.rules.intro') }}</p>
             <dl class="mt-6 grid grid-cols-2 gap-x-5 border-b border-line-strong lg:grid-cols-3 lg:gap-x-10">
@@ -108,7 +97,42 @@
                     @endforeach
                 </p>
             @endif
-            <x-inquiry-cta />
+            @if (! $payments && ! $cancellation)
+                <x-inquiry-cta />
+            @endif
         </x-page-section>
+
+        @if ($payments || $cancellation)
+            <x-page-section id="zadatek-h2" :title="__('pricing.titles.payment')">
+                @if ($payments)
+                    <h3 class="mt-6 font-semibold">{{ __('pricing.payments.title') }}</h3>
+                    <x-schedule :rows="$payments" class="mt-3" />
+                    @if ($page->latePayment())
+                        <p class="mt-4">{{ $page->latePayment() }}</p>
+                    @endif
+                @endif
+                @if ($cancellation)
+                    <h3 class="mt-10 font-semibold">{{ __('pricing.cancellation.title') }}</h3>
+                    <x-schedule :rows="$cancellation" class="mt-3" />
+                    <p class="mt-4">{{ $page->cancellationRefund() }}</p>
+                    @if ($page->cancellationExample())
+                        <p class="mt-4 text-ink-muted">{{ $page->cancellationExample() }}</p>
+                    @endif
+                    <p class="mt-4"><strong class="font-semibold">{{ __('pricing.cancellation.change_title') }}</strong> {{ __('pricing.cancellation.change') }}</p>
+                    <p class="mt-4"><strong class="font-semibold">{{ __('pricing.cancellation.by_us_title') }}</strong> {{ __('pricing.cancellation.by_us') }}</p>
+                @endif
+                <x-inquiry-cta />
+            </x-page-section>
+        @endif
+
+        @if ($returnRules)
+            <x-page-section id="oplaty-dodatkowe-h2" :title="__('pricing.titles.extra_charges')">
+                <p class="mt-4">{{ __('pricing.extra_charges.intro') }} {{ $page->terms->service_fee_grosze ? __('pricing.extra_charges.cleaning') : '' }}</p>
+                <x-amounts :rows="$returnRules" class="mt-6" />
+                <p class="mt-4">{{ __('pricing.extra_charges.late') }}</p>
+                <p class="mt-3 text-small text-ink-muted">{{ __('pricing.extra_charges.full_list') }}</p>
+                <a href="{{ route('rental-rules') }}" class="tlink mt-4">{{ __('pricing.extra_charges.rules_link') }} <x-arrow /></a>
+            </x-page-section>
+        @endif
     </div>
 </x-layout>

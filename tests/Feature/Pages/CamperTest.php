@@ -62,9 +62,9 @@ it('s02-1, s02-8: pokazuje sekcje w kolejności standardu karty, z danymi z pane
     Season::factory()->create(['name' => 'Sezon wysoki', 'periods' => [['from' => '07-01', 'to' => '08-31']], 'price_per_day_grosze' => 695_00, 'min_days' => 7, 'position' => 2]);
     Season::factory()->create(['name' => 'Sezon niski', 'periods' => [['from' => '11-01', 'to' => '03-31']], 'price_per_day_grosze' => 400_00, 'min_days' => 3, 'position' => 1]);
     setRentalTerms(['min_driver_age' => 25, 'min_license_years' => 3, 'deposit_grosze' => 5000_00, 'cancellation_tiers' => [
-        ['days_before' => 45, 'refund_percent' => 100],
-        ['days_before' => 30, 'refund_percent' => 100],
-        ['days_before' => 0, 'refund_percent' => 0],
+        ['days_before' => 45, 'retained_percent' => 0],
+        ['days_before' => 30, 'retained_percent' => 0],
+        ['days_before' => 0, 'retained_percent' => 100],
     ]]);
 
     Addon::factory()->count(2)->sequence(['name' => 'Pościel'], ['name' => 'Rowery'])->create();
@@ -138,13 +138,13 @@ it('s00-6: minimalny najem i bezpłatna rezygnacja wynikają z pól w panelu', f
 
     $this->get('/kampery/baron-573')->assertSeeTextInOrder($expected);
 })->with([
-    'to samo minimum w każdym sezonie' => [[3, 3], [['days_before' => 1, 'refund_percent' => 100]], ['bez kosztów do 1 dnia przed wyjazdem', 'Minimalny najem', '3 doby']],
-    'bez kosztów do końca' => [[1, 2], [['days_before' => 0, 'refund_percent' => 100]], ['bez kosztów do dnia wyjazdu', 'od 1 doby (zależy od sezonu)']],
+    'to samo minimum w każdym sezonie' => [[3, 3], [['days_before' => 1, 'retained_percent' => 0]], ['bez kosztów do 1 dnia przed wyjazdem', 'Minimalny najem', '3 doby']],
+    'bez kosztów do końca' => [[1, 2], [['days_before' => 0, 'retained_percent' => 0]], ['bez kosztów do dnia wyjazdu', 'od 1 doby (zależy od sezonu)']],
 ]);
 
 it('nie obiecuje bezpłatnej rezygnacji, gdy żaden próg nie zwraca całości', function () {
     publishedCamper(['slug' => 'baron-573']);
-    setRentalTerms(['min_driver_age' => 25, 'cancellation_tiers' => [['days_before' => 30, 'refund_percent' => 90]]]);
+    setRentalTerms(['min_driver_age' => 25, 'cancellation_tiers' => [['days_before' => 30, 'retained_percent' => 10]]]);
 
     $this->get('/kampery/baron-573')->assertSeeText('Wiek kierowcy')->assertDontSeeText('Rezygnacja');
 });

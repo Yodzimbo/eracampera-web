@@ -243,7 +243,7 @@ it('s03-2: po wyborze odbioru sezon ma oznaczenie „Twój termin”, także dla
     $page = visit('/kampery/baron-573')->assertDontSee('Twój termin');
 
     $page->fill('#pole-pickup_date', "{$year}-07-10")->assertSee('· Twój termin');
-    expect($page->script($marked))->toBe('Sezon wysoki · Twój termin 15 czerwca – 31 sierpnia, 1–3 maja 695 zł')
+    expect($page->script($marked))->toBe('Sezon wysoki · Twój termin 15 czerwca – 31 sierpnia, majówka 29 kwietnia – 5 maja 695 zł')
         ->and($page->script('document.querySelector("#cena-h2 ~ div p[aria-live]").innerText.replace(/\\s+/g, " ").trim()'))->toBe('Twój termin: Sezon wysoki, 695 zł za dobę.');
 
     $page->fill('#pole-pickup_date', "{$year}-12-10")->assertSeeIn('[data-active]', 'Sezon niski');

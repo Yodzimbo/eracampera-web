@@ -15,6 +15,7 @@ enum FaqLink: string implements HasLabel
     case Addons = 'addons';
     case Campers = 'campers';
     case HowItWorks = 'how_it_works';
+    case RentalRules = 'rental_rules';
     case Directions = 'directions';
     case Contact = 'contact';
 
@@ -25,6 +26,7 @@ enum FaqLink: string implements HasLabel
             self::Addons => 'Zobacz dodatki',
             self::Campers => 'Zobacz kampery',
             self::HowItWorks => 'Zobacz, jak to działa',
+            self::RentalRules => 'Zobacz zasady najmu',
             self::Directions => 'Zobacz dojazd',
             self::Contact => 'Zobacz kontakt',
         };
@@ -37,6 +39,7 @@ enum FaqLink: string implements HasLabel
             self::Addons => route('pricing').'#dodatki',
             self::Campers => route('campers.index'),
             self::HowItWorks => route('how-it-works'),
+            self::RentalRules => route('rental-rules'),
             self::Directions => route('contact').'#dojazd',
             self::Contact => route('contact'),
         };
