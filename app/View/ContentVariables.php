@@ -34,6 +34,7 @@ readonly class ContentVariables
         $campers = Camper::query()->published()->pluck('units_count');
 
         return new self([
+            'email' => $company->email,
             'czas_odpowiedzi' => $company->response_time,
             'telefon_awaryjny' => $company->emergency_phone,
             'godziny_wydania' => $company->pickup_hours,
@@ -50,6 +51,9 @@ readonly class ContentVariables
             'termin_doplaty' => self::count('units.calendar_days', $terms->balance_due_days),
             'forma_kaucji' => $terms->deposit_method,
             'progi_rezygnacji' => $pricing->cancellationTiers(),
+            'zwrot_po_rezygnacji' => $pricing->cancellationRefund(),
+            'zmiana_terminu' => (string) __('pricing.cancellation.change'),
+            'nasza_rezygnacja' => (string) __('pricing.cancellation.by_us'),
             'udzial_wlasny' => $terms->damage_excess_grosze ? Price::format($terms->damage_excess_grosze) : null,
             'oplata_serwisowa' => match ($terms->service_fee_grosze) {
                 null => null,
@@ -57,6 +61,8 @@ readonly class ContentVariables
                 default => Price::format($terms->service_fee_grosze),
             },
             'oplaty_dodatkowe' => self::pairs(Arr::map($pricing->extraCharges(), fn (array $amounts, string $name): array => [$name, implode(' / ', $amounts)])),
+            // Jedna opłata po nazwie z panelu, np. „{opłata: Spóźnienie}”.
+            ...Arr::mapWithKeys($pricing->extraCharges(), fn (array $amounts, string $name): array => ["opłata: {$name}" => implode(' / ', $amounts)]),
             'limit_km' => $terms->mileage_limit,
             'zwierzeta' => $pricing->pets() === null ? null : Str::lcfirst($pricing->pets()),
             'kraje_wylaczone' => implode(', ', $terms->excluded_countries) ?: null,

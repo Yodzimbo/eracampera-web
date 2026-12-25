@@ -6,7 +6,7 @@ use App\View\Navigation;
 use Illuminate\Routing\RouteCollection;
 use Illuminate\Support\Facades\Route;
 
-dataset('strony', ['/', '/kampery', '/cennik', '/jak-to-dziala', '/faq', '/ksiega-pokladowa', '/o-nas', '/kontakt', '/strona-ktorej-nie-ma']);
+dataset('strony', ['/', '/kampery', '/cennik', '/jak-to-dziala', '/zasady-najmu', '/faq', '/ksiega-pokladowa', '/o-nas', '/kontakt', '/strona-ktorej-nie-ma']);
 
 it('s17-1, s17-2, s17-4: każda strona ma tylko pozycje, które dokądś prowadzą', function (string $path) {
     $html = (string) $this->get($path)->getContent();
@@ -33,6 +33,7 @@ it('s17-1, s17-2, s17-4: każda strona ma tylko pozycje, które dokądś prowadz
         ['Wyposażenie', route('pricing').'#dodatki'],
         ['Sprawdź wolny termin', route('inquiries.create')],
         ['Jak to działa', route('how-it-works')],
+        ['Zasady najmu', route('rental-rules')],
         ['FAQ', route('faq')],
         ['Księga Pokładowa', route('handbook.index')],
         ['O nas', route('about')],
@@ -61,7 +62,7 @@ it('s17-4: kolumny stopki mają pozycje w kolejności z mapy witryny, a pusta ko
     expect(array_column(linksIn($html, 'footer [aria-labelledby="stopka-campers"]'), 0))
         ->toBe(['Nasza flota', 'Cennik', 'Wyposażenie', 'Sprawdź wolny termin'])
         ->and(array_column(linksIn($html, 'footer [aria-labelledby="stopka-before_trip"]'), 0))
-        ->toBe(['Jak to działa', 'FAQ', 'Księga Pokładowa', 'O nas']);
+        ->toBe(['Jak to działa', 'Zasady najmu', 'FAQ', 'Księga Pokładowa', 'O nas']);
 
     Route::setRoutes(new RouteCollection);
     foreach (['home' => '/', 'inquiries.create' => '/zapytanie', 'campers.index' => '/kampery'] as $name => $path) {

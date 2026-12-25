@@ -15,7 +15,7 @@ use App\Models\LegalDocument;
 class SitemapPages
 {
     private const array ROUTES = [
-        'home', 'campers.index', 'pricing', 'how-it-works', 'faq', 'handbook.index', 'about', 'contact', 'inquiries.create',
+        'home', 'campers.index', 'pricing', 'how-it-works', 'rental-rules', 'faq', 'handbook.index', 'about', 'contact', 'inquiries.create',
     ];
 
     /**

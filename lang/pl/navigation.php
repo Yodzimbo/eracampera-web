@@ -15,6 +15,7 @@ return [
         'pricing' => 'Cennik',
         'equipment' => 'Wyposażenie',
         'how_it_works' => 'Jak to działa',
+        'rental_rules' => 'Zasady najmu',
         'faq' => 'FAQ',
         'about' => 'O nas',
         'contact' => 'Kontakt',

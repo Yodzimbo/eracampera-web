@@ -114,7 +114,7 @@
                 @if ($cancellation)
                     <h3 class="mt-10 font-semibold">{{ __('pricing.cancellation.title') }}</h3>
                     <x-schedule :rows="$cancellation" class="mt-3" />
-                    <p class="mt-4">{{ $page->terms->service_fee_grosze ? __('pricing.cancellation.rest_with_fee') : __('pricing.cancellation.rest') }}</p>
+                    <p class="mt-4">{{ $page->cancellationRefund() }}</p>
                     @if ($page->cancellationExample())
                         <p class="mt-4 text-ink-muted">{{ $page->cancellationExample() }}</p>
                     @endif
@@ -131,6 +131,7 @@
                 <x-amounts :rows="$returnRules" class="mt-6" />
                 <p class="mt-4">{{ __('pricing.extra_charges.late') }}</p>
                 <p class="mt-3 text-small text-ink-muted">{{ __('pricing.extra_charges.full_list') }}</p>
+                <a href="{{ route('rental-rules') }}" class="tlink mt-4">{{ __('pricing.extra_charges.rules_link') }} <x-arrow /></a>
             </x-page-section>
         @endif
     </div>

@@ -10,6 +10,7 @@ use App\Http\Controllers\InquiryController;
 use App\Http\Controllers\LegalDocumentController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\PricingController;
+use App\Http\Controllers\RentalRulesController;
 use App\Http\Controllers\SearchEngineController;
 use App\Http\Controllers\WebAppController;
 use App\Http\Middleware\RememberCampaign;
@@ -29,6 +30,7 @@ Route::middleware(RememberCampaign::class)->group(function (): void {
     Route::get('/kampery/{slug}', [CamperController::class, 'show'])->name('campers.show');
     Route::get('/cennik', PricingController::class)->name('pricing');
     Route::get('/jak-to-dziala', [PageController::class, 'howItWorks'])->name('how-it-works');
+    Route::get('/zasady-najmu', RentalRulesController::class)->name('rental-rules');
     Route::get('/faq', FaqController::class)->name('faq');
     Route::get('/ksiega-pokladowa', HandbookController::class)->name('handbook.index');
     Route::get('/o-nas', [PageController::class, 'about'])->name('about');

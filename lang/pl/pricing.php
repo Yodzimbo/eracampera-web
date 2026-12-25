@@ -111,6 +111,7 @@ return [
         'cleaning' => 'Zwykłe sprzątanie po podróży robimy my, jest w opłacie serwisowej.',
         'late' => 'Wiesz, że się spóźnisz? Zadzwoń, ustalimy nową godzinę.',
         'full_list' => 'Pełną listę opłat dostajesz razem z umową.',
+        'rules_link' => 'Zobacz wszystkie zasady najmu',
     ],
 
     'rules' => [

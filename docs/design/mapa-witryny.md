@@ -17,6 +17,7 @@ Oznaczenia: **[PROPOZYCJA]** to wybór agenta, który zatwierdza właściciel; *
 | `/zapytanie/` [DECYZJA D13] | Formularz zapytania (`?kamper={slug}` ustawia kryterium) | treść `kontakt.md` § Formularz | Kampery, Ustawienia | wejście bez sieci → strona offline (L13); utrata sieci przy wysyłce → komunikat „Brak sieci. Zadzwoń” (D11) | tak |
 | `/zapytanie/wyslano/` [DECYZJA D13] | Potwierdzenie z „co dalej” | treść `jak-to-dziala.md` kroki 1–3 | Warunki, Ustawienia | nie | nie (`noindex`) |
 | `/jak-to-dziala/` | Jak to działa (7 kroków, co zabrać, wymagania) | treść `jak-to-dziala.md` | Strony, Warunki | z pamięci podręcznej | tak |
+| `/zasady-najmu/` | Zasady najmu prostym językiem: kierowca, sezony, odbiór i zwrot, sprzątanie, płatności, kaucja, rezygnacja, zakazy, zagranica, opłaty | `lang/pl/rental_rules.php`, liczby z panelu | Warunki, Sezony | z pamięci podręcznej | tak |
 | `/cennik/` (`#dodatki`) | Cennik: sezony, w cenie, dodatki, kaucja, przykład tygodnia, „Jasne zasady” `#warunki` (L17), zadatek i rezygnacja, na końcu opłaty | treść `cennik.md` | Sezony, Dodatki, Wyposażenie w cenie, Warunki | z pamięci podręcznej | tak |
 | `/faq/` (`#rezerwacja`…`#zwrot`) | FAQ w 6 grupach | treść `faq.md` | FAQ | z pamięci podręcznej | tak |
 | `/o-nas/` | O nas | treść `o-nas.md` | Strony | z pamięci podręcznej | tak |

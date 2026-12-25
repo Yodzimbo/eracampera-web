@@ -176,6 +176,11 @@ readonly class PricingPage
         )) ?: null;
     }
 
+    public function cancellationRefund(): string
+    {
+        return __($this->terms->service_fee_grosze ? 'pricing.cancellation.rest_with_fee' : 'pricing.cancellation.rest');
+    }
+
     /** Rezygnacja na przykładzie najtańszego tygodnia. Null, gdy tego dnia oddajemy wszystko albo nic. */
     public function cancellationExample(): ?string
     {
