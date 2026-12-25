@@ -68,7 +68,7 @@ class PageForm
                 ]),
             Section::make('Kroki')->components([
                 VariableFields::plain('content.steps_title')->label('Tytuł')->required()->maxLength(80),
-                self::boxes('content.steps')->label('Kroki')->addActionLabel('Dodaj krok'),
+                self::boxes('content.steps', needsText: false)->label('Kroki')->addActionLabel('Dodaj krok'),
                 self::photo('content.steps_photo', 'Zdjęcie'),
             ]),
             Section::make('Pierwszy raz kamperem?')->components([
@@ -158,14 +158,14 @@ class PageForm
             ->nestedRecursiveRules(['string', 'max:200', $rule]);
     }
 
-    private static function boxes(string $name): Repeater
+    private static function boxes(string $name, bool $needsText = true): Repeater
     {
         return Repeater::make($name)
             ->defaultItems(0)
             ->maxItems(12)
             ->schema([
                 VariableFields::plain('title')->label('Tytuł')->required()->maxLength(80),
-                self::text('text')->label('Tekst')->required(),
+                self::text('text')->label('Tekst')->required($needsText)->helperText($needsText ? null : 'Bez tekstu klient widzi sam tytuł.'),
             ]);
     }
 

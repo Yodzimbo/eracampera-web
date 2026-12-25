@@ -100,16 +100,24 @@ readonly class ContentVariables
     }
 
     /**
-     * Kroki albo zasady z panelu. Pozycja, w której nie zostało żadne zdanie, znika.
+     * Kroki albo zasady z panelu. Pozycja, w której nie zostało żadne zdanie, znika, a pozycja bez opisu pokazuje sam tytuł.
      *
-     * @param  list<array{title: string, text: string}>  $boxes
+     * @param  list<array{title: string, text: ?string}>  $boxes
      * @return list<array{title: string, text: HtmlString}>
      */
     public function boxes(array $boxes): array
     {
-        $filled = array_map(fn (array $box): array => ['title' => $box['title'], 'text' => $this->text($box['text'])], $boxes);
+        $filled = [];
 
-        return array_values(array_filter($filled, fn (array $box): bool => $box['text']->isNotEmpty()));
+        foreach ($boxes as ['title' => $title, 'text' => $text]) {
+            $sentences = $this->text($text);
+
+            if (blank($text) || $sentences->isNotEmpty()) {
+                $filled[] = ['title' => $title, 'text' => $sentences];
+            }
+        }
+
+        return $filled;
     }
 
     /**

@@ -90,7 +90,7 @@ it('s01-2, s00-6: karty zapytania i kroki biorą czas odpowiedzi i kaucję z pan
 
     $html = (string) $this->get('/')->assertSeeTextInOrder([
         'Nic nie płacisz.', 'Odpowiemy w ciągu 5 godzin z ceną i warunkami.', "Kaucja 4000\u{00A0}zł jest zwrotna.",
-        'W ciągu 5 godzin otrzymujesz potwierdzenie', 'a w ciągu 5 godzin otrzymasz potwierdzenie', 'Nic nie płacisz.',
+        'W ciągu 5 godzin otrzymujesz od nas potwierdzenie', 'a w ciągu 5 godzin otrzymasz potwierdzenie', 'Nic nie płacisz.',
     ])->getContent();
 
     expect(substr_count($html, 'To zapytanie, a nie rezerwacja. Nic nie płacisz.'))->toBe(2);
