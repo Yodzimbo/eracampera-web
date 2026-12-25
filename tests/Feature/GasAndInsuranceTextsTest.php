@@ -27,6 +27,10 @@ it('żadna strona z tekstami startowymi nie obiecuje OC, AC ani assistance', fun
 it('Księga każe zakręcić gaz przed jazdą i mówi, co robić, gdy go czuć', function () {
     Storage::fake('public');
     $this->seed(DatabaseSeeder::class);
+    CompanySettings::current()->update(['emergency_phone' => null]);
+
+    $this->get('/ksiega-pokladowa')->assertSeeTextInOrder(['Czujesz gaz? Zrób to od razu', 'Zakręć zawór gazu', 'dzwoń na 112'])->assertDontSeeText('Zadzwoń do nas:');
+
     CompanySettings::current()->update(['emergency_phone' => '600 300 400']);
 
     $this->get('/ksiega-pokladowa')->assertOk()

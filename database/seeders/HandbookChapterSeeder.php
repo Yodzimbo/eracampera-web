@@ -103,7 +103,7 @@ class HandbookChapterSeeder extends Seeder
                 'blocks' => [
                     [HandbookBlockType::Text, 'Butla', 'Jest w zewnętrznej szafce. Gaz zasila kuchenkę, ogrzewanie i lodówkę (poza kempingiem). Przed uruchomieniem urządzenia odkręć zawór na butli (w lewo).'],
                     [HandbookBlockType::Warning, 'Kiedy zakręcić gaz', 'Zakręć gaz przed jazdą – chyba że przy wydaniu powiedzieliśmy, że instalacja w Twoim kamperze jest przystosowana do jazdy z otwartym gazem. Zakręć go też na czas tankowania paliwa i gazu, na promie i wszędzie, gdzie wymagają tego przepisy lub obsługa.'],
-                    [HandbookBlockType::Warning, 'Czujesz gaz? Zrób to od razu', 'Zgaś wszystkie płomienie, nie pal i nie używaj zapalniczek. Nie włączaj i nie wyłączaj światła ani urządzeń elektrycznych. Zakręć zawór gazu w szafce gazowej. Otwórz okna i drzwi i wyjdź z kampera ze wszystkimi osobami. Zadzwoń do nas: {telefon_awaryjny}. Jeśli zapach jest silny albo nie mija, dzwoń na 112. Nie używaj gazu, dopóki instalacja nie zostanie sprawdzona.'],
+                    [HandbookBlockType::Warning, 'Czujesz gaz? Zrób to od razu', "Zgaś wszystkie płomienie, nie pal i nie używaj zapalniczek. Nie włączaj i nie wyłączaj światła ani urządzeń elektrycznych. Zakręć zawór gazu w szafce gazowej. Otwórz okna i drzwi i wyjdź z kampera ze wszystkimi osobami.\nZadzwoń do nas: {telefon_awaryjny}.\nJeśli zapach jest silny albo nie mija, dzwoń na 112. Nie używaj gazu, dopóki instalacja nie zostanie sprawdzona."],
                     [HandbookBlockType::Text, 'Lodówka w trybie Auto', 'Pokrętło w pozycji A. W czasie jazdy lodówka działa na 12 V z akumulatora silnika, na kempingu – na 230 V, poza kempingiem – na gazie.'],
                 ],
             ],
