@@ -75,7 +75,7 @@ class InquiryFields extends Form
         $options = [];
 
         foreach (self::flexibleDays() as $days) {
-            $options[$days] = $days === 0 ? (string) __('inquiry.not_flexible') : '±'.trans_choice('units.calendar_days', $days);
+            $options[$days] = $days === 0 ? __('inquiry.not_flexible') : '±'.trans_choice('units.calendar_days', $days);
         }
 
         return $options;
@@ -88,15 +88,15 @@ class InquiryFields extends Form
     }
 
     /**
-     * Reguły dat. Użyje ich też szybki formularz na stronie głównej (#11).
+     * Reguły dat, wspólne dla formularza i dat z adresu.
      *
      * @return array<string, list<string>>
      */
     public static function dateRules(string $pickupDate): array
     {
         return [
-            'pickup_date' => ['bail', 'required', 'date_format:Y-m-d', 'after_or_equal:'.self::today()],
-            'return_date' => ['bail', 'required', 'date_format:Y-m-d', ...($pickupDate === '' ? [] : ['after:pickup_date'])],
+            'pickup_date' => ['required', 'date_format:Y-m-d', 'after_or_equal:'.self::today()],
+            'return_date' => ['required', 'date_format:Y-m-d', ...($pickupDate === '' ? [] : ['after:pickup_date'])],
         ];
     }
 
