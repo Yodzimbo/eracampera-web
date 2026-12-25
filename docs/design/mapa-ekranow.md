@@ -25,7 +25,7 @@ Materiały nie mają numerowanych kryteriów akceptacji, więc nadaję stałe oz
 | K09 | Formularz: `/zapytanie/` (`?kamper=` ustawia kryterium) i osadzony w karcie kampera; `/kontakt/` bez formularza, z przyciskiem | D13; mapa-witryny § 1, § 3 |
 | K10 | Pola wymagane: imię i nazwisko; e-mail **albo** telefon; daty od–do, odbiór nie w przeszłości (strefa firmy), zwrot po odbiorze; zgoda RODO | kontrakt V1 „Treść zgłoszenia”; mapa-witryny § 5 |
 | K11 | Komunikaty błędów po polsku i przy polach; kody i komunikaty API nigdy nie trafiają do klienta | mapa-witryny § 5; kontrakt V1 „Odpowiedzi”; brief § 8 |
-| K12 | Ramka „Sprawdź wolny termin” pod wstępem i w finale, w dwóch krokach: termin i osoby, potem kontakt i wysłanie z tej samej ramki; „Nic nie płacisz i do niczego się nie zobowiązujesz.” + czas odpowiedzi | D28, D29; zasady-strony § 7; właścicielka 2026-12-25 |
+| K12 | Ramka „Sprawdź wolny termin” pod wstępem i w finale, w dwóch krokach: termin i osoby, potem kontakt i wysłanie z tej samej ramki; czas odpowiedzi | D28, D29; zasady-strony § 7; właścicielka 2026-12-25 |
 | K13 | Karta kampera: pod tytułem „od X zł za dobę” + „Zapytaj o ten kamper” (przewija do formularza); formularz z wpisanym modelem i „zmień”; „Wolisz zadzwonić?” | D46; standard-karty § 3, § 10 |
 | K14 | Po wpisaniu daty odbioru podświetla się sezon klienta „Twój termin”; kwot za cały pobyt nie liczymy | D45; standard-karty § 10 |
 | K15 | Cena i formularz: komputer — pas na całą szerokość okna w kolorze tła strony, cena z lewej, formularz z prawej, pionowa kreska 20 px od krawędzi; telefon — dwie ramki jedna pod drugą; nic nieprzyklejone | D57–D61 |

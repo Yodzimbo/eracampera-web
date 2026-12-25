@@ -39,7 +39,7 @@ Cztery miejsca, w których zaakceptowane ekrany nie zgadzały się ze sobą albo
 | ID | Kryterium | Stan | Źródło | Gdzie |
 |---|---|---|---|---|
 | s01-1 | Kolejność: zdjęcie z tytułem, wstęp z kartą zapytania, kampery, cennik, cztery kroki, pierwszy raz kamperem, finał z kartą zapytania, Instagram (gdy jest, s01-9), stopka. | s01.1 | K18, D27–D29 | P |
-| s01-2 | Karta zapytania ma odbiór, zwrot, termin elastyczny i osoby oraz zdanie „Nic nie płacisz i do niczego się nie zobowiązujesz.” Obie karty (pod wstępem i w finale) obiecują odpowiedź w ciągu 24 godzin. | s01.1 | K12, L03 | P |
+| s01-2 | Karta zapytania ma odbiór, zwrot, termin elastyczny i osoby. Obie karty (pod wstępem i w finale) obiecują odpowiedź w ciągu 24 godzin. | s01.1 | K12, L03 | P |
 | s01-3 | Odbiór w przeszłości i zwrot nie później niż odbiór dają błąd pod polem od razu po wyborze daty. Puste daty dają błąd dopiero po kliknięciu przycisku. | s01.2 | L12, D81 | P |
 | s01-4 | Po „Dalej” poprawne daty odsłaniają w tej samej ramce imię, telefon, e-mail i zgodę. Nic nie jest jeszcze wysyłane. Bez skryptu i przy awarii daty przechodzą na `/zapytanie/`. | s01.3 | K12 | P |
 | s01-5 | Na telefonie kampery przewijają się w bok, z licznikiem „1 z 2” i strzałkami; na komputerze stoją obok siebie. Zdjęcie, nazwa i „Zobacz kampera” otwierają kartę. | s01.4 | K17, D48, D49 | P |

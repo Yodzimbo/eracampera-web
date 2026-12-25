@@ -22,7 +22,6 @@ return [
         'name' => 'Imię',
         'name_required' => 'Podaj imię.',
         'submit' => 'Wyślij',
-        'not_booking' => 'Nic nie płacisz i do niczego się nie zobowiązujesz.',
         'campers' => 'Najpierw zobacz kampery',
     ],
     'pricing' => 'Ile kosztuje wynajem?',

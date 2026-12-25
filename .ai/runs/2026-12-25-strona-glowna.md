@@ -9,3 +9,4 @@ Specyfikacja: brak (zmiana tekstów).
 - 2026-12-25: „wyposażenie kempingowe na start” → „na cały wyjazd”; migracja podmienia tylko pierwotne zdanie. Zostało: decyzja właścicielki o ramce zapytania i zdaniu o cenach brutto.
 - 2026-12-25: krótsze cztery kroki. Krok może mieć sam tytuł: `ContentVariables::boxes()` chowa tylko pozycję, której zdania zniknęły z braku wartości, a panel nie wymaga tekstu w krokach strony głównej.
 - 2026-12-25: zapytanie w dwóch krokach prosto z ramki na stronie głównej, nowe teksty ramki i „Podajemy ceny z VAT”. `QuickInquiry` dziedziczy po `InquiryForm`, więc zapis i limit są jedne. Nowe źródło `home_page`; do Vanyard dalej idzie `form_id` „zapytanie”, bo nowej wartości nikt tam nie potwierdził. Zostało: odbiór właścicielki.
+- 2026-12-25: z ramki zniknęło „Nic nie płacisz i do niczego się nie zobowiązujesz.” (właścicielka).
