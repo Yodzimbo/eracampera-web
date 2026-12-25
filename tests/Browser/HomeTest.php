@@ -55,9 +55,9 @@ it('s01-3, s01-4: daty sprawdza od razu, a poprawne przenosi do zapytania', func
     $page->click("form:has(#{$place}-od) button")->assertSee('Podaj datę zwrotu.');
     expect($page->script('document.activeElement.id'))->toBe("{$place}-do");
 
-    $page->fill("#{$place}-do", $this->return)->assertDontSee('Podaj datę zwrotu.')->select("#{$place}-osoby", '4')
+    $page->fill("#{$place}-do", $this->return)->assertDontSee('Podaj datę zwrotu.')->select("#{$place}-elastycznie", '3')->select("#{$place}-osoby", '4')
         ->click("form:has(#{$place}-od) button")->assertPathIs('/zapytanie')
-        ->assertValue('#pole-pickup_date', $this->pickup)->assertValue('#pole-return_date', $this->return)->assertValue('#pole-people', '4');
+        ->assertValue('#pole-pickup_date', $this->pickup)->assertValue('#pole-return_date', $this->return)->assertValue('#pole-flexible_days', '3')->assertValue('#pole-people', '4');
 })->with(['wstep', 'final']);
 
 it('s00-4: szybki formularz da się wypełnić i wysłać samą klawiaturą, także przy wolnym serwerze', function () {

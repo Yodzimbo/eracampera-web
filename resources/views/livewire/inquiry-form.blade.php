@@ -65,8 +65,8 @@
         <div class="min-w-0">
             <label for="pole-flexible_days" class="{{ $label }}">{{ __('inquiry.labels.flexible_days') }}</label>
             <select id="pole-flexible_days" class="field mt-1" wire:model="fields.flexible_days" aria-invalid="{{ $invalid('flexible_days') }}" aria-describedby="blad-flexible_days">
-                @foreach (\App\Livewire\Forms\InquiryFields::flexibleDays() as $days)
-                    <option value="{{ $days }}">{{ $days === 0 ? __('inquiry.not_flexible') : '±'.trans_choice('units.calendar_days', $days) }}</option>
+                @foreach (\App\Livewire\Forms\InquiryFields::flexibleDaysOptions() as $days => $option)
+                    <option value="{{ $days }}">{{ $option }}</option>
                 @endforeach
             </select>
             <x-field-error field="flexible_days" />

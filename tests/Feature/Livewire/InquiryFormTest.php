@@ -253,10 +253,10 @@ it('s04-2, s04-3, s04-4: wypełnia pola z adresu, a nieznane wartości pomija be
     }
 })->with([
     'nic' => [[], [], false],
-    'szybki formularz' => [['od' => '2027-07-10', 'do' => '2027-07-17', 'osoby' => '4'], ['pickup_date' => '2027-07-10', 'return_date' => '2027-07-17', 'people' => '4'], true],
+    'szybki formularz' => [['od' => '2027-07-10', 'do' => '2027-07-17', 'elastycznie' => '3', 'osoby' => '4'], ['flexible_days' => '3', 'pickup_date' => '2027-07-10', 'return_date' => '2027-07-17', 'people' => '4'], true],
     'sam kamper' => [['kamper' => 'baron-573'], ['camper' => 'baron-573'], false],
-    'śmieci' => [['kamper' => 'baron-999', 'od' => 'jutro', 'do' => '2027-02-30', 'osoby' => '99'], [], false],
-    'listy zamiast tekstu' => [['kamper' => ['a'], 'od' => ['b'], 'osoby' => ['1']], [], false],
+    'śmieci' => [['kamper' => 'baron-999', 'od' => 'jutro', 'do' => '2027-02-30', 'elastycznie' => '2', 'osoby' => '99'], [], false],
+    'listy zamiast tekstu' => [['kamper' => ['a'], 'od' => ['b'], 'elastycznie' => ['3'], 'osoby' => ['1']], [], false],
 ]);
 
 it('s04-2: daty z adresu, które nie przechodzą reguł formularza, pomija bez błędu, a kursor nie przeskakuje dat (#83)', function (array $query, string $pickup, string $return, bool $startsAtName) {

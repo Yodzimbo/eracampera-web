@@ -3,7 +3,7 @@
 {{-- Układ zależy od szerokości karty, a nie okna: pole daty węższe niż 146 px ucina rok. --}}
 <div class="@container">
     <form action="{{ route('inquiries.create') }}" method="get" novalidate aria-label="{{ __("home.inquiry.label.{$place}") }}" x-data="quickInquiry" x-on:submit.prevent="send" x-bind:aria-busy="sending"
-        @class(['grid gap-3 @min-[19rem]:grid-cols-2', '@min-[49rem]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,12rem)_auto] @min-[49rem]:items-start @min-[49rem]:gap-5' => $row])>
+        @class(['grid gap-3 @min-[19rem]:grid-cols-2', '@min-[56rem]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,6rem)_auto] @min-[56rem]:items-start @min-[56rem]:gap-5' => $row])>
         {{-- Bez wire:model: odpowiedź serwera kasowałaby datę wpisaną z klawiatury do połowy. --}}
         @foreach (['pickup_date' => 'od', 'return_date' => 'do'] as $field => $name)
             <div class="min-w-0">
@@ -12,7 +12,15 @@
                 <div aria-live="polite"><x-field-error :field="$field" :id="$place.'-blad-'.$name" /></div>
             </div>
         @endforeach
-        <div @class(['col-span-full min-w-0', '@min-[49rem]:col-span-1' => $row])>
+        <div class="min-w-0">
+            <label for="{{ $place }}-elastycznie" class="{{ $label }}">{{ __('inquiry.labels.flexible_days') }}</label>
+            <select id="{{ $place }}-elastycznie" name="elastycznie" class="field mt-1 min-h-12">
+                @foreach ($flexibleDaysOptions as $days => $option)
+                    <option value="{{ $days }}">{{ $option }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div class="min-w-0">
             <label for="{{ $place }}-osoby" class="{{ $label }}">{{ __('home.inquiry.people') }}</label>
             <select id="{{ $place }}-osoby" name="osoby" class="field mt-1 min-h-12">
                 @foreach ($peopleOptions as $people)
@@ -20,7 +28,7 @@
                 @endforeach
             </select>
         </div>
-        <button type="submit" @class(['btn col-span-full', '@min-[49rem]:col-span-1 @min-[49rem]:mt-7' => $row]) x-bind:disabled="sending">{{ __('navigation.links.inquiry') }}</button>
+        <button type="submit" @class(['btn col-span-full', '@min-[56rem]:col-span-1 @min-[56rem]:mt-7' => $row]) x-bind:disabled="sending">{{ __('navigation.links.inquiry') }}</button>
     </form>
 </div>
 

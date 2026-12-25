@@ -52,6 +52,7 @@ class QuickInquiry extends Component
 
         return view('livewire.quick-inquiry', [
             'earliest' => ['pickup_date' => $today, 'return_date' => max($today, $this->pickup_date)],
+            'flexibleDaysOptions' => InquiryFields::flexibleDaysOptions(),
             'peopleOptions' => InquiryFields::peopleOptions(Camper::query()->published()->get()),
         ]);
     }

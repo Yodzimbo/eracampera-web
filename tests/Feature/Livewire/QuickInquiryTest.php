@@ -38,6 +38,11 @@ it('bez skryptu jest zwykłym formularzem, a lista osób kończy się na najwię
         ->assertSeeHtml('<option value="4"')->assertDontSeeHtml('<option value="5"');
 });
 
+it('s01-2: ma te same opcje elastycznego terminu co pełny formularz', function () {
+    livewire(QuickInquiry::class, ['place' => 'final'])->assertSee('Termin elastyczny')->assertSeeHtml('name="elastycznie"')
+        ->assertSeeHtmlInOrder(['<option value="0">nie', '<option value="1">±1 dzień', '<option value="3">±3 dni', '<option value="7">±7 dni']);
+});
+
 it('zła data ma jeden komunikat, a data zwrotu bez daty odbioru nie ma błędu kolejności', function () {
     $form = livewire(QuickInquiry::class, ['place' => 'wstep'])
         ->set('pickup_date', '2026-12-20')->set('return_date', 'jutro')->call('check');

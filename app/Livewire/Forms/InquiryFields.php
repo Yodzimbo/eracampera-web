@@ -69,6 +69,18 @@ class InquiryFields extends Form
         return [0, 1, 3, 7];
     }
 
+    /** @return array<int, string> liczba dni => opis na liście, np. „±3 dni” */
+    public static function flexibleDaysOptions(): array
+    {
+        $options = [];
+
+        foreach (self::flexibleDays() as $days) {
+            $options[$days] = $days === 0 ? (string) __('inquiry.not_flexible') : '±'.trans_choice('units.calendar_days', $days);
+        }
+
+        return $options;
+    }
+
     /** Termin liczymy w czasie polskim, także gdy serwer ma już inny dzień. */
     public static function today(): string
     {

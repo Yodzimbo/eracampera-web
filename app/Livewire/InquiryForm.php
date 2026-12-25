@@ -106,6 +106,7 @@ class InquiryForm extends Component
         $this->prefill('camper', 'kamper', fn (string $slug): bool => $this->campers->contains('slug', $slug));
         $this->prefill('pickup_date', 'od', fn (string $date): bool => $this->passesDateRules('pickup_date', $date));
         $this->prefill('return_date', 'do', fn (string $date): bool => $this->passesDateRules('return_date', $date));
+        $this->prefill('flexible_days', 'elastycznie', fn (string $days): bool => in_array($days, array_map(strval(...), InquiryFields::flexibleDays()), true));
         $this->prefill('people', 'osoby', fn (string $people): bool => in_array($people, array_map(strval(...), InquiryFields::peopleOptions($this->campers)), true));
 
         $this->startsAtName = $this->fields->pickup_date !== '' && $this->fields->return_date !== '';
