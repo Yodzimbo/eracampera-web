@@ -40,7 +40,7 @@ it('s08-1, s08-2: „Jak to działa” ma 7 kroków, obie listy i wymagania z li
     $html = (string) $this->get('/jak-to-dziala')->assertOk()->assertSeeTextInOrder([
         'Jak wynająć kampera krok po kroku',
         'Krok 1', 'Wyślij zapytanie', 'odpowiemy w ciągu 24 godzin.',
-        'Krok 2', 'zadatek 30% w ciągu 3 dni od potwierdzenia', 'Pozostałe 70% płacisz najpóźniej 14 dni przed odbiorem.',
+        'Krok 2', 'potwierdzamy termin i wstępnie go blokujemy.', 'po wpłacie zadatku 30%, zwykle w ciągu 3 dni od potwierdzenia', 'Pozostałe 70% płacisz najpóźniej 14 dni przed odbiorem.',
         'Krok 3', "Kaucję 4500\u{00A0}zł wpłacasz", 'Zabierz prawo jazdy, dowód osobisty i paszport.',
         'Krok 4', 'Godziny wydania: 15:00.', 'Krok 5', '600 100 200', 'Krok 6', 'Godziny zwrotu: 11:00.',
         'Krok 7', 'w ciągu 7 dni', 'w ciągu 14 dni',
