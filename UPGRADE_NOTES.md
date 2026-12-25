@@ -2,6 +2,17 @@
 
 Każda wersja ma tu sekcję, gdy aktualizacja wymaga czegoś więcej niż zwykłego wdrożenia skryptem z `docs/wdrozenie.md` § 1. Sekcja opisuje zmiany niezgodne wstecznie (zob. `BACKWARD_COMPATIBILITY.md`), polecenia migracji i sposób cofnięcia.
 
+# 0.1.2 (2026-12-25)
+
+Wystarcza zwykłe wdrożenie (`docs/wdrozenie.md` § 1), ale migracja zmienia treści w bazie i nie da się jej cofnąć.
+
+## Teksty o gazie i ubezpieczeniu (PR 157)
+
+- **Co się zmieniło:** migracja `2026_12_25_120000_correct_gas_and_insurance_texts` podmienia w stronach, FAQ, Księdze i liście „w cenie” zdania w pierwotnym brzmieniu o jeździe z otwartym gazem i zakresie polisy.
+- **Przed wdrożeniem:** kopia tabel `pages`, `faq_items`, `handbook_chapters` i `included_items`.
+- **Migracja:** `php artisan migrate`. Tekstów zmienionych w panelu nie rusza: po wdrożeniu przejrzyj je ręcznie (gaz, OC, AC, assistance).
+- **Cofnięcie:** `down()` jest celowo puste. Poprzednie teksty wracają tylko z kopii tabel.
+
 # 0.1.0 (2026-12-22)
 
 Pierwsza wersja. Wcześniejszego wydania nie ma, więc nie ma też z czego aktualizować: serwer stawia się od zera według `docs/wdrozenie.md` § 2 i listy `docs/publikacja.md`.
