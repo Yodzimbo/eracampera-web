@@ -34,11 +34,11 @@ it('s13-1: spis prowadzi do 10 rozdziałów, a ostrzeżenia mają ikonę i tekst
     }
 
     $warnings = $page->querySelectorAll('section .msg-warning');
-    expect($warnings)->toHaveCount(6);
+    expect($warnings)->toHaveCount(8);
     foreach ($warnings as $warning) {
         expect($warning->querySelector('svg'))->not->toBeNull()->and(trim((string) $warning->textContent))->toStartWith('Ostrzeżenie.');
     }
-    expect($page->querySelectorAll('#checklista li'))->toHaveCount(6);
+    expect($page->querySelectorAll('#checklista li'))->toHaveCount(7);
 });
 
 it('s13-2: rozdział #awaria ma telefon awaryjny do kliknięcia', function () {
