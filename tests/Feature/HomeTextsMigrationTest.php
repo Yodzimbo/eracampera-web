@@ -60,3 +60,27 @@ it('cztery kroki są krótkie, a krok zmieniony w panelu zostaje', function () {
     $migration->up();
     expect($page->refresh()->content['steps'][0]['text'])->toBe('Własny tekst obsługi.');
 });
+
+it('„Jak to działa” ma cztery kroki ze strony głównej, a zmiany z panelu zostają', function () {
+    $migration = require database_path('migrations/2026_12_25_230000_align_how_it_works_with_home_steps.php');
+    $page = Page::for(PageKey::HowItWorks);
+    $four = $page->content;
+    expect(array_column($four['steps'], 'title'))->toBe(array_column(Page::for(PageKey::Home)->content['steps'], 'title'))
+        ->and(array_column($four['after'], 'title'))->toBe(['Zwrot kampera', 'Zwrot kaucji']);
+
+    $migration->down();
+    $seven = $page->refresh()->content;
+    expect($seven['steps'])->toHaveCount(7)->and($seven['steps'][4]['text'])->toStartWith('Ubezpieczenie jest w cenie.')->and($seven)->not->toHaveKey('after');
+
+    $seven['steps'][0]['text'] = 'Tekst z panelu.';
+    $page->update(['content' => $seven]);
+    $migration->up();
+    expect($page->refresh()->content['steps'][0])->toEqual(['title' => 'Wybierasz', 'text' => 'Tekst z panelu.'])
+        ->and(array_slice($page->content['steps'], 1))->toEqual(array_slice($four['steps'], 1))->and($page->content['after'])->toEqual($four['after']);
+
+    $own = [...$four, 'steps' => [['title' => 'Własny krok', 'text' => 'Z panelu.']]];
+    $page->update(['content' => $own]);
+    $migration->up();
+    $migration->down();
+    expect($page->refresh()->content)->toEqual($own);
+});

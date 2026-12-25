@@ -38,7 +38,7 @@ Kontekst wejścia: przeważnie telefon, często z reklamy albo wyszukiwarki. [ZA
 | # | Przepływ | Kroki |
 |---|---|---|
 | **F1** (główny) | Z reklamy do zapytania o konkretny kamper | strona główna → karta kampera → formularz w karcie (wybrany model) → potwierdzenie z „co dalej”; druga droga: strona główna → szybki formularz → `/zapytanie/` → potwierdzenie. Lista kamperów jest poboczna [DECYZJA L01, D62] |
-| F2 | „Nie wiem, który kamper” | CTA „Sprawdź wolny termin” / „Pomóżcie mi wybrać” → formularz z polem „Kamper” (Bez znaczenia albo model), bez pól z cechami; „Pomóżcie mi wybrać” podpowiada, co napisać w wiadomości → potwierdzenie [DECYZJA L06, D62] |
+| F2 | „Nie wiem, który kamper” | „Porównaj kampery” (właścicielka 2026-12-25) albo „Sprawdź wolny termin” → formularz z polem „Kamper” (Bez znaczenia albo model), bez pól z cechami → potwierdzenie [DECYZJA L06, D62] |
 | F3 | Sprawdzam koszty i zasady | Cennik (sezony, przykład tygodnia, dodatki) / FAQ / Jak to działa → CTA → formularz |
 | F4 | W trasie, bez zasięgu | ikona strony na telefonie → Księga Pokładowa (offline) → rozdział „Awaria lub wypadek” → telefon awaryjny |
 | F5 | Zapytanie nie ginie | formularz → serwer strony → Vanyard; gdy Vanyard nie odpowiada (`503`), strona zapisuje zapytanie, ponawia wysyłkę w tle i wysyła mail do obsługi, a klient widzi zwykłe potwierdzenie [DECYZJA D12] |

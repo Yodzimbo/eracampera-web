@@ -26,7 +26,7 @@ it('mówi o aktualizacji, gdy nie ma żadnego sezonu', function () {
     $this->get('/cennik')
         ->assertOk()
         ->assertSeeText('Cennik właśnie aktualizujemy.')
-        ->assertDontSeeText('Najkrótszy najem');
+        ->assertDontSeeText('Minimum');
 });
 
 it('s09-2, s09-3, s09-4: pokazuje wszystkie koszty i zasady z panelu w kolejności z prototypu', function () {
@@ -173,7 +173,7 @@ it('s00-8: ma jeden H1 oraz własny tytuł i opis dla wyszukiwarki', function ()
 it('s09-1: sezon pokazuje majówkę z własnym minimum i Wielkanoc', function () {
     Season::factory()->create(['min_days' => 7, 'includes_easter' => true, 'periods' => [['from' => '06-15', 'to' => '08-31'], ['from' => '04-29', 'to' => '05-05', 'name' => 'majówka', 'min_days' => 4]]]);
 
-    $this->get('/cennik')->assertSeeTextInOrder(['Kiedy', '15 czerwca – 31 sierpnia, majówka 29 kwietnia – 5 maja, Wielkanoc', 'Najkrótszy najem', '7 dób, majówka 4 doby'])
+    $this->get('/cennik')->assertSeeTextInOrder(['Kiedy', '15 czerwca – 31 sierpnia, majówka 29 kwietnia – 5 maja, Wielkanoc', 'Minimum', '7 dób, majówka 4 doby'])
         ->assertDontSeeText('od 1');
 });
 

@@ -1,4 +1,4 @@
-# Teksty strony głównej
+# Teksty strony głównej, Kamperów i „Jak to działa”
 
 Status: in-progress
 
@@ -10,3 +10,4 @@ Specyfikacja: brak (zmiana tekstów).
 - 2026-12-25: krótsze cztery kroki. Krok może mieć sam tytuł: `ContentVariables::boxes()` chowa tylko pozycję, której zdania zniknęły z braku wartości, a panel nie wymaga tekstu w krokach strony głównej.
 - 2026-12-25: zapytanie w dwóch krokach prosto z ramki na stronie głównej, nowe teksty ramki i „Podajemy ceny z VAT”. `QuickInquiry` dziedziczy po `InquiryForm`, więc zapis i limit są jedne. Nowe źródło `home_page`; do Vanyard dalej idzie `form_id` „zapytanie”, bo nowej wartości nikt tam nie potwierdził. Zostało: odbiór właścicielki.
 - 2026-12-25: z ramki zniknęło „Nic nie płacisz i do niczego się nie zobowiązujesz.” (właścicielka).
+- 2026-12-25: „Minimum” w cenniku, „Porównaj kampery” zamiast „Pomóżcie mi wybrać”, a „Jak to działa” ma te same 4 kroki co strona główna i część „Po powrocie”. Migracja przenosi obecne teksty kroków; adres `/zapytanie?pomoc=1` dalej działa. Zostało: PR i odbiór.

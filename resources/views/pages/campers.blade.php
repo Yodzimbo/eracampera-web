@@ -11,13 +11,15 @@
                     @endforeach
                 </div>
             @endif
-            <div class="mt-10 grid gap-x-16 gap-y-3 border-t border-line-strong pt-7 md:grid-cols-2 lg:mt-14">
-                <h2 class="text-body font-semibold">{{ __('campers.help.title') }}</h2>
-                <div>
-                    <p>{{ __('campers.help.text') }}</p>
-                    <a href="{{ route('inquiries.create', ['pomoc' => 1]) }}" class="tlink mt-2">{{ __('campers.help.link') }} <x-arrow /></a>
+            @if ($campers->count() > 1)
+                <div class="mt-10 grid gap-x-16 gap-y-3 border-t border-line-strong pt-7 md:grid-cols-2 lg:mt-14">
+                    <h2 class="text-body font-semibold">{{ __('campers.help.title') }}</h2>
+                    <div>
+                        <p>{{ __('campers.help.text') }}</p>
+                        <a href="{{ \App\View\CamperComparison::url($campers->take(\App\View\CamperComparison::MAX_CAMPERS)->implode('slug', ',')) }}" class="tlink mt-2">{{ __('campers.help.link') }} <x-arrow /></a>
+                    </div>
                 </div>
-            </div>
+            @endif
         </div>
     </section>
     @if ($campers->isNotEmpty())

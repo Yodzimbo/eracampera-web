@@ -97,7 +97,7 @@ Kryteria s03-3 do s03-14 oraz s03-16 i s03-17 obowiązują tu tak samo (stany s0
 | s04-1 | Pierwsze pole to „Kamper”: Bez znaczenia, Elnagh Baron 573, Elnagh Baron 65. Wejście z nagłówka ustawia „Bez znaczenia”. Pól z cechami auta nie ma. | s04.1 | L06, D71 | P |
 | s04-2 | Po wejściu z szybkiego formularza daty, elastyczność terminu i osoby są wpisane, a kursor stoi na pierwszym pustym polu. Samo wejście nie pokazuje błędu. | s04.2 | K12, D81 | P |
 | s04-3 | `?kamper=baron-573` ustawia Baron 573, a nieznany kamper w adresie ustawia „Bez znaczenia” bez komunikatu o błędzie. | s04.3, s04.5 | K09, L06 | P |
-| s04-4 | Wejście z „Pomóżcie mi wybrać” pokazuje w polu wiadomości podpowiedź, o czym napisać. | s04.4 | K04 | P |
+| s04-4 | Wejście z `?pomoc=1` (dawny link „Pomóżcie mi wybrać”) pokazuje w polu wiadomości podpowiedź, o czym napisać. | s04.4 | K04 | P |
 | s04-5 | Walidacja, podpowiedzi i wynik wysyłki działają jak w karcie kampera. | s04.6–s04.15 | L12, D81 | P |
 | s04-6 | „Co będzie dalej” (3 kroki) stoi na komputerze obok formularza, na telefonie pod nim. | s04.1 | D78 | P |
 | s04-7 | Wejście bez sieci pokazuje stronę offline. | s04.16 | L13 | S |
@@ -125,6 +125,7 @@ Kryteria s03-3 do s03-14 oraz s03-16 i s03-17 obowiązują tu tak samo (stany s0
 | s06-4 | Jeden zaznaczony kamper pokazuje pasek „Zaznacz jeszcze jeden kamper.”, dwa pokazują „Porównaj (2)”. Pasek nie zasłania treści na końcu strony. | s06.6, s06.7 | D79 | P |
 | s06-5 | Rzuty na liście powiększają się tak samo jak na karcie (s02-4). | s06.5 | D77 | P |
 | s06-6 | Bez sieci odwiedzona lista otwiera się z pamięci, nieodwiedzona pokazuje stronę offline. | s06.4 | brief § 7 | S |
+| s06-7 | „Nie wiesz, który wybrać?” prowadzi do porównania wszystkich modeli. Przy jednym modelu tej części nie ma. | s06.1 | właścicielka 2026-12-25 | P |
 
 ### s07 Karta kampera Elnagh Baron 65
 
@@ -138,7 +139,7 @@ Kryteria s03-3 do s03-14 oraz s03-16 i s03-17 obowiązują tu tak samo (stany s0
 
 | ID | Kryterium | Stan | Źródło | Gdzie |
 |---|---|---|---|---|
-| s08-1 | Jest 7 kroków od zapytania do zwrotu kaucji, listy „W kamperze już jest” i „Spakuj ze sobą”, wymagania i „Sprawdź wolny termin” → `/zapytanie/`. | s08.1 | K05, D74 | P |
+| s08-1 | Są te same 4 kroki co na stronie głównej, opisane dokładniej, część „Po powrocie” (zwrot kampera i kaucji, bez numerów), listy „W kamperze już jest” i „Spakuj ze sobą”, wymagania i „Sprawdź wolny termin” → `/zapytanie/`. | s08.1 | K05, D74 | P |
 | s08-2 | Lista dokumentów na odbiór jest taka sama tutaj, w FAQ i w regulaminie. Dziś się różni: tu „dwa dokumenty tożsamości”, w projekcie regulaminu jeden. | s08.1 | nowe, z porównania ekranów | S |
 | s08-3 | Bez sieci odwiedzona strona otwiera się z pamięci. | s08.2 | brief § 7 | S |
 

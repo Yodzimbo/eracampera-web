@@ -26,9 +26,9 @@ return [
     'see_type' => 'Zobacz :type (:count)',
 
     'help' => [
-        'title' => 'Pomożemy Ci wybrać',
-        'text' => 'Powiedz nam, ile osób jedzie, dokąd się wybieracie i jak planujecie podróżować. Podpowiemy, który z naszych kamperów najlepiej pasuje do Waszego wyjazdu.',
-        'link' => 'Pomóżcie mi wybrać',
+        'title' => 'Nie wiesz, który wybrać?',
+        'text' => 'Zobacz kampery obok siebie.',
+        'link' => 'Porównaj kampery',
     ],
 
     'fleet' => [

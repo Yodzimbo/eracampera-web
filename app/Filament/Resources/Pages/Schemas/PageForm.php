@@ -100,7 +100,8 @@ class PageForm
     {
         return [
             Section::make('Wstęp')->components([self::text('content.intro')->label('Tekst')]),
-            Section::make('Od zapytania do zwrotu kaucji')->components([self::boxes('content.steps')->label('Kroki')->addActionLabel('Dodaj krok')]),
+            Section::make('Od zapytania do wyjazdu')->components([self::boxes('content.steps')->label('Kroki')->addActionLabel('Dodaj krok')]),
+            Section::make('Po powrocie')->components([self::boxes('content.after')->label('Pozycje')->addActionLabel('Dodaj pozycję')]),
             Section::make('Spakuj ze sobą')->components([
                 self::tags('content.packing')
                     ->label('Lista')

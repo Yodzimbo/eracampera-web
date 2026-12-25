@@ -16,7 +16,7 @@ Oznaczenia: **[PROPOZYCJA]** to wybór agenta, który zatwierdza właściciel; *
 | `/kampery/{slug}/` | Karta kampera | treść `pojazdy/_szablon.md`, `kamper-1…5.md` | Kampery, Sezony, Wyposażenie w cenie | z pamięci podręcznej | tak |
 | `/zapytanie/` [DECYZJA D13] | Formularz zapytania (`?kamper={slug}` ustawia kryterium) | treść `kontakt.md` § Formularz | Kampery, Ustawienia | wejście bez sieci → strona offline (L13); utrata sieci przy wysyłce → komunikat „Brak sieci. Zadzwoń” (D11) | tak |
 | `/zapytanie/wyslano/` [DECYZJA D13] | Potwierdzenie z „co dalej” | treść `jak-to-dziala.md` kroki 1–3 | Warunki, Ustawienia | nie | nie (`noindex`) |
-| `/jak-to-dziala/` | Jak to działa (7 kroków, co zabrać, wymagania) | treść `jak-to-dziala.md` | Strony, Warunki | z pamięci podręcznej | tak |
+| `/jak-to-dziala/` | Jak to działa (4 kroki, po powrocie, co zabrać, wymagania) | treść `jak-to-dziala.md` | Strony, Warunki | z pamięci podręcznej | tak |
 | `/zasady-najmu/` | Zasady najmu prostym językiem: kierowca, sezony, odbiór i zwrot, sprzątanie, płatności, kaucja, rezygnacja, zakazy, zagranica, opłaty | `lang/pl/rental_rules.php`, liczby z panelu | Warunki, Sezony | z pamięci podręcznej | tak |
 | `/cennik/` (`#dodatki`) | Cennik: sezony, w cenie, dodatki, kaucja, przykład tygodnia, „Jasne zasady” `#warunki` (L17), zadatek i rezygnacja, na końcu opłaty | treść `cennik.md` | Sezony, Dodatki, Wyposażenie w cenie, Warunki | z pamięci podręcznej | tak |
 | `/faq/` (`#rezerwacja`…`#zwrot`) | FAQ w 6 grupach | treść `faq.md` | FAQ | z pamięci podręcznej | tak |
@@ -51,7 +51,7 @@ Pliki techniczne: `/sitemap.xml`, `/robots.txt`, `/manifest.webmanifest`, servic
 | Przycisk | Gdzie | Cel | Kryterium w formularzu |
 |---|---|---|---|
 | Sprawdź wolny termin | nagłówek, S01, S09 ×2, S17, CTA stron | `/zapytanie/` | dowolny (`any`) |
-| Pomóżcie mi wybrać | S04 | `/zapytanie/?pomoc=1` | „Bez znaczenia” (`any`), pole wiadomości z podpowiedzią „ile osób, dokąd, jak podróżujecie” |
+| Porównaj kampery | S04 | `/kampery/porownaj` z wszystkimi modelami | nie dotyczy (właścicielka 2026-12-25, zamiast „Pomóżcie mi wybrać”) |
 | Sprawdź termin / Zapytaj o ten kamper | karta na liście, S03, karta kampera | formularz w karcie kampera, a z listy `/zapytanie/?kamper={slug}` [DECYZJA D13] | wybrany model (`class`, D84) |
 | Zobacz kampera | karta na liście, S03 | `/kampery/{slug}/` | — |
 | Zobacz kampery / 3 kampery (w treści WP: „5 kamperów”, D10) | S01, S17 | `/kampery/` | — |

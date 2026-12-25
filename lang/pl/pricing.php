@@ -12,7 +12,7 @@ return [
     'dates' => 'Kiedy',
     'whole_year' => 'cały rok',
     'easter' => 'Wielkanoc',
-    'minimum' => 'Najkrótszy najem',
+    'minimum' => 'Minimum',
     'same_price' => 'Ceny są takie same dla wszystkich kamperów.',
     'custom_quote' => 'Najem trwający dłużej niż :days wyceniamy indywidualnie.',
     'link' => 'Zobacz cennik i warunki',

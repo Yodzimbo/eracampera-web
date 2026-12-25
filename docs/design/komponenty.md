@@ -98,7 +98,7 @@ Pliki w `resources/views/components/`. Komponenty z klasą w `app/View/Component
 #### `<x-steps>`
 - **Do czego:** ponumerowane kroki na pionowej rdzawej osi („Krok 1”, tytuł, tekst).
 - **Propsy:** `steps` (lista z `title` i `text`).
-- **Użycie:** `pages/home` (cztery kroki), `pages/how-it-works` (7 kroków), `<x-next-steps>`.
+- **Użycie:** `pages/home` (cztery kroki), `pages/how-it-works` (te same cztery kroki, dokładniej), `<x-next-steps>`.
 - **Kiedy nie używać:** do kroków po wysłaniu zapytania: użyj `<x-next-steps>`, żeby treść była ta sama na stronie, na potwierdzeniu i w mailu. Do list bez kolejności: użyj `<x-check-list>` albo zwykłej listy.
 
 #### `<x-next-steps>` (klasa `NextSteps`)

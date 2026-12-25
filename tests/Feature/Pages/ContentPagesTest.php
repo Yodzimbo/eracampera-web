@@ -27,7 +27,7 @@ function mainText(string $html): string
 
 const PHOTO = ['path' => 'pages/zdjecie.webp', 'alt' => 'Kampery na placu', 'width' => 1600, 'height' => 1000];
 
-it('s08-1, s08-2: „Jak to działa” ma 7 kroków, obie listy i wymagania z liczbami z panelu', function () {
+it('s08-1, s08-2: „Jak to działa” ma 4 kroki i część „Po powrocie”, obie listy i wymagania z liczbami z panelu', function () {
     CompanySettings::current()->update(['response_time' => 'w ciągu 24 godzin', 'emergency_phone' => '600 100 200', 'pickup_hours' => '15:00', 'return_hours' => '11:00', 'phone' => '600 700 800']);
     RentalTerms::current()->update([
         'min_driver_age' => 25, 'min_license_years' => 3, 'deposit_grosze' => 4500_00, 'deposit_return_days' => 7, 'deposit_settlement_days' => 14,
@@ -39,16 +39,16 @@ it('s08-1, s08-2: „Jak to działa” ma 7 kroków, obie listy i wymagania z li
 
     $html = (string) $this->get('/jak-to-dziala')->assertOk()->assertSeeTextInOrder([
         'Jak wynająć kampera krok po kroku',
-        'Krok 1', 'Wyślij zapytanie', 'odpowiemy w ciągu 24 godzin.',
-        'Krok 2', 'potwierdzamy termin i wstępnie go blokujemy.', 'po wpłacie zadatku 30%, zwykle w ciągu 3 dni od potwierdzenia', 'Pozostałe 70% płacisz najpóźniej 14 dni przed odbiorem.',
-        'Krok 3', "Kaucję 4500\u{00A0}zł wpłacasz", 'Zabierz prawo jazdy, dowód osobisty i paszport.',
-        'Krok 4', 'Godziny wydania: 15:00.', 'Krok 5', '600 100 200', 'Krok 6', 'Godziny zwrotu: 11:00.',
-        'Krok 7', 'w ciągu 7 dni', 'w ciągu 14 dni',
+        'Krok 1', 'Wybierasz', 'odpowiemy w ciągu 24 godzin.',
+        'Krok 2', 'Rezerwujesz', 'potwierdzamy termin i wstępnie go blokujemy.', 'po wpłacie zadatku 30%, zwykle w ciągu 3 dni od potwierdzenia', 'Pozostałe 70% płacisz najpóźniej 14 dni przed odbiorem.',
+        'Krok 3', 'Podpisujesz umowę', "Kaucję 4500\u{00A0}zł wpłacasz", 'Zabierz prawo jazdy, dowód osobisty i paszport.',
+        'Krok 4', 'Ruszasz', 'Godziny wydania: 15:00.', '600 100 200',
+        'Po powrocie', 'Zwrot kampera', 'Godziny zwrotu: 11:00.', 'Zwrot kaucji', 'w ciągu 7 dni', 'w ciągu 14 dni',
         'W kamperze już jest', 'Markiza', 'Na życzenie, za dopłatą: Pościel, Rowery',
         'Spakuj ze sobą', 'Prawo jazdy, dowód osobisty i paszport', 'Ładowarki do telefonu',
         'Wymagania', 'Minimum 25 lat.', 'Kategoria B, posiadana co najmniej od 3 lat.', "4500\u{00A0}zł, zwrotna",
         'Wolisz zadzwonić?', '600 700 800',
-    ])->getContent();
+    ])->assertDontSeeText('Krok 5')->getContent();
 
     expect(mainText($html))->not->toContain('{')->not->toContain('Ekspres');
     expect(linksIn($html, 'main'))->toContain(['Sprawdź wolny termin', route('inquiries.create')], ['600 100 200', 'tel:+48600100200']);
@@ -70,11 +70,11 @@ it('kroki i zasady o tym samym tytule pokazują się wszystkie', function () {
 });
 
 it('krok bez żadnego zdania i pusta lista znikają', function () {
-    $this->get('/jak-to-dziala')->assertSeeText('Krok 6')->assertDontSeeText('Krok 7')->assertDontSeeText('Zwrot kaucji')->assertSeeText('Spakuj ze sobą');
+    $this->get('/jak-to-dziala')->assertSeeText('Krok 4')->assertSeeText('Zwrot kampera')->assertDontSeeText('Zwrot kaucji')->assertSeeText('Spakuj ze sobą');
 
-    changePage(PageKey::HowItWorks, ['steps' => [], 'packing' => ['{dokumenty}'], 'intro' => null]);
+    changePage(PageKey::HowItWorks, ['steps' => [], 'after' => [], 'packing' => ['{dokumenty}'], 'intro' => null]);
 
-    $this->get('/jak-to-dziala')->assertOk()->assertDontSeeText('Od zapytania do zwrotu kaucji')->assertDontSeeText('Spakuj ze sobą');
+    $this->get('/jak-to-dziala')->assertOk()->assertDontSeeText('Od zapytania do wyjazdu')->assertDontSeeText('Po powrocie')->assertDontSeeText('Spakuj ze sobą');
 });
 
 it('s11-1: „O nas” liczy auta i modele z opublikowanych kamperów', function () {
