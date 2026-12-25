@@ -5,7 +5,7 @@ declare(strict_types=1);
 return [
     'title' => 'Księga Pokładowa',
     'seo_title' => 'Księga Pokładowa – obsługa kampera krok po kroku',
-    'description' => 'Toaleta chemiczna, ogrzewanie Truma, woda, prąd 230 V, gaz i checklista przed jazdą – instrukcja obsługi kampera EraCampera w jednym miejscu.',
+    'description' => 'Toaleta, ogrzewanie, woda, prąd 230 V, gaz i lista kontrolna przed jazdą – instrukcja obsługi kampera EraCampera w jednym miejscu.',
     'breadcrumb' => 'Księga Pokładowa',
     'intro' => 'Przeczytaj przed wyjazdem – prawidłowa obsługa systemów pokładowych to bezpieczne i wygodne wakacje. Ta sama Księga czeka na Ciebie w kamperze. Dane konkretnego modelu (np. wysokość) znajdziesz w wersji w kamperze.',
     'empty' => 'Rozdziały właśnie uzupełniamy. Jeśli masz pytanie o obsługę kampera – napisz albo zadzwoń.',

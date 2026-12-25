@@ -22,7 +22,7 @@ Oznaczenia: **[PROPOZYCJA]** to wybór agenta, który zatwierdza właściciel; *
 | `/faq/` (`#rezerwacja`…`#zwrot`) | FAQ w 6 grupach | treść `faq.md` | FAQ | z pamięci podręcznej | tak |
 | `/o-nas/` | O nas | treść `o-nas.md` | Strony | z pamięci podręcznej | tak |
 | `/kontakt/` (`#dojazd`) | Kontakt, dojazd, dane firmy i przycisk do `/zapytanie/`, bez formularza [DECYZJA D13] | treść `kontakt.md` | Ustawienia | **zawsze** (telefon, adres, dojazd) | tak |
-| `/ksiega-pokladowa/` (`#toaleta`…`#awaria`) | Księga Pokładowa, 10 rozdziałów | treść `ksiega-pokladowa.md` | Księga | **zawsze** | tak |
+| `/ksiega-pokladowa/` (`#checklista`…`#zwrot`) | Księga Pokładowa, 19 rozdziałów; kod QR w kamperze prowadzi do sekcji rozdziału | treść `ksiega-pokladowa.md` | Księga | **zawsze** | tak |
 | `/ogolne-warunki-najmu/` (`#wzor-umowy`, `#par-1`…), `/regulamin/`, `/polityka-prywatnosci/`, `/polityka-cookies/`; `/wzor-umowy-najmu/` to plik PDF do pobrania (D66) | Dokument prawny (jeden szablon) | projekty, czekają na prawnika | Dokumenty | z pamięci podręcznej | tylko zatwierdzone |
 | `/offline` | Strona offline (fallback PWA) | w `lang/pl/pwa.php` | Ustawienia | **zawsze** | nie |
 | (każdy inny) | 404 | w `resources/views/errors/404.blade.php` | Ustawienia | — | nie |

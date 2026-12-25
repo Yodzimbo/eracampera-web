@@ -10,7 +10,8 @@ use App\Models\HandbookChapter;
 use Illuminate\Database\Seeder;
 
 /**
- * Rozdziały z prototypu. Gdy w bazie coś już jest, nic nie dodajemy.
+ * Instrukcje ustalone przez właścicielkę 2026-12-14, ogólne dla kamperów tej klasy. Modele urządzeń, miejsca przełączników
+ * i pojemności dopisujemy dopiero po sprawdzeniu na naszych autach. Gdy w bazie coś już jest, nic nie dodajemy.
  */
 class HandbookChapterSeeder extends Seeder
 {
@@ -39,102 +40,220 @@ class HandbookChapterSeeder extends Seeder
     private function chapters(): array
     {
         return [
-            'toaleta' => [
-                'title' => 'Toaleta chemiczna',
-                'short_title' => 'Toaleta chemiczna',
+            'checklista' => [
+                'title' => 'Zanim ruszysz – lista kontrolna',
+                'short_title' => 'Zanim ruszysz',
                 'blocks' => [
-                    [HandbookBlockType::Text, 'Zasada działania', 'Przed użyciem toalety zawsze otwórz suwak (dźwignia na dole muszli), załatw potrzebę, spłucz wodą przyciskiem na panelu, a po wszystkim zamknij suwak. Zamknięty suwak to jedyna bariera, która chroni wnętrze kampera przed zapachem ze zbiornika.'],
-                    [HandbookBlockType::Text, 'Ważne', 'Do toalety wrzucaj tylko specjalny, szybko rozpuszczalny papier (dostajesz go w pakiecie startowym). Nie wrzucaj zwykłego papieru, nawilżanych chusteczek, ręczników papierowych ani podpasek – zapchają system i zablokują kasetę.'],
-                    [HandbookBlockType::Warning, 'Lato i upał', 'W ciepłe dni procesy chemiczne w zbiorniku zachodzą błyskawicznie. Nawet niepełna kaseta szybko traci właściwości płynu i w kamperze zaczyna intensywnie pachnieć. Latem opróżniaj toaletę co 1–2 dni, niezależnie od poziomu zapełnienia.'],
-                    [HandbookBlockType::Text, 'Opróżnianie kasety', 'Gdy lampka na panelu w łazience zaświeci się na czerwono (albo w upale minie zalecany czas), wyjmij kasetę przez zewnętrzną klapę serwisową. Na kempingu idź do miejsca oznaczonego Chemical Toilet / Sani Station. Odkręć korek, wciśnij odpowietrznik i opróżnij kasetę. Przepłucz ją czystą wodą, wlej ok. 1–2 litrów wody i wrzuć nową tabletkę (albo wlej dawkę płynu z zestawu).'],
+                    [HandbookBlockType::Text, 'Po co', 'Minuta sprawdzania przed każdym odjazdem oszczędza nerwów i kosztów. Przejdź tę listę za każdym razem, gdy ruszasz z miejsca postoju.'],
                 ],
-            ],
-            'truma' => [
-                'title' => 'Ogrzewanie i ciepła woda – Truma',
-                'short_title' => 'Ogrzewanie i ciepła woda',
-                'blocks' => [
-                    [HandbookBlockType::Text, 'Włączenie', 'Wciśnij i przytrzymaj przez 3 sekundy główne pokrętło na panelu Truma.'],
-                    [HandbookBlockType::Text, 'Wybór funkcji', 'Obracając pokrętło, wybierz termometr (ogrzewanie wnętrza) albo kran (ciepła woda). Ustaw temperaturę lub tryb grzania wody (Eco – 40°C, Hot – 60°C).'],
-                    [HandbookBlockType::Text, 'Zasilanie', 'Sprawdź, czy główny zawór gazu w szafce kuchennej i zawór na butli są otwarte. Na panelu wybierzesz gaz (standard poza kempingiem) albo prąd (gdy kamper jest podłączony do 230 V).'],
-                    [HandbookBlockType::Warning, 'Zawór FrostControl', 'Przy temperaturze bliskiej 0°C zawór bezpieczeństwa może spuścić całą wodę z bojlera pod auto, żeby nie rozsadziło rur. Jeśli woda ucieka spod kampera, przekręć niebieskie pokrętło zaworu (w szafie lub pod łóżkiem) i wciśnij niebieski przycisk u jego podstawy.'],
-                ],
-            ],
-            'markiza' => [
-                'title' => 'Markiza',
-                'short_title' => 'Markiza',
-                'blocks' => [
-                    [HandbookBlockType::Text, 'Rozkładanie', 'Użyj korby z bagażnika. Wysuń markizę na ok. 1 metr, opuść nogi podporowe i przypnij je śledziami. Dopiero potem wysuń markizę na całą długość.'],
-                    [HandbookBlockType::Warning, 'Złota zasada', 'Nigdy nie zostawiaj rozłożonej markizy bez nadzoru. Nagły podmuch wiatru potrafi w kilka sekund wyrwać markizę razem z poszyciem i zniszczyć boczną ścianę kampera – naprawa kosztuje kilkanaście tysięcy złotych.'],
-                    [HandbookBlockType::Text, 'Zwijanie', 'Zawsze zwiń markizę przed burzą, przy silniejszym wietrze, gdy wychodzisz z obozowiska i na noc.'],
+                'checklist' => [
+                    'Markiza zwinięta do końca i zablokowana.',
+                    'Kabel 230 V odłączony i schowany.',
+                    'Wąż do wody, kliny i meble kempingowe zabrane.',
+                    'Stopień wejściowy schowany.',
+                    'Klapy serwisowe i drzwi garażu zamknięte na klucz.',
+                    'Rowery przypięte, a tablica ostrzegawcza założona, jeśli jest wymagana.',
+                    'Opony obejrzane.',
+                    'Okna i świetliki dachowe zamknięte do końca.',
+                    'Drzwi lodówki zablokowane.',
+                    'Szafki i szuflady domknięte, na blatach nic nie leży.',
+                    'Stół i fotele kabiny zablokowane w pozycji do jazdy.',
+                    'Łóżko opuszczane podniesione i zablokowane.',
+                    'Gaz zakręcony, chyba że przy wydaniu ustaliliśmy inaczej.',
+                    'Drzwi wejściowe zamknięte.',
+                    'Wszyscy siedzą na miejscach z pasami i mają je zapięte.',
                 ],
             ],
             'elektryka' => [
-                'title' => 'Instalacja elektryczna i panel główny',
-                'short_title' => 'Instalacja elektryczna',
+                'title' => 'Panel sterowania',
+                'short_title' => 'Panel sterowania',
                 'blocks' => [
-                    [HandbookBlockType::Text, 'Włączenie', 'Panel główny jest nad drzwiami wejściowymi. Żeby działało światło, lodówka, pompa i ładowarki USB, wciśnij główny włącznik zasilania (Main / On/Off).'],
-                    [HandbookBlockType::Text, 'Stan zasobów', 'Ikony baterii i zbiornika pokazują stan akumulatora zabudowy oraz poziom wody czystej i szarej.'],
-                    [HandbookBlockType::Text, 'Pompa wody – kluczowe', 'Żeby woda leciała w kranie, prysznicu i toalecie, włącz na panelu przycisk z ikoną kranu. Gdy w zbiorniku skończy się woda, od razu wyłącz pompę – praca „na sucho” spala ją w kilka minut.'],
+                    [HandbookBlockType::Text, 'Do czego służy', 'Z panelu włączasz zasilanie części mieszkalnej i pompę wody oraz sprawdzasz akumulator i poziom wody w zbiornikach. Gdzie jest i jak go obsługiwać, pokazujemy przy odbiorze.'],
+                    [HandbookBlockType::Text, 'Pompa wody', 'Woda w kranie i prysznicu leci dopiero po włączeniu pompy. Gdy zbiornik jest pusty, wyłącz ją od razu – praca „na sucho” może ją uszkodzić.'],
+                    [HandbookBlockType::Text, 'Nic nie świeci i nie działa?', 'Sprawdź, czy włączony jest główny wyłącznik na panelu.'],
+                    [HandbookBlockType::Text, 'Słabo działa światło albo pompa?', 'Akumulator może być słaby. Podłącz 230 V albo jedź – ładuje się w czasie jazdy.'],
+                ],
+            ],
+            'gabaryty' => [
+                'title' => 'Jazda kamperem',
+                'short_title' => 'Jazda kamperem',
+                'blocks' => [
+                    [HandbookBlockType::Warning, 'Wysokość', 'Kamper jest dużo wyższy od osobówki – dokładną wysokość Twojego modelu podajemy przy wydaniu. Uważaj na wiadukty, parkingi, zadaszenia stacji i nisko wiszące gałęzie.'],
+                    [HandbookBlockType::Text, 'Styl jazdy', 'Kamper jest dłuższy i cięższy niż osobówka. Trzymaj większy odstęp, hamuj wcześniej, zakręty bierz szerzej i stale patrz w lusterka. Przy bocznym wietrze zwolnij.'],
+                    [HandbookBlockType::Text, 'Cofanie', 'Cofaj z pomocą drugiej osoby, która stoi na zewnątrz.'],
+                    [HandbookBlockType::Text, 'Masa', 'Dopuszczalna masa całkowita to 3,5 t (kat. B). Nie przeładowuj kampera i nie wieź pełnego zbiornika wody, jeśli nie jest potrzebny w drodze.'],
+                    [HandbookBlockType::Warning, 'Tankowanie', 'Paliwo, AdBlue i woda mają osobne wlewy. Przed tankowaniem sprawdź, który otwierasz.'],
+                    [HandbookBlockType::Text, 'Za granicą', 'Sprawdź lokalne limity prędkości, opłaty drogowe i zasady dla Twojego pojazdu.'],
+                ],
+            ],
+            'prad' => [
+                'title' => 'Prąd: 230 V i akumulator',
+                'short_title' => 'Prąd',
+                'blocks' => [
+                    [HandbookBlockType::Text, 'Dwa źródła prądu', 'Akumulator zabudowy (12 V) zasila światło, pompę wody, panel i gniazda USB – także poza kempingiem. Gniazdka 230 V działają po podłączeniu kampera do prądu na kempingu.'],
+                    [HandbookBlockType::Warning, 'Zanim podłączysz', 'Użyj kabla z wyposażenia. Jeśli jest na bębnie, rozwiń go w całości – zwinięty kabel może się przegrzać. Nie podłączaj uszkodzonego kabla i nie zostawiaj złączy w kałuży.'],
+                    [HandbookBlockType::Text, 'Podłączenie', 'Najpierw podłącz kabel do gniazda w kamperze, dopiero potem drugi koniec do słupka na kempingu. Jeśli wtyk nie pasuje, użyj przejściówki z wyposażenia.'],
+                    [HandbookBlockType::Text, 'Odłączenie', 'W odwrotnej kolejności: najpierw od słupka, potem od kampera.'],
+                    [HandbookBlockType::Text, 'Akumulator', 'Ładuje się w czasie jazdy i po podłączeniu do 230 V. Na postoju bez prądu oszczędzaj energię: gaś światła i nie zostawiaj włączonych urządzeń.'],
+                    [HandbookBlockType::Text, 'Gniazdka 230 V nie działają?', 'Sprawdź, czy kabel jest podłączony z obu stron i czy słupek daje prąd. Potem sprawdź bezpieczniki i wyłącznik różnicowoprądowy w kamperze.'],
+                    [HandbookBlockType::Text, 'Prąd wyłącza się po włączeniu czajnika lub suszarki?', 'Na kempingu jest limit mocy. Nie włączaj kilku mocnych urządzeń naraz.'],
                 ],
             ],
             'woda' => [
                 'title' => 'Woda czysta i szara',
                 'short_title' => 'Woda czysta i szara',
                 'blocks' => [
-                    [HandbookBlockType::Text, 'Tankowanie wody czystej', 'Wlew jest na zewnątrz, pod klapką z napisem Water / Wasser (otwierasz ją kluczykiem). Włóż wąż ogrodowy (jest w bagażniku) i lej, aż woda zacznie się wylewać – zbiornik (ok. 100–120 l) jest pełny.'],
-                    [HandbookBlockType::Warning, 'Woda ze zbiornika nie jest wodą pitną', 'Nie pij jej i nie gotuj na niej bez długiego przegotowania. Zbiornik i rury są z tworzywa, a w stojącej wodzie – zwłaszcza w upale – szybko namnażają się bakterie (także Legionella). Wąż na kempingu też mógł być zanieczyszczony. Wodę ze zbiornika używaj do mycia naczyń, prysznica i WC, do picia – wodę butelkowaną.'],
-                    [HandbookBlockType::Text, 'Woda szara', 'Zużyta woda trafia do zbiornika pod autem. Gdy panel pokaże pełny zbiornik, podjedź nad kratkę ściekową na kempingu albo na MOP-ie. Dźwignia zrzutu (szara rączka lub zawór motylkowy) jest pod podwoziem, z boku auta. Pociągnij ją, poczekaj na zrzut i zamknij.'],
-                    [HandbookBlockType::Warning, 'Lato', 'W zbiorniku wody szarej zbierają się resztki jedzenia, tłuszcz, pasta do zębów i mydliny. W upale ta mieszanka gnije, a zapach cofa się rurami do wnętrza. Latem zrzucaj wodę szarą przy każdej okazji (nawet codziennie), a na czas jazdy zatykaj odpływy korkami.'],
-                    [HandbookBlockType::Text, 'Złota zasada', 'Nie jedź z pełnym zbiornikiem wody szarej – to dodatkowe 100 kg, większe spalanie i gorsza stabilność w zakrętach.'],
+                    [HandbookBlockType::Text, 'Zanim nalejesz wodę', 'Wlewaj tylko wodę pitną z ujęcia na kempingu lub stacji serwisowej, bez żadnych dodatków. Upewnij się, że otwierasz wlew wody, a nie paliwa lub AdBlue.'],
+                    [HandbookBlockType::Text, 'Napełnianie', 'Sprawdź, czy zawór spustowy wody czystej jest zamknięty. Otwórz klapkę wlewu kluczykiem i wlej wodę wężem z wyposażenia lub konewką. Przestań, gdy woda wypływa z przelewu albo panel pokazuje pełny zbiornik. Zamknij wlew i włącz pompę na panelu.'],
+                    [HandbookBlockType::Warning, 'Woda ze zbiornika nie jest wodą pitną', 'Nie pij jej i nie gotuj na niej bez długiego przegotowania. W stojącej wodzie, zwłaszcza w upale, szybko namnażają się bakterie. Używaj jej do mycia naczyń, prysznica i WC, a do picia – wody butelkowanej.'],
+                    [HandbookBlockType::Text, 'Pompa pracuje, a woda nie leci?', 'Zbiornik może być pusty. Sprawdź poziom na panelu.'],
+                    [HandbookBlockType::Text, 'Pompa włącza się co chwilę?', 'Któryś kran jest niedokręcony albo w instalacji jest powietrze. Odkręć kran na kilka sekund. Gdy wychodzisz na dłużej, wyłącz pompę.'],
+                    [HandbookBlockType::Text, 'Opróżnianie wody szarej', 'Woda ze zlewu i prysznica spływa do osobnego zbiornika. Podjedź tak, by wylot znalazł się nad kratką punktu zlewnego. Otwórz zawór spustowy, poczekaj, aż woda przestanie wypływać, i zamknij go.'],
+                    [HandbookBlockType::Warning, 'Gdzie nie wylewać wody szarej', 'Nie wylewaj jej na trawę, parking ani do studzienek deszczowych. Nie wylewaj do zlewu tłuszczu ani resztek jedzenia.'],
+                    [HandbookBlockType::Text, 'Lato', 'W upale woda szara szybko zaczyna pachnieć. Opróżniaj zbiornik przy każdej okazji.'],
                 ],
             ],
-            'prad' => [
-                'title' => 'Prąd z zewnątrz – 230 V',
-                'short_title' => 'Prąd 230 V',
+            'truma' => [
+                'title' => 'Ogrzewanie i ciepła woda',
+                'short_title' => 'Ogrzewanie i ciepła woda',
                 'blocks' => [
-                    [HandbookBlockType::Text, 'Kiedy podłączać', 'Na kempingu zawsze podłącz kamper do słupka z prądem. Dopiero wtedy działają gniazdka 230 V (laptop, suszarka, ekspres), a akumulator zabudowy ładuje się sam.'],
-                    [HandbookBlockType::Text, 'Kolejność', 'Wyjmij z bagażnika kabel i przejściówki CEE. Najpierw wepnij kabel do gniazda w kamperze, potem drugi koniec do słupka. Przy odłączaniu – odwrotnie.'],
-                    [HandbookBlockType::Text, 'Ważne', 'Zawsze rozwijaj przedłużacz bębnowy do końca. Zwinięty kabel pod dużym obciążeniem może się przegrzać i stopić.'],
+                    [HandbookBlockType::Text, 'Zanim zaczniesz', 'Gaz musi być odkręcony, a zbiornik wody czystej napełniony, zanim włączysz grzanie wody. Obsługę panelu ogrzewania pokazujemy przy odbiorze.'],
+                    [HandbookBlockType::Text, 'Ogrzewanie nie startuje albo pokazuje błąd?', 'Sprawdź, czy gaz jest odkręcony, czy jest zapas gazu i czy włączone jest zasilanie 12 V.'],
+                    [HandbookBlockType::Warning, 'Czego nie robić', 'Nie zasłaniaj nawiewów ciepłego powietrza ani komina na zewnątrz kampera. Nie susz ubrań bezpośrednio na nawiewach.'],
                 ],
             ],
             'gaz' => [
-                'title' => 'Gaz i lodówka',
-                'short_title' => 'Gaz i lodówka',
+                'title' => 'Gaz',
+                'short_title' => 'Gaz',
                 'blocks' => [
-                    [HandbookBlockType::Text, 'Butla', 'Jest w zewnętrznej szafce. Gaz zasila kuchenkę, ogrzewanie i lodówkę (poza kempingiem). Przed uruchomieniem urządzenia odkręć zawór na butli (w lewo).'],
+                    [HandbookBlockType::Text, 'Odkręcanie', 'Otwórz szafkę gazową, odkręć zawór i sprawdź, czy otwarte są zawory odcinające urządzeń w kamperze. Zakręcasz w odwrotnej kolejności.'],
+                    [HandbookBlockType::Warning, 'Szafka gazowa', 'Musi mieć drożną wentylację. Nie wkładaj do niej żadnych rzeczy.'],
                     [HandbookBlockType::Warning, 'Kiedy zakręcić gaz', 'Zakręć gaz przed jazdą – chyba że przy wydaniu powiedzieliśmy, że instalacja w Twoim kamperze jest przystosowana do jazdy z otwartym gazem. Zakręć go też na czas tankowania paliwa i gazu, na promie i wszędzie, gdzie wymagają tego przepisy lub obsługa.'],
                     [HandbookBlockType::Warning, 'Czujesz gaz? Zrób to od razu', "Zgaś wszystkie płomienie, nie pal i nie używaj zapalniczek. Nie włączaj i nie wyłączaj światła ani urządzeń elektrycznych. Zakręć zawór gazu w szafce gazowej. Otwórz okna i drzwi i wyjdź z kampera ze wszystkimi osobami.\nZadzwoń do nas: {telefon_awaryjny}.\nJeśli zapach jest silny albo nie mija, dzwoń na 112. Nie używaj gazu, dopóki instalacja nie zostanie sprawdzona."],
-                    [HandbookBlockType::Text, 'Lodówka w trybie Auto', 'Pokrętło w pozycji A. W czasie jazdy lodówka działa na 12 V z akumulatora silnika, na kempingu – na 230 V, poza kempingiem – na gazie.'],
                 ],
             ],
-            'gabaryty' => [
-                'title' => 'Gabaryty i zasady jazdy',
-                'short_title' => 'Gabaryty i jazda',
+            'lodowka' => [
+                'title' => 'Lodówka',
+                'short_title' => 'Lodówka',
                 'blocks' => [
-                    [HandbookBlockType::Warning, 'Wysokość', 'Kamper jest dużo wyższy od osobówki – dokładną wysokość Twojego modelu podajemy przy wydaniu i znajdziesz ją w Księdze w kamperze. Uważaj na wiadukty, mosty i nisko wiszące gałęzie – to najczęstsza przyczyna uszkodzeń dachu i okien.'],
-                    [HandbookBlockType::Text, 'Szerokość i zakręty', 'Tył mocno „zachodzi” przy ostrym skręcie. Bierz zakręty szerokim łukiem i stale patrz w lusterka.'],
-                    [HandbookBlockType::Text, 'DMC', 'Do 3,5 t (kat. B). Nie przeładowuj kampera – kontrole wagi (zwłaszcza w Austrii i Szwajcarii) są rygorystyczne, a karę płaci kierowca.'],
+                    [HandbookBlockType::Text, 'Włączenie', 'Uruchom lodówkę kilka godzin przed załadunkiem i wkładaj produkty już schłodzone.'],
+                    [HandbookBlockType::Text, 'Przed jazdą', 'Zablokuj drzwi lodówki.'],
+                    [HandbookBlockType::Text, 'Lodówka słabo chłodzi?', 'Nie przepełniaj jej i rzadziej otwieraj drzwi. W upał parkuj tak, by ściana z kratkami lodówki była w cieniu.'],
+                    [HandbookBlockType::Warning, 'Czego nie robić', 'Nie zasłaniaj kratek wentylacyjnych lodówki na zewnątrz kampera.'],
                 ],
             ],
-            'checklista' => [
-                'title' => 'Checklista przed ruszeniem w drogę',
-                'short_title' => 'Checklista przed jazdą',
-                'checklist' => [
-                    'Wszystkie okna dachowe i boczne szczelnie zamknięte (otwarte okno dachowe przy 110 km/h zostanie urwane).',
-                    'Lodówka zamknięta na zatrzask.',
-                    'Szafki i szuflady domknięte (kliknięcie blokady).',
-                    'Stół i fotele kabiny zablokowane w pozycji do jazdy.',
-                    'Stopień wejściowy schowany.',
-                    'Kabel 230 V odłączony i schowany do luku.',
-                    'Gaz zakręcony, chyba że przy wydaniu ustaliliśmy inaczej.',
+            'kuchnia' => [
+                'title' => 'Kuchnia: płyta gazowa',
+                'short_title' => 'Kuchnia',
+                'blocks' => [
+                    [HandbookBlockType::Warning, 'Zanim zapalisz', 'Uchyl okno lub świetlik – płomień gazowy zużywa tlen.'],
+                    [HandbookBlockType::Text, 'Zapalanie palnika', 'Odkręć gaz i podnieś pokrywę płyty. Wciśnij i przekręć pokrętło palnika, zapal palnik i przytrzymaj pokrętło kilka sekund, aż płomień się utrzyma.'],
+                    [HandbookBlockType::Warning, 'Czego nie robić', 'Nie zostawiaj włączonej płyty bez nadzoru. Nie ogrzewaj wnętrza kuchenką. Nie zamykaj szklanej pokrywy na gorącą płytę.'],
+                ],
+            ],
+            'postoj' => [
+                'title' => 'Postój na noc i poziomowanie',
+                'short_title' => 'Postój na noc',
+                'blocks' => [
+                    [HandbookBlockType::Text, 'Miejsce', 'Stań tam, gdzie postój jest dozwolony: na kempingu, w strefie dla kamperów albo na parkingu z pozwoleniem.'],
+                    [HandbookBlockType::Text, 'Poziomowanie', 'Sprawdź poziom. Na pochyłym terenie najedź kołami na kliny poziomujące. Potem zaciągnij hamulec postojowy.'],
+                    [HandbookBlockType::Text, 'Dlaczego poziom jest ważny', 'Lepiej się śpi, drzwi lodówki i szafek nie otwierają się same, a odpływy działają prawidłowo.'],
+                ],
+            ],
+            'toaleta' => [
+                'title' => 'Toaleta',
+                'short_title' => 'Toaleta',
+                'blocks' => [
+                    [HandbookBlockType::Text, 'Jak działa', 'Nieczystości zbierają się w wyjmowanej kasecie, którą opróżniasz w punkcie zlewnym na kempingu lub stacji serwisowej. Kasetę z płynem przygotowujemy przed wydaniem.'],
+                    [HandbookBlockType::Text, 'Korzystanie', 'Wpuść do muszli trochę wody i otwórz zasuwę. Po skorzystaniu spłucz i zamknij zasuwę – to ona chroni wnętrze przed zapachem.'],
+                    [HandbookBlockType::Warning, 'Tylko papier do kamperów', 'Dostajesz go w pakiecie startowym. Zwykły papier może zatkać kasetę. Nie wrzucaj też chusteczek nawilżanych, ręczników papierowych ani środków higienicznych.'],
+                    [HandbookBlockType::Text, 'Kiedy opróżnić kasetę', 'Gdy wskaźnik pokaże, że jest pełna, albo wcześniej, przy każdej okazji. W upale co 1–2 dni.'],
+                    [HandbookBlockType::Text, 'Wyjęcie kasety', 'Sprawdź, czy zasuwa w toalecie jest zamknięta. Otwórz klapę serwisową z zewnątrz kampera, załóż rękawiczki i wysuń kasetę.'],
+                    [HandbookBlockType::Text, 'Opróżnianie', 'Zanieś kasetę do punktu z napisem „chemical toilet” albo ikoną kasety. Obróć wylew w górę, zdejmij korek i wylewaj, przytrzymując przycisk odpowietrzający. Przepłucz kasetę czystą wodą.'],
+                    [HandbookBlockType::Text, 'Po opróżnieniu', 'Wlej płyn do toalet chemicznych w dawce z opakowania i trochę wody. Załóż korek, obróć wylew, wsuń kasetę na miejsce i zamknij klapę.'],
+                    [HandbookBlockType::Warning, 'Czego nie robić', 'Nigdy nie wylewaj kasety do studzienek deszczowych, na ziemię ani poza punktem zlewnym. Nie otwieraj zasuwy w czasie jazdy.'],
+                ],
+            ],
+            'markiza' => [
+                'title' => 'Markiza',
+                'short_title' => 'Markiza',
+                'blocks' => [
+                    [HandbookBlockType::Text, 'Rozkładanie', 'Sprawdź, czy nic nie przeszkadza: gałęzie, słupki, inne pojazdy. Rozwiń markizę, rozłóż i ustaw nóżki. Przymocuj pasy i wbij śledzie. Opuść jeden róg nieco niżej, żeby deszczówka spływała.'],
+                    [HandbookBlockType::Warning, 'Kiedy zwinąć markizę od razu', 'Przy silnym wietrze, burzy lub mocnym deszczu, przed każdą jazdą i zawsze, gdy zostawiasz kampera bez nadzoru. Wiatr potrafi w kilka sekund zniszczyć markizę i ścianę kampera.'],
+                    [HandbookBlockType::Text, 'Zwijanie', 'W odwrotnej kolejności, do końca, aż markiza schowa się w kasecie. Mokrą rozwiń ponownie przy pierwszej okazji, żeby wyschła.'],
+                ],
+            ],
+            'lozka' => [
+                'title' => 'Łóżka i spanie',
+                'short_title' => 'Łóżka',
+                'blocks' => [
+                    [HandbookBlockType::Text, 'Rozkładanie', 'Jak przygotować łóżka w Twoim modelu, pokazujemy przy odbiorze.'],
+                    [HandbookBlockType::Warning, 'Bezpieczeństwo', 'Nie jedź z opuszczonym łóżkiem. Dzieci śpią w alkowie lub na łóżku opuszczanym tylko z założoną siatką zabezpieczającą.'],
+                ],
+            ],
+            'okna-i-drzwi' => [
+                'title' => 'Okna, rolety, świetliki i drzwi',
+                'short_title' => 'Okna i drzwi',
+                'blocks' => [
+                    [HandbookBlockType::Text, 'Okna', 'Okna uchylne otwierasz, przekręcając zatrzaski i wypychając szybę do wybranej pozycji.'],
+                    [HandbookBlockType::Warning, 'Przed jazdą', 'Zamknij do końca wszystkie okna i świetliki dachowe. Świetliki zamykaj też w czasie deszczu.'],
+                    [HandbookBlockType::Text, 'Rolety i moskitiery', 'Prowadź je powoli za uchwyt. Nie puszczaj rolety, żeby sama się zwinęła – mechanizm może się uszkodzić.'],
+                ],
+            ],
+            'klimatyzacja' => [
+                'title' => 'Klimatyzacja',
+                'short_title' => 'Klimatyzacja',
+                'blocks' => [
+                    [HandbookBlockType::Text, 'W kabinie', 'Działa przy pracującym silniku.'],
+                    [HandbookBlockType::Text, 'W części mieszkalnej', 'Jeśli jest w Twoim modelu, jej obsługę pokazujemy przy odbiorze. Gdy nie startuje, sprawdź, czy kamper jest podłączony do 230 V i czy słupek na kempingu ma wystarczającą moc.'],
+                ],
+            ],
+            'rowery' => [
+                'title' => 'Rowery i tablica ostrzegawcza',
+                'short_title' => 'Rowery',
+                'blocks' => [
+                    [HandbookBlockType::Text, 'Mocowanie', 'Rozłóż bagażnik i ustaw rowery. Przypnij je ramionami i paskami na koła, a potem zabezpiecz linką.'],
+                    [HandbookBlockType::Warning, 'Włochy i Hiszpania', 'Ładunek wystający z tyłu musi być tam oznaczony. Zawieś odblaskową tablicę ostrzegawczą na tyle rowerów.'],
+                    [HandbookBlockType::Warning, 'Czego nie robić', 'Nie przekraczaj dopuszczalnego obciążenia bagażnika. Nie zasłaniaj tylnych świateł ani tablicy rejestracyjnej.'],
+                ],
+            ],
+            'zima' => [
+                'title' => 'Zima i mróz',
+                'short_title' => 'Zima i mróz',
+                'blocks' => [
+                    [HandbookBlockType::Warning, 'Woda może zamarznąć', 'Przy temperaturach bliskich zera woda w instalacji może zamarznąć i ją uszkodzić. Gdy kamper ma stać nieogrzewany w mróz, zadzwoń do nas – powiemy, jak spuścić wodę.'],
+                    [HandbookBlockType::Text, 'Woda wypływa spod kampera?', 'Bojler może mieć zawór bezpieczeństwa, który przy niskiej temperaturze sam spuszcza wodę. Zadzwoń do nas, pomożemy go zamknąć.'],
+                    [HandbookBlockType::Text, 'Gaz', 'Zimą zużywa się dużo szybciej. Sprawdzaj zapas codziennie.'],
+                    [HandbookBlockType::Text, 'Przed jazdą', 'Usuń śnieg i lód z dachu, jeśli da się to zrobić bezpiecznie z ziemi.'],
                 ],
             ],
             'awaria' => [
-                'title' => 'Awaria lub wypadek',
+                'title' => 'Awaria, kolizja, szkoda',
                 'short_title' => 'Awaria lub wypadek',
                 'blocks' => [
-                    [HandbookBlockType::EmergencyPhone, 'Telefon w razie awarii', 'Nie naprawiaj instalacji sam, zanim z nami porozmawiasz.'],
-                    [HandbookBlockType::Text, 'Kolizja / wypadek', 'Zabezpiecz miejsce, załóż kamizelki, ustaw trójkąt. Zawsze wezwij policję. Nie podpisuj oświadczeń o winie, zanim się z nami skontaktujesz.'],
+                    [HandbookBlockType::EmergencyPhone, 'Telefon w razie awarii', 'Gdy ktoś jest ranny albo jest zagrożenie, najpierw dzwoń na 112. Nie naprawiaj instalacji sam i nie zlecaj napraw, zanim z nami porozmawiasz.'],
+                    [HandbookBlockType::Warning, 'Najpierw bezpieczeństwo', 'Zatrzymaj się w bezpiecznym miejscu i włącz światła awaryjne. Załóż kamizelkę, wyprowadź pasażerów poza jezdnię i ustaw trójkąt.'],
+                    [HandbookBlockType::Text, 'Kolizja lub wypadek', 'Zawsze wezwij policję. Zrób zdjęcia miejsca, uszkodzeń i pojazdów, spisz dane drugiej strony i świadków. Nie podpisuj oświadczeń o winie, zanim się z nami skontaktujesz.'],
+                    [HandbookBlockType::Warning, 'Nie jedź dalej', 'Gdy pojazd pokazuje ostrzeżenie dotyczące bezpieczeństwa – chyba że ustalimy inaczej.'],
+                    [HandbookBlockType::Text, 'Drobna usterka', 'Najpierw sprawdź właściwy rozdział Księgi. Jeśli to nie pomoże, wyślij nam zdjęcie i krótki opis.'],
+                ],
+            ],
+            'zwrot' => [
+                'title' => 'Zwrot kampera',
+                'short_title' => 'Zwrot kampera',
+                'blocks' => [
+                    [HandbookBlockType::Text, 'Godzina', 'Przyjedź do {godziny_zwrotu}. Jeśli się spóźnisz, uprzedź nas telefonem.'],
+                    [HandbookBlockType::Text, 'Sprzątanie', 'Nie musisz myć kampera z zewnątrz ani gruntownie sprzątać wnętrza. Co uznajemy za mocne zabrudzenie, opisujemy w zasadach najmu.'],
+                    [HandbookBlockType::Text, 'Co dalej', "Razem oglądamy kampera i spisujemy protokół ze zdjęciami.\nKaucja {kaucja} wraca w ciągu {zwrot_kaucji}."],
+                ],
+                'checklist' => [
+                    'Paliwo, gaz i AdBlue co najmniej na poziomie z protokołu wydania.',
+                    'Kaseta toalety pusta i czysta.',
+                    'Zbiornik wody szarej opróżniony.',
+                    'Naczynia umyte.',
+                    'Wnętrze bez śmieci, resztek jedzenia i rzeczy osobistych.',
+                    'Wyposażenie kompletne, zgodnie z listą z wydania.',
+                    'Wszystkie szkody i usterki z podróży zgłoszone.',
                 ],
             ],
         ];

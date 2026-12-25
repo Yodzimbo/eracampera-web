@@ -20,25 +20,28 @@ function handbookBlock(string $text, HandbookBlockType $type = HandbookBlockType
     return ['type' => $type->value, 'title' => $title, 'text' => $text];
 }
 
-it('s13-1: spis prowadzi do 10 rozdziałów, a ostrzeżenia mają ikonę i tekst', function () {
+it('s13-1: spis prowadzi do 19 rozdziałów, a ostrzeżenia mają ikonę i tekst', function () {
     $this->seed(HandbookChapterSeeder::class);
 
-    $html = (string) $this->get('/ksiega-pokladowa')->assertOk()->assertSeeTextInOrder(['Rozdział 1', 'Toaleta chemiczna', 'Rozdział 10', 'Awaria lub wypadek'])->getContent();
+    $html = (string) $this->get('/ksiega-pokladowa')->assertOk()->assertSeeTextInOrder(['Rozdział 1', 'Zanim ruszysz', 'Rozdział 18', 'Awaria, kolizja, szkoda', 'Rozdział 19', 'Zwrot kampera'])->getContent();
 
-    expect(linksIn($html, 'nav[aria-labelledby="rozdzialy-h2"]'))->toHaveCount(10);
+    expect(linksIn($html, 'nav[aria-labelledby="rozdzialy-h2"]'))->toHaveCount(19);
     $page = HTMLDocument::createFromString($html, LIBXML_NOERROR);
     $targets = array_map(fn (Element $link): string => (string) $link->getAttribute('href'), iterator_to_array($page->querySelectorAll('nav[aria-labelledby="rozdzialy-h2"] a')));
-    expect($targets)->toBe(['#toaleta', '#truma', '#markiza', '#elektryka', '#woda', '#prad', '#gaz', '#gabaryty', '#checklista', '#awaria']);
+    expect($targets)->toBe([
+        '#checklista', '#elektryka', '#gabaryty', '#prad', '#woda', '#truma', '#gaz', '#lodowka', '#kuchnia', '#postoj',
+        '#toaleta', '#markiza', '#lozka', '#okna-i-drzwi', '#klimatyzacja', '#rowery', '#zima', '#awaria', '#zwrot',
+    ]);
     foreach ($targets as $target) {
         expect($page->querySelectorAll("section{$target} h2"))->toHaveCount(1);
     }
 
     $warnings = $page->querySelectorAll('section .msg-warning');
-    expect($warnings)->toHaveCount(8);
+    expect($warnings)->toHaveCount(22);
     foreach ($warnings as $warning) {
         expect($warning->querySelector('svg'))->not->toBeNull()->and(trim((string) $warning->textContent))->toStartWith('Ostrzeżenie.');
     }
-    expect($page->querySelectorAll('#checklista li'))->toHaveCount(7);
+    expect($page->querySelectorAll('#checklista li'))->toHaveCount(15);
 });
 
 it('s13-2: rozdział #awaria ma telefon awaryjny do kliknięcia', function () {
@@ -49,14 +52,14 @@ it('s13-2: rozdział #awaria ma telefon awaryjny do kliknięcia', function () {
     expect(linksIn($html, '#awaria'))->toBe([['600 300 400', 'tel:+48600300400']]);
 
     CompanySettings::current()->update(['emergency_phone_is_24h' => true]);
-    $this->get('/ksiega-pokladowa')->assertSeeTextInOrder(['Telefon w razie awarii:', '600 300 400', 'Działa całą dobę.', 'Nie naprawiaj instalacji sam']);
+    $this->get('/ksiega-pokladowa')->assertSeeTextInOrder(['Telefon w razie awarii:', '600 300 400', 'Działa całą dobę.', 'Gdy ktoś jest ranny']);
 });
 
 it('bez telefonu awaryjnego zostaje sama rada, bez pustej etykiety', function () {
     $this->seed(HandbookChapterSeeder::class);
     CompanySettings::current()->update(['emergency_phone_is_24h' => true]);
 
-    $this->get('/ksiega-pokladowa')->assertOk()->assertSeeText('Nie naprawiaj instalacji sam')->assertDontSeeText('Telefon w razie awarii')->assertDontSeeText('Działa całą dobę.');
+    $this->get('/ksiega-pokladowa')->assertOk()->assertSeeText('Gdy ktoś jest ranny')->assertDontSeeText('Telefon w razie awarii')->assertDontSeeText('Działa całą dobę.');
 });
 
 it('s13-2: telefon awaryjny zostaje, gdy tekst pod nim znika z braku wartości', function () {
@@ -138,7 +141,7 @@ it('adres rozdziału powstaje z nazwy w spisie, nie powtarza się i nie zmienia'
 it('s00-8: strona ma własny tytuł i opis, a na końcu przycisk zapytania', function () {
     $html = (string) $this->get('/ksiega-pokladowa')->assertOk()
         ->assertSee('<title>Księga Pokładowa – obsługa kampera krok po kroku – EraCampera</title>', escape: false)
-        ->assertSee('<meta name="description" content="Toaleta chemiczna', escape: false)->getContent();
+        ->assertSee('<meta name="description" content="Toaleta, ogrzewanie', escape: false)->getContent();
 
     expect(array_slice(linksIn($html, 'main'), -1))->toBe([['Sprawdź wolny termin', route('inquiries.create')]]);
 });
@@ -166,4 +169,26 @@ it('migrację rozdziałów da się cofnąć i uruchomić ponownie', function () 
 
     $migration->up();
     expect(Schema::hasTable('handbook_chapters'))->toBeTrue();
+});
+
+it('nie podaje modeli urządzeń ani pojemności, których nikt nie sprawdził w naszych autach', function () {
+    $this->seed(HandbookChapterSeeder::class);
+
+    $this->get('/ksiega-pokladowa')->assertOk()->assertDontSeeText('Truma')->assertDontSeeText('FrostControl')->assertDontSeeText('nad drzwiami wejściowymi')->assertDontSeeText('120 l');
+});
+
+it('migracja wymienia nietkniętą Księgę, a zmienioną w panelu i pustą zostawia', function () {
+    $migration = require database_path('migrations/2026_12_25_180000_apply_agreed_handbook_chapters.php');
+    $migration->up();
+    expect(HandbookChapter::query()->count())->toBe(0);
+
+    $chapter = HandbookChapter::factory()->create(['anchor' => 'truma', 'title' => 'Ogrzewanie – Truma']);
+    $migration->up();
+    expect(HandbookChapter::query()->count())->toBe(19)->and(HandbookChapter::query()->firstWhere('anchor', 'truma')->title)->toBe('Ogrzewanie i ciepła woda');
+
+    $this->travel(5)->minutes();
+    HandbookChapter::query()->firstWhere('anchor', 'gaz')->update(['title' => 'Gaz po zmianie']);
+    HandbookChapter::query()->where('anchor', 'zima')->delete();
+    $migration->up();
+    expect(HandbookChapter::query()->count())->toBe(18)->and($chapter->exists)->toBeTrue();
 });
