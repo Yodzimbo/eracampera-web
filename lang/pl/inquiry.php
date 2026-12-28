@@ -109,7 +109,6 @@ return [
 
     'sent' => [
         'title' => 'Dziękujemy, zapytanie dotarło.',
-        'step' => 'Krok :number',
         'steps_title' => 'Co dalej',
         'summary' => 'Twoje zapytanie',
         'camper' => 'Kamper',
