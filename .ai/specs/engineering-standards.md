@@ -129,7 +129,7 @@ Komponenty Livewire zapisujemy jako klasy, nie w jednym pliku z widokiem: Larast
 | Kryteria ekranów | test ma w nazwie numer kryterium, np. `s03-5` |
 | Wygląd | 320, 360, 390 i 1440 px bez przewijania w bok; kontrast według `docs/design/tokeny.md` |
 | Dostępność | obsługa klawiaturą, widoczny fokus, błąd opisany tekstem |
-| Szybkość (propozycja) | na telefonie LCP do 2,5 s, CLS do 0,1; zdjęcia w WebP lub AVIF z podanym rozmiarem; strona bez formularza nie ładuje Livewire |
+| Szybkość | na telefonie LCP do 2,5 s, CLS do 0,1; zdjęcia w WebP lub AVIF z podanym rozmiarem; strona bez formularza nie ładuje Livewire |
 
 ## 4. Lista do przeglądu kodu
 

@@ -46,5 +46,5 @@ Wnioski z wąskich tematów są w osobnych plikach. Przeczytaj plik, gdy zadanie
 - 2026-12-16: link „Wyposażenie” dodany do stopki zepsuł test, który sprawdzał, że tego słowa nie ma na stronie. Brak sekcji sprawdzaj po jej `id`, nie po słowie.
 - 2026-12-16: `Illuminate\Image` jest w Laravelu 13, ale wymaga pakietu `intervention/image`. Przed użyciem klasy frameworka sprawdź `suggest` w jej `composer.json`.
 - 2026-12-16: wzorzec numeru telefonu liczył znaki razem ze spacjami i przyjmował numer bez jednej cyfry. Licz cyfry, a w teście sprawdzaj też wartości „prawie dobre”, nie tylko oczywiście złe.
-- 2026-12-16: `SDLC.md`, `CODE_REVIEW.md` i `BACKWARD_COMPATIBILITY.md` były w repozytorium, ale `AGENTS.md` o nich nie mówił, więc wyglądały na nieistniejące. Nowy dokument procesu od razu dopisz do tabeli „Gdzie co jest”.
+- 2026-12-16: `SDLC.md`, `CODE_REVIEW.md` i `BACKWARD_COMPATIBILITY.md` były w repozytorium, ale `AGENTS.md` o nich nie mówił, więc wyglądały na nieistniejące. Nowy dokument procesu od razu dopisz do tabeli „Zadanie → co przeczytać” w `AGENTS.md`.
 - 2026-12-16: wyjątek od zasad wyglądu zatwierdzony przez właściciela był tylko w PR i dzienniku (strona 404). Dopisz go w tym samym PR do `docs/design/`, inaczej następna osoba uzna go za błąd.

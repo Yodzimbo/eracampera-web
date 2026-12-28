@@ -81,7 +81,7 @@ Adres, podpisywanie żądań i opis pól kontraktu są w dokumentacji Vanyard, p
 - **Kontekst wejścia ustawia kryterium:** z karty kampera formularz ma z góry ustawiony model (`class`, D84), a z ogólnego CTA „Bez znaczenia” (`any`). Konkretne auto przydziela obsługa w Vanyard. UTM z pierwszego wejścia trzeba zachować do momentu wysłania formularza, także jeśli klient przejdzie przez kilka stron. [ZAŁOŻENIE techniczne]
 - `201` oraz `200 duplicate` oznaczają sukces. Błędy API nigdy nie trafiają do klienta dosłownie. Przy `503` zapytanie nie może zginąć: zapis w bazie strony, ponawianie z kolejki i mail do obsługi [DECYZJA D12]. Kopia zapytania w logu strony jest przechowywana 90 dni, potem anonimizowana [DECYZJA D15]. Wysyłka testowa ma `"test": true`.
 - **Termin elastyczny:** `flexible: true`, a liczba dni (±1, ±3, ±7) na końcu wiadomości, bo kontrakt przyjmuje tylko „tak/nie”. [DECYZJA D85]
-- **Mail do klienta:** jeśli podał e-mail, dostaje podsumowanie zapytania i 3 kroki „co dalej”. Kopia każdego zapytania idzie też do firmy. [DECYZJA L04, D62]
+- **Mail do klienta:** jeśli podał e-mail, dostaje podsumowanie zapytania i 3 kroki „co dalej”, najwyżej 3 takie maile na godzinę na ten sam adres. Ponad limit zapytanie dociera jak zwykle, tylko bez maila do klienta. Kopia każdego zapytania idzie też do firmy. [DECYZJA L04, D62, D173]
 
 ## 9. Do rozstrzygnięcia przed publikacją
 

@@ -107,7 +107,7 @@ Kryteria s03-3 do s03-14 oraz s03-16 i s03-17 obowiązują tu tak samo (stany s0
 | s05-1 | Po wysłaniu z karty i z `/zapytanie/` klient trafia na tę samą stronę: „Dziękujemy, zapytanie dotarło.” i 3 kroki: odpowiedź w ciągu 24 godzin, zadatek 30% w ciągu 3 dni od potwierdzenia, odbiór w Kamieńcu Wrocławskim z instruktażem i Księgą. | s05.1 | K02, K23, L02, L03, D82 | P |
 | s05-2 | Jest zdanie „Jeśli termin będzie zajęty, zaproponujemy inny albo drugi kamper.” | s05.1 | L09 | P |
 | s05-3 | Ekran jest identyczny niezależnie od odpowiedzi Vanyard. | s05.2 | K07, L05 | S |
-| s05-4 | Informacja o mailu pojawia się tylko, gdy klient podał e-mail. Mail zawiera podsumowanie zapytania i te same 3 kroki. | s05.3 | L04 | S |
+| s05-4 | Informacja o mailu pojawia się tylko, gdy klient podał e-mail. Mail zawiera podsumowanie zapytania i te same 3 kroki. Na ten sam adres idą najwyżej 3 takie maile na godzinę; ponad limit strona wygląda tak samo. | s05.3 | L04, D173 | S |
 | s05-5 | Podsumowanie pokazuje kamper, daty, liczbę dób, osoby i kontakt, bez numeru zgłoszenia. | s05.4 | L24 | P |
 | s05-6 | Odświeżenie nie wysyła zapytania drugi raz. Powrót „wstecz” pokazuje pusty formularz. Wejście bez wysłanego zapytania prowadzi na `/zapytanie/`. | s05.5 | L20 | P |
 | s05-7 | Bez sieci adres pokazuje stronę offline, bo potwierdzenia nie trzymamy w pamięci. | s05.6 | mapa-witryny § 1 | S |
@@ -280,7 +280,7 @@ Prototyp tego nie robi, tylko opisuje. Sprawdzimy na środowisku testowym z `"te
 - **Właściciele:** ceny i terminy sezonów, minimum dób, limit km, zasada dotycząca zwierząt, opłata serwisowa, ceny dodatków, dane firmy, telefony i adres.
 - **Prawnik:** polityka prywatności i zdanie zgody (bez nich strona nie startuje, D74), regulamin najmu, progi rezygnacji.
 - **Materiały:** własne zdjęcia obu modeli, licencja zdjęcia głównego, większe rzuty, logo, dane Baron 65.
-- **Do ustalenia w fazie 05:** ochrona formularza przed spamem (nie ma jej w żadnym materiale), cel szybkości strony. Przekierowań ze starej strony nie robimy (D122).
+- **Już ustalone:** ochrona formularza przed spamem (ukryte pole i najwyżej 5 zapytań w 10 minut z adresu IP, `.ai/specs/engineering-standards.md` § 2) i cel szybkości (na telefonie LCP do 2,5 s, CLS do 0,1, tamże § 3). Pomiar na serwerze jest w `docs/publikacja.md` § 4. Przekierowań ze starej strony nie robimy (D122).
 
 ## 8. Zmiany wprowadzone w briefie i mapach (16.12)
 
